@@ -79,6 +79,7 @@ Gleiche Form und Strichstärke für alle Apps: abgerundetes Quadrat (Radius 112 
 | Erfassen | Notizzettel mit Plus | Blau #185FA5 |
 | Kommandozentrale | Kompass | Dunkelblau #0C447C |
 | HaTo Kochbuch | dampfender Topf mit Blatt | Terrakotta #B5583A |
+| HaTo Haushalt | Haus mit Haken und Glitzer | Petrol #1F7A8C |
 
 Neue App = neues Logo im gleichen Stil; in der Kopfleiste `<img class="h-logo" src="../shared/logos/<app>.svg" alt="">`, als `apple-touch-icon` die PNG-Datei mit 180 px.
 
