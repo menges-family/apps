@@ -140,6 +140,56 @@ label.f{display:block;font-size:13px;color:var(--c-muted);margin:12px 0 4px}
 .shade{position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.35)}
 .opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--c-line);background:var(--c-bg);border-radius:12px;padding:10px 12px;min-height:48px;margin-top:6px}
 .opt .t{font-weight:600}
+
+/* ---------- Browser am Laptop (ab 900 px): Reiter oben, mehr Spalten, Wochenplan als Tabelle mit Ziehen ---------- */
+.cols>*+*{margin-top:0}
+@media (min-width:900px){
+  :root{--sx:max(32px,env(safe-area-inset-left))}
+  .app{max-width:1180px}
+  .app>header{order:0}.app>nav.h-tabs{order:1;border-top:0;border-bottom:1px solid var(--c-line);background:transparent;padding:0 var(--sx);display:flex;gap:4px}
+  .app>main{order:2}
+  .h-tabs button{flex-direction:row;gap:8px;min-height:48px;padding:0 16px;border-bottom:3px solid transparent;font-size:15px}
+  .h-tabs button[aria-selected=true]{border-bottom-color:var(--c-primary)}
+  .h-tabs button svg{width:18px;height:18px}
+  .view{padding:22px var(--sx) 48px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+  .cols .sec:first-child{margin-top:0}
+  .rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;border:0;background:none;overflow:visible}
+  .rlist>li,.rlist>li:first-child{border:1px solid var(--c-line);border-radius:14px;background:var(--c-bg)}
+  .rlist .r:hover,.slot:hover,.opt:hover,.it:hover{background:var(--c-surface)}
+  .search{max-width:520px}
+  .fab{bottom:28px;right:max(28px,calc(50vw - 590px + 28px))}
+  .h-toast{bottom:28px}
+  .sheet{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:84vh;border-radius:20px;padding:20px 24px}
+  .page .inner,.page .ph{max-width:1080px}
+  .page.narrow .inner,.page.narrow .ph{max-width:680px}
+  .rgrid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:36px;align-items:start}
+  .rleft{position:sticky;top:0}
+  .rright .grp:first-child{margin-top:4px}
+  .steps li{font-size:17px;line-height:1.55;padding-top:10px;padding-bottom:10px}
+  .deck{max-width:440px;min-height:460px}
+  .cook .inner{max-width:820px}
+  .cook .nav{max-width:820px}
+  .einkauf-cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+  /* Woche als Tabelle */
+  .wgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+  .side{position:sticky;top:0;border:1px solid var(--c-line);background:var(--c-bg);border-radius:16px;padding:12px;max-height:calc(100dvh - 190px);overflow-y:auto}
+  .side input{width:100%;min-height:40px;border:1.5px solid var(--c-line);border-radius:10px;padding:6px 10px;background:var(--c-bg);font-size:14px;margin-bottom:8px}
+  .drag{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;cursor:grab;font-size:14px;user-select:none}
+  .drag:hover{background:var(--c-surface)}
+  .drag .av{width:30px;height:30px;font-size:15px;border-radius:8px}
+  .drag.m{color:var(--sage-ink)}
+  .wtab{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));gap:6px}
+  .wtab .hd{font-size:13px;font-weight:600;color:var(--c-muted);text-align:center;padding:4px 0}
+  .wtab .hd.today{color:var(--c-primary)}
+  .wtab .rl{font-size:12px;color:var(--c-muted);display:flex;align-items:center}
+  .cell{min-height:92px;border:1px dashed var(--c-line);border-radius:12px;background:var(--c-bg);padding:8px;text-align:left;font-size:13px;display:flex;flex-direction:column;gap:4px;width:100%}
+  .cell.f{border-style:solid;cursor:grab}
+  .cell.e{color:var(--c-muted);align-items:center;justify-content:center;font-size:20px}
+  .cell.over{border-color:var(--c-primary);background:var(--c-soft)}
+  .cell b{font-weight:600;line-height:1.3}
+  .cell .mut{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -249,11 +299,11 @@ function vHeute(){const t=today();const k=planWeek();const mt=matches(k);const d
     const r=recipeOf(e);return `<div class="card meal" style="margin-top:6px">${av(r)}<div class="grow"><div class="mut small">${m}</div><div class="tt">${esc(entryTitle(e))}</div>${r?`<div class="mut small">${esc(timeTxt(r))}${e.note?' · '+esc(e.note):''}</div>`:''}</div>${r?`<button class="h-btn" style="min-height:40px;padding:0 14px" data-a="cook" data-s="${r.slug}" data-p="${e.portions}">Kochen</button>`:''}</div>`}).join('');
   const days=weekDays(H.wkey(t)).map(d=>{const f=['Mittag','Abend'].some(m=>planOn(d,m));const isT=iso(d)===iso(t);return `<button class="${isT?'t':f?'f':''}" data-a="gowk" aria-label="${WDL[d.getDay()]}${f?', geplant':''}">${H.WD[d.getDay()]}</button>`}).join('');
   const lang=[...S.recipes.values()].map(r=>({r,lc:lastCookedOf(r)})).sort((a,b)=>(a.lc?a.lc.getTime():0)-(b.lc?b.lc.getTime():0)).slice(0,3);
-  return `<button class="hero" data-a="swipe"><h2>Was essen wir?</h2><p>Swipen und gemeinsam entscheiden · ${wkLabel(k)}</p><span class="chips"><span class="chip">Eure Rezepte · ${deckR}</span><span class="chip">Neue Ideen · ${deckI}</span></span></button>
+  return `<div class="cols"><div><button class="hero" data-a="swipe"><h2>Was essen wir?</h2><p>Swipen und gemeinsam entscheiden · ${wkLabel(k)}</p><span class="chips"><span class="chip">Eure Rezepte · ${deckR}</span><span class="chip">Neue Ideen · ${deckI}</span></span></button>
   ${mt.length||weekSwipes(k).length?`<button class="match" data-a="matches"><span style="font-size:22px" aria-hidden="true">♥</span><span class="grow"><b>${mt.length?mt.length+' '+(mt.length===1?'Match':'Matches'):'Noch kein Match'}</b><br><span class="small">${mt.length?esc(mt.map(s=>S.recipes.get(s).title).join(', '))+' · ':''}Eure Swipes ansehen</span></span><span aria-hidden="true">›</span></button>`:''}
-  <p class="sec">Heute</p>${meals}
+  <p class="sec">Heute</p>${meals}</div><div>
   <p class="sec">Diese Woche</p><div class="strip">${days}</div>
-  <p class="sec">Lange nicht gekocht</p><div class="h-list rlist">${lang.map(({r,lc})=>`<li><button class="r" data-a="open" data-s="${r.slug}">${av(r)}<span class="grow"><span class="t">${esc(r.title)}</span><br><span class="mut small">${lc?'zuletzt '+H.fmtShort(lc):'noch nie gekocht'}${timeTxt(r)?' · '+timeTxt(r):''}</span></span></button></li>`).join('')||'<li class="empty">Noch keine Rezepte.</li>'}</div>`}
+  <p class="sec">Lange nicht gekocht</p><div class="h-list rlist">${lang.map(({r,lc})=>`<li><button class="r" data-a="open" data-s="${r.slug}">${av(r)}<span class="grow"><span class="t">${esc(r.title)}</span><br><span class="mut small">${lc?'zuletzt '+H.fmtShort(lc):'noch nie gekocht'}${timeTxt(r)?' · '+timeTxt(r):''}</span></span></button></li>`).join('')||'<li class="empty">Noch keine Rezepte.</li>'}</div></div></div>`}
 
 function allTags(){const c={};S.recipes.forEach(r=>r.tags.forEach(t=>c[t]=(c[t]||0)+1));return Object.keys(c).sort((a,b)=>c[b]-c[a])}
 function vRezepte(){const q=QUERY.toLowerCase();const list=[...S.recipes.values()].filter(r=>{if(TAGF==='≤ 30 min'&&!(r.total&&r.total<=30||r.active&&r.active<=30))return false;if(TAGF&&TAGF!=='≤ 30 min'&&!r.tags.includes(TAGF))return false;
@@ -265,13 +315,24 @@ function vRezepte(){const q=QUERY.toLowerCase();const list=[...S.recipes.values(
   ${S.ideas.size?`<p class="sec">Neue Ideen im Swipe-Stapel · ${S.ideas.size}</p>`:''}
   <button class="fab" data-a="add" aria-label="Rezept hinzufügen">+</button>`}
 
-function vWoche(){if(WEEK==null)WEEK=planWeek();const days=weekDays(WEEK);const t=iso(today());const mt=matches(WEEK);
+const WIDE=()=>innerWidth>=900;
+let SIDEQ='';
+function vWoche(){if(WEEK==null)WEEK=planWeek();if(WIDE())return vWocheWide();const days=weekDays(WEEK);const t=iso(today());const mt=matches(WEEK);
   return `<div class="wkh"><button class="h-icon" data-a="wk" data-d="-1" aria-label="Woche zurück">‹</button><b>${wkLabel(WEEK)} · ${H.fmtShort(days[0])}–${H.fmtShort(days[6])}</b><button class="h-icon" data-a="wk" data-d="1" aria-label="Woche vor">›</button></div>
   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="chip" data-a="fill">Woche füllen</button><button class="chip" data-a="copyprev">Vorwoche kopieren</button>${mt.length||weekSwipes(WEEK).length?`<button class="chip" data-a="matches" style="background:var(--sage-soft);color:var(--sage-ink);border:0">♥ ${mt.length?mt.length+' '+(mt.length===1?'Match':'Matches'):'Swipes'}</button>`:''}</div>
   ${days.map(d=>`<div class="day${iso(d)===t?' today':''}"><h4>${WDL[d.getDay()]}, ${H.fmtShort(d)}</h4>${['Mittag','Abend'].map(m=>{const e=planOn(d,m);
     return e?`<button class="slot" data-a="entry" data-d="${iso(d)}" data-m="${m}"><span class="m">${m}</span><span class="grow">${esc(entryTitle(e))}${e.note?`<br><span class="rest">${esc(e.note)}</span>`:''}</span><span class="mut small">${e.portions} P.</span></button>`
     :`<button class="slot e" data-a="plan" data-d="${iso(d)}" data-m="${m}"><span class="m">${m}</span>+</button>`}).join('')}</div>`).join('')}`}
 
+function vWocheWide(){const days=weekDays(WEEK);const t=iso(today());const mt=matches(WEEK);const q=SIDEQ.toLowerCase();
+  const rs=[...S.recipes.values()].filter(r=>!q||r.title.toLowerCase().includes(q)||r.groups.some(g=>g.items.some(i=>i.name.toLowerCase().includes(q)))).sort((a,b)=>(mt.includes(b.slug)-mt.includes(a.slug))||a.title.localeCompare(b.title,'de'));
+  const cell=(d,m)=>{const e=planOn(d,m);return e?`<button class="cell f" draggable="true" data-a="entry" data-d="${iso(d)}" data-m="${m}" data-drop="1"><b>${esc(entryTitle(e))}</b><span class="mut">${e.portions} P.${e.note?' · '+esc(e.note):''}</span></button>`
+    :`<button class="cell e" data-a="plan" data-d="${iso(d)}" data-m="${m}" data-drop="1" aria-label="${WDL[d.getDay()]} ${m} planen">+</button>`};
+  return `<div class="wkh"><button class="h-icon" data-a="wk" data-d="-1" aria-label="Woche zurück">‹</button><b>${wkLabel(WEEK)} · ${H.fmtShort(days[0])}–${H.fmtShort(days[6])}</b><button class="h-icon" data-a="wk" data-d="1" aria-label="Woche vor">›</button></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:14px"><button class="chip" data-a="fill">Woche füllen</button><button class="chip" data-a="copyprev">Vorwoche kopieren</button>${mt.length||weekSwipes(WEEK).length?`<button class="chip" data-a="matches" style="background:var(--sage-soft);color:var(--sage-ink);border:0">♥ ${mt.length?mt.length+' '+(mt.length===1?'Match':'Matches'):'Swipes'}</button>`:''}<span class="mut small" style="margin-left:auto">Rezept aus der Liste auf einen Tag ziehen · Gericht in einen anderen Tag ziehen = verschieben</span></div>
+  <div class="wgrid"><aside class="side"><input id="sideq" type="search" placeholder="Rezept suchen …" value="${esc(SIDEQ)}" aria-label="Rezept suchen">${rs.map(r=>`<div class="drag${mt.includes(r.slug)?' m':''}" draggable="true" data-slug="${r.slug}" title="Auf einen Tag ziehen">${av(r)}<span class="grow">${mt.includes(r.slug)?'♥ ':''}${esc(r.title)}</span></div>`).join('')}</aside>
+  <div class="wtab"><span></span>${days.map(d=>`<div class="hd${iso(d)===t?' today':''}">${H.WD[d.getDay()]} ${H.fmtShort(d)}</div>`).join('')}
+  ${['Mittag','Abend'].map(m=>`<span class="rl">${m}</span>${days.map(d=>cell(d,m)).join('')}`).join('')}</div></div>`}
 /* Einkaufsliste der Woche */
 function shopFor(k){const id=wkId(k);const entries=[];S.plan.filter(e=>e.date&&H.wkey(e.date)===k&&!/^Rest/i.test(e.note)).forEach(e=>{const r=recipeOf(e);if(!r)return;const f=(e.portions||2)/(r.servings||2);r.groups.forEach(g=>g.items.forEach(it=>entries.push({item:it,factor:f,from:r.title})))});
   const grund=new Set(S.grund.map(R.keyOf));const vor=new Set(S.vorrat.map(v=>R.keyOf(v.name)));const marks=S.shop[id]||[];const st=n=>(marks.find(m=>m.art===n&&m.src!=='Hand')||{}).status||'';
@@ -392,17 +453,17 @@ function closePage(p){p.remove();render()}
 function openRecipe(slug,portions){const r=S.recipes.get(slug)||S.ideas.get(slug);if(!r)return;let n=portions||r.servings||2;
   const p=page(`<div class="ph"><button class="h-icon" data-x="back" aria-label="Zurück">‹</button><span class="grow"></span><button class="h-icon" data-x="edit" aria-label="Bearbeiten">✎</button></div><div class="inner" id="rin"></div>`);
   const draw=()=>{const f=n/(r.servings||2);const lc=lastCookedOf(r);
-    p.querySelector('#rin').innerHTML=`<div class="photo"${r.photo?` data-img="${esc(DIR+r.photo)}"`:''}>${r.photo?'':`<button class="chip" data-x="photo">＋ Foto</button>`}</div>
+    p.querySelector('#rin').innerHTML=`<div class="rgrid"><div class="rleft"><div class="photo"${r.photo?` data-img="${esc(DIR+r.photo)}"`:''}>${r.photo?'':`<button class="chip" data-x="photo">＋ Foto</button>`}</div>
     <h2 class="rt">${esc(r.title)}</h2>${r.desc?`<p class="mut" style="margin:0">${esc(r.desc)}</p>`:''}
     <div class="facts">${r.active?`<span>${r.active} min aktiv</span>`:''}${r.total?`<span>${r.total} min gesamt</span>`:''}${r.tags.map(t=>`<span>${esc(t)}</span>`).join('')}${lc?`<span>zuletzt ${H.fmtShort(lc)}</span>`:''}${r.rating?`<span>${'★'.repeat(r.rating)}</span>`:''}</div>
     <div class="acts"><button class="h-btn h-btn--quiet" data-x="plan">Einplanen</button><button class="h-btn" data-x="cook">Kochen</button></div>
     <div class="row"><h3 class="grp grow" style="margin:6px 0">Zutaten</h3><span class="stepper"><button data-x="m" aria-label="weniger Portionen">−</button><b>${n}</b><button data-x="p" aria-label="mehr Portionen">+</button></span></div>
     <p class="mut small" style="margin:0 0 4px">für ${n} ${n===1?'Portion':'Portionen'}${n!==r.servings?` (Rezept: ${r.servings})`:''}</p>
-    ${r.groups.map(g=>`${g.name?`<p class="grp">${esc(g.name)}</p>`:''}<ul class="ing">${g.items.map(it=>{const q=R.fmtIng(Object.assign({},it,{name:''}),f).trim();return `<li><span class="q">${esc(q)}</span><span>${esc(it.name)}</span></li>`}).join('')}</ul>`).join('')}
+    ${r.groups.map(g=>`${g.name?`<p class="grp">${esc(g.name)}</p>`:''}<ul class="ing">${g.items.map(it=>{const q=R.fmtIng(Object.assign({},it,{name:''}),f).trim();return `<li><span class="q">${esc(q)}</span><span>${esc(it.name)}</span></li>`}).join('')}</ul>`).join('')}</div><div class="rright">
     ${r.steps.length?`<h3 class="grp" style="margin-top:16px">Zubereitung</h3><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
     ${r.tips.length?`<h3 class="grp">Tipps</h3><ul>${r.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
     ${r.notes?`<h3 class="grp">Notizen</h3><p style="white-space:pre-wrap">${esc(r.notes)}</p>`:''}
-    ${r.source?`<p class="mut small">Quelle: ${/https?:\/\//.test(r.source)?r.source.replace(/(https?:\/\/\S+)/,m=>`<a href="${esc(m)}" target="_blank" rel="noopener">${esc(m.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a>`):esc(r.source)}</p>`:''}`;loadImgs(p)};
+    ${r.source?`<p class="mut small">Quelle: ${/https?:\/\//.test(r.source)?r.source.replace(/(https?:\/\/\S+)/,m=>`<a href="${esc(m)}" target="_blank" rel="noopener">${esc(m.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a>`):esc(r.source)}</p>`:''}</div></div>`;loadImgs(p)};
   p.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
     if(x==='back')return closePage(p);if(x==='edit'){p.remove();return editRecipe(r)}if(x==='m'){n=Math.max(1,n-1);return draw()}if(x==='p'){n=Math.min(24,n+1);return draw()}
     if(x==='cook')return cook(r,n);if(x==='photo')return pickPhoto(r,()=>draw());
@@ -426,7 +487,7 @@ function editRecipe(r){const isNew=!r.slug;const ingTxt=r.groups.map(g=>(g.name?
   <label class="f" for="e-n">Eure Notizen</label><textarea id="e-n">${esc(r.notes)}</textarea>
   <label class="f" for="e-q">Quelle</label><input type="text" id="e-q" value="${esc(r.source)}">
   <label class="f">Bewertung</label><div class="stars" id="e-r">${[1,2,3,4,5].map(i=>`<button data-x="star" data-v="${i}" class="${i<=r.rating?'on':''}" aria-label="${i} von 5">★</button>`).join('')}</div>
-  ${isNew?'':`<button class="h-btn h-btn--block h-btn--quiet" data-x="del" style="margin-top:24px;color:var(--no)">Rezept löschen</button>`}</div>`);
+  ${isNew?'':`<button class="h-btn h-btn--block h-btn--quiet" data-x="del" style="margin-top:24px;color:var(--no)">Rezept löschen</button>`}</div>`,'narrow');
   let rating=r.rating||0;
   p.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
     if(x==='back'){if(confirm('Änderungen verwerfen?'))closePage(p);return}
@@ -545,6 +606,23 @@ async function openMatches(){const k=TAB==='woche'&&WEEK?WEEK:planWeek();
     if(x==='flip')guard(async()=>{b.disabled=true;await swipeSet(k,b.dataset.s,b.dataset.v);draw();const r=S.recipes.get(b.dataset.s);if(b.dataset.v==='ja'&&weekSwipes(k).find(y=>y.slug===b.dataset.s&&y.a[ot]==='ja'))showMatch(r,k);else toast(`${r.title}: ${b.dataset.v}`)})};
   draw()}
 
+
+/* Ziehen und Ablegen im Wochenplan (Laptop) */
+let DRAG=null;
+document.addEventListener('dragstart',e=>{const s=e.target.closest('.drag');const c=e.target.closest('.cell.f');if(s)DRAG={slug:s.dataset.slug};else if(c)DRAG={from:{d:c.dataset.d,m:c.dataset.m}};else return;e.dataTransfer.effectAllowed='copyMove';try{e.dataTransfer.setData('text/plain','hato')}catch(x){}});
+document.addEventListener('dragover',e=>{const c=e.target.closest('[data-drop]');if(!c||!DRAG)return;e.preventDefault();document.querySelectorAll('.cell.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+document.addEventListener('dragleave',e=>{const c=e.target.closest('[data-drop]');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
+document.addEventListener('dragend',()=>{DRAG=null;document.querySelectorAll('.cell.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('drop',e=>{const c=e.target.closest('[data-drop]');if(!c||!DRAG)return;e.preventDefault();const d=DRAG;DRAG=null;c.classList.remove('over');const date=new Date(c.dataset.d+'T00:00'),meal=c.dataset.m;
+  if(d.slug)return guard(()=>planSet(date,meal,S.recipes.get(d.slug),'',2,false));
+  if(d.from&&(d.from.d!==c.dataset.d||d.from.m!==meal))guard(async()=>{const src=planOn(new Date(d.from.d+'T00:00'),d.from.m);if(!src)return;const fs=fmt(src.date),ts=fmt(date);
+    const step=await planEdit(rows=>{const i=rows.findIndex(x=>x[0]===fs&&x[1]===d.from.m);if(i<0)return;const row=rows[i];const j=rows.findIndex(x=>x[0]===ts&&x[1]===meal);
+      if(j>=0){rows[j]=[fs,d.from.m,rows[j][2],rows[j][3],rows[j][4]]}else rows.splice(i,1);row[0]=ts;row[1]=meal;if(j<0)rows.push(row);else rows[i]=row},`Verschoben ${entryTitle(src)} → ${H.WD[date.getDay()]} ${meal}`);
+    render();toast(`${entryTitle(src)} → ${H.WD[date.getDay()]} ${meal}`,step?async()=>{await H.undo(step,`Rückgängig (${who()}, Kochbuch)`);await load()}:null)})});
+document.addEventListener('input',e=>{if(e.target.id==='sideq'){SIDEQ=e.target.value;const pos=e.target.selectionStart;render();const n=$('sideq');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
+let WASWIDE=innerWidth>=900;addEventListener('resize',()=>{const w=innerWidth>=900;if(w!==WASWIDE){WASWIDE=w;render()}});
+/* Esc schließt oberste Seite (Laptop) */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('sheet')||$('mov'))return;const pages=document.querySelectorAll('#layer .page');const top=pages[pages.length-1];if(!top)return;const b=top.querySelector('[data-x=back]');if(b)b.click()});
 /* ---------- Start ---------- */
 H.snow($('snow'),$('btn-snow'));if(ME)$('me').textContent=NAME[ME];
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&PENDING.length)flushSwipes(false).catch(()=>{})});
