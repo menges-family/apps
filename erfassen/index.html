@@ -25,8 +25,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
-header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top);--sx:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+header{display:flex;align-items:center;gap:10px;padding:10px var(--sx);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .lg{width:34px;height:34px;border-radius:9px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
 header h1{font-size:17px;margin:0;font-weight:600}
 header p{font-size:12px;color:var(--mut);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -34,11 +34,11 @@ header p{font-size:12px;color:var(--mut);margin:0;white-space:nowrap;overflow:hi
 .ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;color:var(--mut)}
 .ib[aria-pressed=true]{color:var(--g);border-color:var(--gm)}
 .me{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;min-height:38px;flex:none}
-.test{margin:8px 14px 0;padding:6px 10px;border-radius:10px;background:var(--warnb);color:var(--warn);font-size:12px;text-align:center}
+.test{margin:10px var(--sx) 0;padding:6px 10px;border-radius:10px;background:var(--warnb);color:var(--warn);font-size:12px;text-align:center}
 .view{flex:1;display:flex;flex-direction:column;min-height:0}
 
 /* Erfassen */
-.feed{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.feed{flex:1;overflow-y:auto;padding:14px var(--sx);display:flex;flex-direction:column;gap:8px}
 .feed .sp{flex:1}
 .day{align-self:center;font-size:12px;color:var(--mut);margin-top:4px}
 .it{align-self:flex-end;max-width:88%;background:var(--gl);color:var(--gt);border:0;border-radius:18px 18px 4px 18px;padding:9px 13px;text-align:left}
@@ -49,7 +49,7 @@ header p{font-size:12px;color:var(--mut);margin:0;white-space:nowrap;overflow:hi
 .it.del{background:var(--errb);color:var(--err)}.it.del .m{color:var(--err)}
 .it.pend{opacity:.7}
 .empty{align-self:center;text-align:center;color:var(--mut);font-size:14px;max-width:290px;margin:auto 0}
-.dock{border-top:1px solid var(--line);background:var(--bg2);padding:10px 12px 10px}
+.dock{border-top:1px solid var(--line);background:var(--bg2);padding:12px var(--sx) 10px}
 .lbl{font-size:12px;color:var(--mut);margin:0 0 4px 2px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
 .seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -64,26 +64,26 @@ textarea{flex:1;min-height:50px;max-height:120px;resize:none;border-radius:25px;
 .hint.err{color:var(--err)}
 
 /* Woche */
-.wk{flex:1;overflow-y:auto;padding:10px 14px 16px}
+.wk{flex:1;overflow-y:auto;padding:12px var(--sx) 18px}
 .wk-h{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
 .wk-h b{font-size:18px;color:var(--gm)}
 .wk-h span{color:var(--mut);font-size:13px;flex:1}
 .sec{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:14px 4px 6px}
 .sec.over{color:var(--warn)}
 .list{list-style:none;margin:0;padding:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.task{display:grid;grid-template-columns:48px 1fr;align-items:start;border-top:1px solid var(--line);position:relative}
+.task{display:grid;grid-template-columns:52px 1fr;align-items:start;border-top:1px solid var(--line);position:relative}
 .task:first-child{border-top:0}
 .task.p1{box-shadow:inset 4px 0 0 var(--gt)}.task.p2{box-shadow:inset 3px 0 0 var(--gm)}
-.chk{width:48px;height:52px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0}
+.chk{width:52px;height:52px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0}
 .chk i{width:26px;height:26px;border-radius:50%;border:2.2px solid var(--gm);display:block;transition:background .15s}
 .chk.dec i{border-style:dashed;border-color:var(--mut)}
 .task.done .chk i{background:var(--gm);box-shadow:inset 0 0 0 4px var(--bg)}
 .task.done .tt{text-decoration:line-through;color:var(--mut)}
-.tx{border:0;background:none;text-align:left;padding:13px 12px 11px 0;width:100%}
+.tx{border:0;background:none;text-align:left;padding:13px 16px 11px 0;width:100%}
 .tt{font-size:15px;display:block}
 .tm{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:2px}
 .tm .ov{color:var(--warn);font-weight:600}
-.det{grid-column:2;padding:0 12px 12px 0;font-size:14px;color:var(--ink)}
+.det{grid-column:2;padding:0 16px 12px 0;font-size:14px;color:var(--ink)}
 .det p{margin:0 0 6px;overflow-wrap:anywhere}
 .det .f{color:var(--mut);font-size:12px}
 .none{color:var(--mut);font-size:14px;padding:14px;text-align:center}
@@ -125,7 +125,7 @@ nav.tabs button[aria-selected=true]{color:var(--g);font-weight:600}
   <button class="ib" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
   <button class="me" id="me">Wer?</button>
 </header>
-<div class="test" id="test">Testphase: Einträge und Haken landen in der Testkopie im Repo – noch nicht in OneDrive.</div>
+<div class="test" id="test"></div>
 
 <section class="view" id="v-erf">
   <main class="feed" id="feed" aria-live="polite"><div class="sp"></div><p class="empty" id="empty">Hier erscheinen eure Einträge, bis die Kommandozentrale sie übernimmt. Unten eintippen oder über das Mikrofon der Tastatur sprechen.</p></main>
@@ -212,6 +212,7 @@ function labelWho(){const o=ME==='H'?'T':'H';document.querySelector('#who [data-
 /* ---------- Reiter ---------- */
 function tab(which){const w=which==='wk';$('v-erf').hidden=w;$('v-wk').hidden=!w;$('t-erf').setAttribute('aria-selected',String(!w));$('t-wk').setAttribute('aria-selected',String(w));
   $('h1').textContent=w?'HaTo Woche':'HaTo Erfassen';$('sub').textContent=w?'Aufgaben der Woche abhaken':'kommt in den Eingang der Kommandozentrale';
+  $('test').textContent=w?'Testphase: Haken landen nur in der Testkopie im Repo – echte Aufgaben weiter in der Kommandozentrale abhaken.':'Einträge erscheinen im Eingang der Kommandozentrale (dort einmal pro Rechner verbinden: Hilfe ? → Handy-App).';
   H.LS.set('erf.tab',which);if(w&&(!DATA||Date.now()-lastLoad>60000))loadWeek()}
 $('t-erf').addEventListener('click',()=>tab('erf'));$('t-wk').addEventListener('click',()=>tab('wk'));
 
