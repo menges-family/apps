@@ -106,6 +106,19 @@ async function connect(){FS.root={name:'menges-family/hato-projekte'};
 async function boot(){if(FS.tok()&&LS.get('me','')){await connect();return}showConnect(null)}
 ''')
 rep("async function undoLast(){if(!UNDO)return;const u=UNDO;UNDO=null;", "async function undoLast(){if(!UNDO)return;const u=UNDO;UNDO=null;FS.msg='Rückgängig: '+u.label;")
+# 7) Farben aus dem gemeinsamen Paket shared/hato.css (gleiches Aussehen wie alle HaTo Apps)
+rep_re(r"/\* HaTo Kommandozentrale \(„Cockpit“\) – Farben seit 0\.11.*?color-scheme:dark\}\}\n", """/* Farben aus dem gemeinsamen Paket ../shared/hato.css – hier nur Zuordnung auf die Namen der Kommandozentrale */
+:root{
+  --bg:var(--c-bg); --surface:var(--c-surface); --surface-2:var(--c-surface-2); --line:var(--c-line); --fg:var(--c-ink); --fg-2:var(--c-ink-2); --muted:var(--c-muted);
+  --green:var(--c-accent); --green-2:var(--c-accent-2); --green-dark:var(--c-strong); --teal:var(--c-teal); --on-green:var(--c-on-accent);
+  --warn:var(--c-warn); --warn-bg:var(--c-warn-bg); --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+  --t:color-mix(in srgb,var(--green) 16%,var(--bg)); --h:color-mix(in srgb,var(--teal) 22%,var(--bg)); --th:color-mix(in srgb,var(--green-2) 30%,var(--bg)); --ki:var(--surface-2);
+  --flake:var(--c-flake); --p2ink:light-dark(#08243f,#ffffff); --grey:light-dark(#a9b6c4,#5d6b7c); --head:var(--head-bg);
+  --font:Calibri,"Segoe UI",Carlito,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--shadow:none}}
+""")
+rep('<style>', '<link rel="stylesheet" href="../shared/hato.css">\n<style>')
 rep("<title>HaTo Kommandozentrale</title>", "<title>HaTo Kommandozentrale</title>\n<link rel=\"icon\" href=\"../shared/icon-180.png\">\n<link rel=\"apple-touch-icon\" href=\"../shared/icon-180.png\">")
 rep("const VERSION='", "const VERSION='web-")
 open(dst, 'w', encoding='utf-8').write(t)

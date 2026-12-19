@@ -6,21 +6,18 @@
 <title>HaTo Kommandozentrale</title>
 <link rel="icon" href="../shared/icon-180.png">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="stylesheet" href="../shared/hato.css">
 <style>
-/* HaTo Kommandozentrale („Cockpit“) – Farben seit 0.11 wie die Handy-App „HaTo Erfassen“ (Blautöne, Hauptfarbe #185FA5); Variablennamen von früher beibehalten */
+/* Farben aus dem gemeinsamen Paket ../shared/hato.css – hier nur Zuordnung auf die Namen der Kommandozentrale */
 :root{
-  --bg:#ffffff; --surface:#f3f7fb; --surface-2:#e9f1f9; --line:#d2dce7; --fg:#14202e; --fg-2:#2c3a4b; --muted:#566577;
-  --green:#185FA5; --green-2:#85B7EB; --green-dark:#0C447C; --teal:#2E9BD6; --on-green:#ffffff;
-  --warn:#B26B02; --warn-bg:#fbefdc; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+  --bg:var(--c-bg); --surface:var(--c-surface); --surface-2:var(--c-surface-2); --line:var(--c-line); --fg:var(--c-ink); --fg-2:var(--c-ink-2); --muted:var(--c-muted);
+  --green:var(--c-accent); --green-2:var(--c-accent-2); --green-dark:var(--c-strong); --teal:var(--c-teal); --on-green:var(--c-on-accent);
+  --warn:var(--c-warn); --warn-bg:var(--c-warn-bg); --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
   --t:color-mix(in srgb,var(--green) 16%,var(--bg)); --h:color-mix(in srgb,var(--teal) 22%,var(--bg)); --th:color-mix(in srgb,var(--green-2) 30%,var(--bg)); --ki:var(--surface-2);
-  --flake:#ffffff; --p2ink:#08243f; --grey:#a9b6c4;
-  --page:linear-gradient(180deg,#c9def4 0%,#dceaf8 35%,#eef5fc 75%,#f6faff 100%); --head:color-mix(in srgb,#c9def4 82%,transparent);
+  --flake:var(--c-flake); --p2ink:light-dark(#08243f,#ffffff); --grey:light-dark(#a9b6c4,#5d6b7c); --head:var(--head-bg);
   --font:Calibri,"Segoe UI",Carlito,system-ui,-apple-system,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0f1520; --surface:#151d2a; --surface-2:#1b2534; --line:#2c3a4d; --fg:#eaf1f8; --fg-2:#d3e0ec; --muted:#9fb0c3;
-  --green:#85B7EB; --green-2:#4f8fd0; --green-dark:#b9d6f3; --teal:#6cc3ee; --on-green:#08182b;
-  --warn:#e2a54a; --warn-bg:#3a2d17; --shadow:none; --flake:#ffffff; --p2ink:#ffffff; --grey:#5d6b7c; --page:linear-gradient(180deg,#0d2440 0%,#0f1c30 45%,#0f1520 100%); --head:color-mix(in srgb,#0d2440 82%,transparent); color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--shadow:none}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1}
 .iconbtn[aria-pressed="true"]#btn-snow{color:var(--green);border-color:var(--green-2)}

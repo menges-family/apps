@@ -165,7 +165,7 @@ async function removeCapture(raw,me){
 function snow(canvas,btn){
   const cx=canvas.getContext('2d');const rm=matchMedia('(prefers-reduced-motion: reduce)');
   let on=LS.get('snow',!rm.matches),W=0,H=0,fl=[],run=false,col='#fff';
-  function size(){const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;canvas.width=W*r;canvas.height=H*r;cx.setTransform(r,0,0,r,0,0);canvas.style.color='var(--flake)';col=getComputedStyle(canvas).color||'#fff'}
+  function size(){const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;canvas.width=W*r;canvas.height=H*r;cx.setTransform(r,0,0,r,0,0);canvas.style.color='var(--c-flake,var(--flake,#fff))';col=getComputedStyle(canvas).color||'#fff'}
   const mk=y=>({x:Math.random()*W,y:y==null?Math.random()*H:y,r:1+Math.random()*2.4,v:.3+Math.random()*.9,d:Math.random()*6.28,a:.4+Math.random()*.5});
   function init(){size();fl=Array.from({length:Math.round(Math.min(70,W*H/9000))},()=>mk())}
   function tick(){if(!run)return;cx.clearRect(0,0,W,H);cx.fillStyle=col;for(const f of fl){f.y+=f.v;f.d+=.012;f.x+=Math.sin(f.d)*.35;if(f.y>H+4)Object.assign(f,mk(-4));cx.globalAlpha=f.a;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}requestAnimationFrame(tick)}

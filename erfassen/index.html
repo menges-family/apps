@@ -12,128 +12,85 @@
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="icon" href="../shared/icon-180.png">
 <title>HaTo Erfassen</title>
+<link rel="stylesheet" href="../shared/hato.css">
 <style>
-:root{color-scheme:light dark;--g:#185FA5;--gl:light-dark(#E6F1FB,#10263d);--gt:light-dark(#042C53,#d3e6f8);--gm:light-dark(#185FA5,#85B7EB);--bg:light-dark(#ffffff,#0f1520);--bg2:light-dark(#f3f7fb,#151d2a);--ink:light-dark(#14202e,#eaf1f8);--mut:light-dark(#566577,#9fb0c3);--line:light-dark(#d2dce7,#2c3a4d);--flake:#ffffff;--err:light-dark(#a32d2d,#f09595);--errb:light-dark(#fcebeb,#3a1818);--warn:light-dark(#8a5300,#e2a54a);--warnb:light-dark(#fbefdc,#3a2d17);
-  --page:linear-gradient(180deg,#c9def4 0%,#dceaf8 40%,#eef5fc 100%)}
-@media (prefers-color-scheme:dark){:root{--page:linear-gradient(180deg,#0d2440 0%,#0f1c30 50%,#0f1520 100%)}}
-*{box-sizing:border-box;min-width:0}
+/* nur diese App – Grundaussehen kommt aus shared/hato.css */
 html,body{height:100%}
-body{margin:0;background:var(--bg);background-image:var(--page);background-attachment:fixed;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gm);outline-offset:2px}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top);--sx:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
-header{display:flex;align-items:center;gap:10px;padding:10px var(--sx);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.lg{width:34px;height:34px;border-radius:9px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
-header h1{font-size:17px;margin:0;font-weight:600}
-header p{font-size:12px;color:var(--mut);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hd-t{flex:1}
-.ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;color:var(--mut)}
-.ib[aria-pressed=true]{color:var(--g);border-color:var(--gm)}
-.me{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;min-height:38px;flex:none}
-.test{margin:10px var(--sx) 0;padding:6px 10px;border-radius:10px;background:var(--warnb);color:var(--warn);font-size:12px;text-align:center}
+body{overflow:hidden}
+.app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+#test{margin:10px var(--sx) 0}
 .view{flex:1;display:flex;flex-direction:column;min-height:0}
-
 /* Erfassen */
 .feed{flex:1;overflow-y:auto;padding:14px var(--sx);display:flex;flex-direction:column;gap:8px}
 .feed .sp{flex:1}
-.day{align-self:center;font-size:12px;color:var(--mut);margin-top:4px}
-.it{align-self:flex-end;max-width:88%;background:var(--gl);color:var(--gt);border:0;border-radius:18px 18px 4px 18px;padding:9px 13px;text-align:left}
-.it.oth{align-self:flex-start;border-radius:18px 18px 18px 4px;background:var(--bg2);color:var(--ink)}
+.day{align-self:center;font-size:12px;color:var(--c-muted);margin-top:4px}
+.it{align-self:flex-end;max-width:88%;background:var(--c-soft);color:var(--c-soft-ink);border:0;border-radius:18px 18px 4px 18px;padding:9px 13px;text-align:left}
+.it.oth{align-self:flex-start;border-radius:18px 18px 18px 4px;background:var(--c-surface);color:var(--c-ink)}
 .it .t{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-.it .m{font-size:12px;color:var(--gm);margin-top:3px}
-.it.oth .m{color:var(--mut)}
-.it.del{background:var(--errb);color:var(--err)}.it.del .m{color:var(--err)}
+.it .m{font-size:12px;color:var(--c-accent);margin-top:3px}
+.it.oth .m{color:var(--c-muted)}
+.it.del{background:var(--c-err-bg);color:var(--c-err)}.it.del .m{color:var(--c-err)}
 .it.pend{opacity:.7}
-.empty{align-self:center;text-align:center;color:var(--mut);font-size:14px;max-width:290px;margin:auto 0}
-.dock{border-top:1px solid var(--line);background:var(--bg2);padding:12px var(--sx) 10px}
-.lbl{font-size:12px;color:var(--mut);margin:0 0 4px 2px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
-.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.seg button{min-height:44px;border:0;border-left:1px solid var(--line);background:var(--bg);font-size:15px;padding:4px}
-.seg button:first-child{border-left:0}
-.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:600}
+.empty{align-self:center;text-align:center;color:var(--c-muted);font-size:14px;max-width:290px;margin:auto 0}
+.dock{border-top:1px solid var(--c-line);background:var(--c-surface);padding:12px var(--sx) 10px}
+.dock .h-seg{margin-bottom:8px}
+.dock .h-seg button{font-size:14px;padding:4px 2px}
+.lbl{font-size:12px;color:var(--c-muted);margin:0 0 4px 2px}
 .row{display:flex;gap:8px;align-items:flex-end;margin-top:14px}
-textarea{flex:1;min-height:50px;max-height:120px;resize:none;border-radius:25px;border:1.5px solid var(--g);padding:13px 16px;font-size:16px;background:var(--bg)}
-.go{width:52px;height:52px;flex:none;border-radius:50%;border:0;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center}
+textarea{flex:1;min-height:50px;max-height:120px;resize:none;border-radius:25px;border:1.5px solid var(--c-primary);padding:13px 16px;font-size:16px;background:var(--c-bg)}
+.go{width:52px;height:52px;flex:none;border-radius:50%;border:0;background:var(--c-primary);color:var(--c-on-primary);display:flex;align-items:center;justify-content:center}
 .go svg{width:24px;height:24px}.go:disabled{opacity:.6}
-.hint{font-size:12px;color:var(--mut);text-align:center;margin:6px 0 0;min-height:16px}
-.hint.err{color:var(--err)}
-
+.hint{font-size:12px;color:var(--c-muted);text-align:center;margin:6px 0 0;min-height:16px}
+.hint.err{color:var(--c-err)}
 /* Woche */
 .wk{flex:1;overflow-y:auto;padding:12px var(--sx) 18px}
 .wk-h{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
-.wk-h b{font-size:18px;color:var(--gm)}
-.wk-h span{color:var(--mut);font-size:13px;flex:1}
-.sec{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:14px 4px 6px}
-.sec.over{color:var(--warn)}
-.list{list-style:none;margin:0;padding:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.task{display:grid;grid-template-columns:52px 1fr;align-items:start;border-top:1px solid var(--line);position:relative}
-.task:first-child{border-top:0}
-.task.p1{box-shadow:inset 4px 0 0 var(--gt)}.task.p2{box-shadow:inset 3px 0 0 var(--gm)}
+.wk-h b{font-size:18px;color:var(--c-accent)}
+.wk-h span{color:var(--c-muted);font-size:13px;flex:1}
+.task{display:grid;grid-template-columns:52px 1fr;align-items:start;position:relative}
+.task.p1{box-shadow:inset 4px 0 0 var(--c-strong)}.task.p2{box-shadow:inset 3px 0 0 var(--c-accent-2)}
 .chk{width:52px;height:52px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0}
-.chk i{width:26px;height:26px;border-radius:50%;border:2.2px solid var(--gm);display:block;transition:background .15s}
-.chk.dec i{border-style:dashed;border-color:var(--mut)}
-.task.done .chk i{background:var(--gm);box-shadow:inset 0 0 0 4px var(--bg)}
-.task.done .tt{text-decoration:line-through;color:var(--mut)}
+.chk i{width:26px;height:26px;border-radius:50%;border:2.2px solid var(--c-accent);display:block;transition:background .15s}
+.chk.dec i{border-style:dashed;border-color:var(--c-muted)}
+.task.done .chk i{background:var(--c-accent);box-shadow:inset 0 0 0 4px var(--c-bg)}
+.task.done .tt{text-decoration:line-through;color:var(--c-muted)}
 .tx{border:0;background:none;text-align:left;padding:13px 16px 11px 0;width:100%}
 .tt{font-size:15px;display:block}
-.tm{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:2px}
-.tm .ov{color:var(--warn);font-weight:600}
-.det{grid-column:2;padding:0 16px 12px 0;font-size:14px;color:var(--ink)}
+.tm{font-size:12px;color:var(--c-muted);display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:2px}
+.tm .ov{color:var(--c-warn);font-weight:600}
+.det{grid-column:2;padding:0 16px 12px 0;font-size:14px}
 .det p{margin:0 0 6px;overflow-wrap:anywhere}
-.det .f{color:var(--mut);font-size:12px}
-.none{color:var(--mut);font-size:14px;padding:14px;text-align:center}
-.wk-foot{font-size:12px;color:var(--mut);text-align:center;margin:14px 0 0}
-
-/* Reiter unten */
-nav.tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:var(--bg2);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{min-height:54px;border:0;background:none;font-size:14px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-nav.tabs button svg{width:22px;height:22px}
-nav.tabs button[aria-selected=true]{color:var(--g);font-weight:600}
-.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--g);color:#fff;font-size:11px;line-height:18px;margin-left:4px;font-weight:700}
-
-/* Hinweis unten */
-.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;z-index:9;max-width:92vw;box-shadow:0 4px 18px rgba(0,0,0,.2)}
-.toast button{border:0;background:none;color:var(--bg);font-weight:700;text-decoration:underline;padding:4px}
-
-/* Dialoge */
-.ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:8}
-.card{background:var(--bg);border-radius:18px;padding:22px;max-width:380px;width:100%}
-.card h2{margin:0 0 6px;font-size:19px;text-align:center}
-.card p{margin:0 0 14px;color:var(--mut);font-size:14px}
-.card .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{min-height:50px;border-radius:14px;border:0;background:var(--g);color:#fff;font-size:16px;font-weight:600;width:100%}
-.btn.sec2{background:var(--bg2);color:var(--ink);border:1px solid var(--line);font-weight:500}
-.card input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);padding:10px 12px;background:var(--bg);font-size:15px;margin-bottom:10px}
-.card details{font-size:13px;color:var(--mut);margin:10px 0 0}
-.card details ol{padding-left:18px;margin:6px 0 0}
-.card .err{color:var(--err);font-size:13px;min-height:18px;margin:0 0 8px}
-.menu .btn{margin-top:8px}
-.menu .ver{font-size:12px;color:var(--mut);text-align:center;margin:12px 0 0}
+.det .f{color:var(--c-muted);font-size:12px}
+.none{color:var(--c-muted);font-size:14px;padding:14px;text-align:center}
+.wk-foot{font-size:12px;color:var(--c-muted);text-align:center;margin:14px 0 0}
+/* Anmelden, Einstellungen */
+.h-dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.h-dialog .h-input{margin-bottom:10px}
+.h-dialog details{font-size:13px;color:var(--c-muted);margin:10px 0 0}
+.h-dialog details ol{padding-left:18px;margin:6px 0 0}
+.h-dialog .err{color:var(--c-err);font-size:13px;min-height:18px;margin:0 0 8px}
+.menu .h-btn{margin-top:8px}
+.menu .ver{font-size:12px;color:var(--c-muted);text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="app">
-<header>
-  <div class="lg" aria-hidden="true">H</div>
-  <div class="hd-t"><h1 id="h1">HaTo Erfassen</h1><p id="sub">kommt in den Eingang der Kommandozentrale</p></div>
-  <button class="ib" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
-  <button class="me" id="me">Wer?</button>
+<header class="h-header">
+  <div class="h-logo" aria-hidden="true">H</div>
+  <div class="h-title"><h1 id="h1">HaTo Erfassen</h1><p id="sub">kommt in den Eingang der Kommandozentrale</p></div>
+  <button class="h-icon" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
+  <button class="h-pill" id="me">Wer?</button>
 </header>
-<div class="test" id="test"></div>
+<div class="h-note h-note--warn" id="test"></div>
 
 <section class="view" id="v-erf">
   <main class="feed" id="feed" aria-live="polite"><div class="sp"></div><p class="empty" id="empty">Hier erscheinen eure Einträge, bis die Kommandozentrale sie übernimmt. Unten eintippen oder über das Mikrofon der Tastatur sprechen.</p></main>
   <form class="dock" id="f" autocomplete="off">
     <p class="lbl" id="l-who">Für</p>
-    <div class="seg" role="group" aria-labelledby="l-who" id="who"><button type="button" data-v="me">Ich</button><button type="button" data-v="other">Partner</button><button type="button" data-v="TH">Beide</button></div>
+    <div class="h-seg" role="group" aria-labelledby="l-who" id="who"><button type="button" data-v="me">Ich</button><button type="button" data-v="other">Partner</button><button type="button" data-v="TH">Beide</button></div>
     <p class="lbl" id="l-due">Wann</p>
-    <div class="seg" role="group" aria-labelledby="l-due" id="due"><button type="button" data-v="offen">Offen</button><button type="button" data-v="w0">Diese Woche</button><button type="button" data-v="w1">Nächste Woche</button></div>
+    <div class="h-seg" role="group" aria-labelledby="l-due" id="due"><button type="button" data-v="offen">Offen</button><button type="button" data-v="w0">Diese Woche</button><button type="button" data-v="w1">Nächste Woche</button></div>
     <div class="row"><textarea id="tx" rows="1" placeholder="Aufgabe oder Idee …" aria-label="Aufgabe oder Idee"></textarea><button class="go" id="go" type="submit" aria-label="Erfassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
     <p class="hint" id="hint">Zum Sprechen: Mikrofon auf der Tastatur</p>
   </form>
@@ -141,30 +98,30 @@ nav.tabs button[aria-selected=true]{color:var(--g);font-weight:600}
 
 <section class="view" id="v-wk" hidden>
   <div class="wk" id="wk">
-    <div class="wk-h"><b id="wk-kw">KW</b><span id="wk-d"></span><button class="ib" id="wk-reload" aria-label="Neu laden" title="Neu laden">↻</button></div>
-    <div class="seg two" role="group" aria-label="Filter" id="flt"><button type="button" data-v="mine">Meine</button><button type="button" data-v="all">Alle</button></div>
+    <div class="wk-h"><b id="wk-kw">KW</b><span id="wk-d"></span><button class="h-icon" id="wk-reload" aria-label="Neu laden" title="Neu laden">↻</button></div>
+    <div class="h-seg" role="group" aria-label="Filter" id="flt"><button type="button" data-v="mine">Meine</button><button type="button" data-v="all">Alle</button></div>
     <div id="wk-body"><p class="none">Lädt …</p></div>
     <p class="wk-foot" id="wk-foot"></p>
   </div>
 </section>
 
-<nav class="tabs" role="tablist">
+<nav class="h-tabs" role="tablist">
   <button role="tab" id="t-erf" aria-selected="true" aria-controls="v-erf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Erfassen</button>
-  <button role="tab" id="t-wk" aria-selected="false" aria-controls="v-wk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l3 3 5-6M4 17l3 3 5-6M15 8h5M15 18h5"/></svg><span>Woche<span class="badge" id="badge" hidden></span></span></button>
+  <button role="tab" id="t-wk" aria-selected="false" aria-controls="v-wk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l3 3 5-6M4 17l3 3 5-6M15 8h5M15 18h5"/></svg><span>Woche<span class="h-badge" id="badge" hidden></span></span></button>
 </nav>
 </div>
 
-<div class="toast" id="toast" hidden role="status"><span id="toast-t"></span><button id="toast-u" hidden>Rückgängig</button></div>
+<div class="h-toast" id="toast" hidden role="status"><span id="toast-t"></span><button id="toast-u" hidden>Rückgängig</button></div>
 
-<div class="ovl" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lg-h">
-  <div class="card">
-    <div id="lg-1"><h2 id="lg-h">Wer nutzt dieses Handy?</h2><p style="text-align:center">Wird auf diesem Gerät gemerkt.</p><div class="two"><button class="btn" data-p="H">Hannah</button><button class="btn" data-p="T">Tobias</button></div></div>
+<div class="h-overlay" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lg-h">
+  <div class="h-dialog">
+    <div id="lg-1"><h2 id="lg-h">Wer nutzt dieses Handy?</h2><p style="text-align:center">Wird auf diesem Gerät gemerkt.</p><div class="two"><button class="h-btn h-btn--block" data-p="H">Hannah</button><button class="h-btn h-btn--block" data-p="T">Tobias</button></div></div>
     <form id="lg-2" hidden autocomplete="off">
       <h2>Schlüssel eingeben</h2>
       <p>Einmal pro Gerät: dein persönlicher GitHub-Schlüssel für das Repo hato-projekte. Er bleibt nur auf diesem Gerät.</p>
-      <input id="tok" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Persönlicher GitHub-Schlüssel">
+      <input class="h-input" id="tok" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Persönlicher GitHub-Schlüssel">
       <p class="err" id="tok-err" role="alert"></p>
-      <button class="btn" id="tok-go" type="submit">Prüfen und speichern</button>
+      <button class="h-btn h-btn--block" id="tok-go" type="submit">Prüfen und speichern</button>
       <details><summary>Wo bekomme ich den Schlüssel?</summary><ol>
         <li>github.com → Profilbild → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</li>
         <li>Resource owner: <b>menges-family</b>; Repository access: nur <b>hato-projekte</b></li>
@@ -174,11 +131,11 @@ nav.tabs button[aria-selected=true]{color:var(--g);font-weight:600}
   </div>
 </div>
 
-<div class="ovl" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mn-h">
-  <div class="card menu"><h2 id="mn-h">Einstellungen</h2>
-    <button class="btn sec2" id="mn-who">Person wechseln</button>
-    <button class="btn sec2" id="mn-out">Abmelden (Schlüssel vom Gerät löschen)</button>
-    <button class="btn" id="mn-x">Schließen</button>
+<div class="h-overlay" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mn-h">
+  <div class="h-dialog menu"><h2 id="mn-h">Einstellungen</h2>
+    <button class="h-btn h-btn--block h-btn--quiet" id="mn-who">Person wechseln</button>
+    <button class="h-btn h-btn--block h-btn--quiet" id="mn-out">Abmelden (Schlüssel vom Gerät löschen)</button>
+    <button class="h-btn h-btn--block" id="mn-x">Schließen</button>
     <p class="ver" id="mn-v"></p></div>
 </div>
 
@@ -226,7 +183,7 @@ function authFail(e){if(e&&e.status===401){H.LS.set('gh.token',null);showLogin(2
 /* ---------- Erfassen ---------- */
 function setSeg(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))}
 const getSeg=id=>{const b=document.querySelector('#'+id+' button[aria-pressed=true]');return b?b.dataset.v:null};
-document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSeg(g.id,b.dataset.v);if(g.id==='flt'){H.LS.set('erf.flt',b.dataset.v);renderWeek()}}));
+document.querySelectorAll('.h-seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSeg(g.id,b.dataset.v);if(g.id==='flt'){H.LS.set('erf.flt',b.dataset.v);renderWeek()}}));
 function resetSeg(){setSeg('who','me');setSeg('due','offen')}
 function hint(t,err){$('hint').textContent=t;$('hint').className='hint'+(err?' err':'')}
 const tx=$('tx');const grow=()=>{tx.style.height='auto';tx.style.height=Math.min(tx.scrollHeight,120)+'px'};
@@ -289,8 +246,8 @@ function renderWeek(){const W=weekInfo();$('wk-kw').textContent='KW '+W.w;$('wk-
   const over=all.filter(o=>H.isOver(o)).sort(sort);
   const cur=all.filter(o=>!H.isOver(o)&&H.wkey(o.due)===W.ck).sort(sort);
   const nxt=W.we?all.filter(o=>!H.isOver(o)&&H.wkey(o.due)===H.addWeeks(W.ck,1)).sort(sort):[];
-  const sec=(t,arr,cls)=>{const a=arr.filter(flt);return `<p class="sec ${cls||''}">${t} · ${a.length}</p>`+(a.length?`<ul class="list">${a.map(li).join('')}</ul>`:'<p class="none">Nichts offen.</p>')};
-  $('wk-body').innerHTML=sec('Überfällig',over,'over')+sec('Diese Woche',cur)+(W.we?sec('Nächste Woche · KW '+H.fromKey(H.addWeeks(W.ck,1)).w,nxt):'');
+  const sec=(t,arr,cls)=>{const a=arr.filter(flt);return `<p class="h-section ${cls||''}">${t} · ${a.length}</p>`+(a.length?`<ul class="h-list">${a.map(li).join('')}</ul>`:'<p class="none">Nichts offen.</p>')};
+  $('wk-body').innerHTML=sec('Überfällig',over,'h-section--warn')+sec('Diese Woche',cur)+(W.we?sec('Nächste Woche · KW '+H.fromKey(H.addWeeks(W.ck,1)).w,nxt):'');
   const n=[...over,...cur].filter(o=>ME&&o.who[ME]).length;$('badge').textContent=n;$('badge').hidden=!n;
   $('wk-foot').textContent=`${DATA.files} Backlogs · Stand ${H.pad(DATA.loadedAt.getHours())}:${H.pad(DATA.loadedAt.getMinutes())} · Entscheidungen trefft ihr in der Kommandozentrale`}
 $('wk-body').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const row=b.closest('[data-i]');const o=ITEMS[+row.dataset.i];if(!o)return;
