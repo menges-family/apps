@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#185FA5">
+<link rel="icon" href="shared/icon-180.png">
+<link rel="apple-touch-icon" href="shared/icon-180.png">
+<title>HaTo Apps</title>
+<style>
+:root{color-scheme:light dark;--g:#185FA5;--gm:light-dark(#185FA5,#85B7EB);--bg:light-dark(#ffffff,#0f1520);--bg2:light-dark(#f3f7fb,#151d2a);--ink:light-dark(#14202e,#eaf1f8);--mut:light-dark(#566577,#9fb0c3);--line:light-dark(#d2dce7,#2c3a4d);--flake:#ffffff;
+  --page:linear-gradient(180deg,#c9def4 0%,#dceaf8 40%,#eef5fc 100%)}
+@media (prefers-color-scheme:dark){:root{--page:linear-gradient(180deg,#0d2440 0%,#0f1c30 50%,#0f1520 100%)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);background-image:var(--page);background-attachment:fixed;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px 32px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.lg{width:44px;height:44px;border-radius:12px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+h1{margin:0;font-size:24px}
+.top p{margin:0;color:var(--mut);font-size:14px}
+.ib{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:17px;cursor:pointer}
+.ib[aria-pressed=true]{color:var(--g);border-color:var(--gm)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+a.tile,div.tile{display:block;text-decoration:none;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;min-height:140px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.06)}
+a.tile:hover,a.tile:focus-visible{border-color:var(--gm);outline:none}
+.tile .ic{font-size:28px}
+.tile h2{margin:8px 0 4px;font-size:19px}
+.tile p{margin:0;color:var(--mut);font-size:14px}
+.tile .for{display:inline-block;margin-top:10px;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--gm);font-weight:600}
+div.tile{opacity:.75}
+.note{margin-top:22px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <div class="top"><div class="lg" aria-hidden="true">H</div><div><h1>HaTo Apps</h1><p>Unsere Projekte und Aufgaben</p></div><button class="ib" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button></div>
+  <div class="tiles">
+    <a class="tile" href="erfassen/"><div class="ic" aria-hidden="true">✎</div><h2>Erfassen &amp; Woche</h2><p>Aufgaben und Ideen schnell erfassen, die Aufgaben der Woche abhaken.</p><span class="for">fürs Handy</span></a>
+    <div class="tile" aria-disabled="true"><div class="ic" aria-hidden="true">▦</div><h2>Kommandozentrale</h2><p>Übersicht, Wochenrunde und Projekte. Kommt als Web-App; bis dahin die Datei im OneDrive-Projektordner.</p><span class="for">für den Laptop · in Arbeit</span></div>
+  </div>
+  <p class="note">Anmeldung je Gerät mit eurem persönlichen GitHub-Schlüssel. Hier liegen keine Daten – nur die Apps.</p>
+</main>
+<script src="shared/hato.js"></script>
+<script>HATO.snow(document.getElementById('snow'),document.getElementById('btn-snow'))</script>
+</body>
+</html>

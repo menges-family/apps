@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HaTo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#185FA5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="icon" href="../shared/icon-180.png">
+<title>HaTo Erfassen</title>
+<style>
+:root{color-scheme:light dark;--g:#185FA5;--gl:light-dark(#E6F1FB,#10263d);--gt:light-dark(#042C53,#d3e6f8);--gm:light-dark(#185FA5,#85B7EB);--bg:light-dark(#ffffff,#0f1520);--bg2:light-dark(#f3f7fb,#151d2a);--ink:light-dark(#14202e,#eaf1f8);--mut:light-dark(#566577,#9fb0c3);--line:light-dark(#d2dce7,#2c3a4d);--flake:#ffffff;--err:light-dark(#a32d2d,#f09595);--errb:light-dark(#fcebeb,#3a1818);--warn:light-dark(#8a5300,#e2a54a);--warnb:light-dark(#fbefdc,#3a2d17);
+  --page:linear-gradient(180deg,#c9def4 0%,#dceaf8 40%,#eef5fc 100%)}
+@media (prefers-color-scheme:dark){:root{--page:linear-gradient(180deg,#0d2440 0%,#0f1c30 50%,#0f1520 100%)}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);background-image:var(--page);background-attachment:fixed;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gm);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lg{width:34px;height:34px;border-radius:9px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+header h1{font-size:17px;margin:0;font-weight:600}
+header p{font-size:12px;color:var(--mut);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-t{flex:1}
+.ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;color:var(--mut)}
+.ib[aria-pressed=true]{color:var(--g);border-color:var(--gm)}
+.me{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;min-height:38px;flex:none}
+.test{margin:8px 14px 0;padding:6px 10px;border-radius:10px;background:var(--warnb);color:var(--warn);font-size:12px;text-align:center}
+.view{flex:1;display:flex;flex-direction:column;min-height:0}
+
+/* Erfassen */
+.feed{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.feed .sp{flex:1}
+.day{align-self:center;font-size:12px;color:var(--mut);margin-top:4px}
+.it{align-self:flex-end;max-width:88%;background:var(--gl);color:var(--gt);border:0;border-radius:18px 18px 4px 18px;padding:9px 13px;text-align:left}
+.it.oth{align-self:flex-start;border-radius:18px 18px 18px 4px;background:var(--bg2);color:var(--ink)}
+.it .t{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.it .m{font-size:12px;color:var(--gm);margin-top:3px}
+.it.oth .m{color:var(--mut)}
+.it.del{background:var(--errb);color:var(--err)}.it.del .m{color:var(--err)}
+.it.pend{opacity:.7}
+.empty{align-self:center;text-align:center;color:var(--mut);font-size:14px;max-width:290px;margin:auto 0}
+.dock{border-top:1px solid var(--line);background:var(--bg2);padding:10px 12px 10px}
+.lbl{font-size:12px;color:var(--mut);margin:0 0 4px 2px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{min-height:44px;border:0;border-left:1px solid var(--line);background:var(--bg);font-size:15px;padding:4px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:600}
+.row{display:flex;gap:8px;align-items:flex-end;margin-top:14px}
+textarea{flex:1;min-height:50px;max-height:120px;resize:none;border-radius:25px;border:1.5px solid var(--g);padding:13px 16px;font-size:16px;background:var(--bg)}
+.go{width:52px;height:52px;flex:none;border-radius:50%;border:0;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center}
+.go svg{width:24px;height:24px}.go:disabled{opacity:.6}
+.hint{font-size:12px;color:var(--mut);text-align:center;margin:6px 0 0;min-height:16px}
+.hint.err{color:var(--err)}
+
+/* Woche */
+.wk{flex:1;overflow-y:auto;padding:10px 14px 16px}
+.wk-h{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.wk-h b{font-size:18px;color:var(--gm)}
+.wk-h span{color:var(--mut);font-size:13px;flex:1}
+.sec{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:14px 4px 6px}
+.sec.over{color:var(--warn)}
+.list{list-style:none;margin:0;padding:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.task{display:grid;grid-template-columns:48px 1fr;align-items:start;border-top:1px solid var(--line);position:relative}
+.task:first-child{border-top:0}
+.task.p1{box-shadow:inset 4px 0 0 var(--gt)}.task.p2{box-shadow:inset 3px 0 0 var(--gm)}
+.chk{width:48px;height:52px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0}
+.chk i{width:26px;height:26px;border-radius:50%;border:2.2px solid var(--gm);display:block;transition:background .15s}
+.chk.dec i{border-style:dashed;border-color:var(--mut)}
+.task.done .chk i{background:var(--gm);box-shadow:inset 0 0 0 4px var(--bg)}
+.task.done .tt{text-decoration:line-through;color:var(--mut)}
+.tx{border:0;background:none;text-align:left;padding:13px 12px 11px 0;width:100%}
+.tt{font-size:15px;display:block}
+.tm{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:2px}
+.tm .ov{color:var(--warn);font-weight:600}
+.det{grid-column:2;padding:0 12px 12px 0;font-size:14px;color:var(--ink)}
+.det p{margin:0 0 6px;overflow-wrap:anywhere}
+.det .f{color:var(--mut);font-size:12px}
+.none{color:var(--mut);font-size:14px;padding:14px;text-align:center}
+.wk-foot{font-size:12px;color:var(--mut);text-align:center;margin:14px 0 0}
+
+/* Reiter unten */
+nav.tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:var(--bg2);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{min-height:54px;border:0;background:none;font-size:14px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-selected=true]{color:var(--g);font-weight:600}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--g);color:#fff;font-size:11px;line-height:18px;margin-left:4px;font-weight:700}
+
+/* Hinweis unten */
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;z-index:9;max-width:92vw;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.toast button{border:0;background:none;color:var(--bg);font-weight:700;text-decoration:underline;padding:4px}
+
+/* Dialoge */
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:8}
+.card{background:var(--bg);border-radius:18px;padding:22px;max-width:380px;width:100%}
+.card h2{margin:0 0 6px;font-size:19px;text-align:center}
+.card p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.card .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:50px;border-radius:14px;border:0;background:var(--g);color:#fff;font-size:16px;font-weight:600;width:100%}
+.btn.sec2{background:var(--bg2);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.card input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);padding:10px 12px;background:var(--bg);font-size:15px;margin-bottom:10px}
+.card details{font-size:13px;color:var(--mut);margin:10px 0 0}
+.card details ol{padding-left:18px;margin:6px 0 0}
+.card .err{color:var(--err);font-size:13px;min-height:18px;margin:0 0 8px}
+.menu .btn{margin-top:8px}
+.menu .ver{font-size:12px;color:var(--mut);text-align:center;margin:12px 0 0}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="app">
+<header>
+  <div class="lg" aria-hidden="true">H</div>
+  <div class="hd-t"><h1 id="h1">HaTo Erfassen</h1><p id="sub">kommt in den Eingang der Kommandozentrale</p></div>
+  <button class="ib" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
+  <button class="me" id="me">Wer?</button>
+</header>
+<div class="test" id="test">Testphase: Einträge und Haken landen in der Testkopie im Repo – noch nicht in OneDrive.</div>
+
+<section class="view" id="v-erf">
+  <main class="feed" id="feed" aria-live="polite"><div class="sp"></div><p class="empty" id="empty">Hier erscheinen eure Einträge, bis die Kommandozentrale sie übernimmt. Unten eintippen oder über das Mikrofon der Tastatur sprechen.</p></main>
+  <form class="dock" id="f" autocomplete="off">
+    <p class="lbl" id="l-who">Für</p>
+    <div class="seg" role="group" aria-labelledby="l-who" id="who"><button type="button" data-v="me">Ich</button><button type="button" data-v="other">Partner</button><button type="button" data-v="TH">Beide</button></div>
+    <p class="lbl" id="l-due">Wann</p>
+    <div class="seg" role="group" aria-labelledby="l-due" id="due"><button type="button" data-v="offen">Offen</button><button type="button" data-v="w0">Diese Woche</button><button type="button" data-v="w1">Nächste Woche</button></div>
+    <div class="row"><textarea id="tx" rows="1" placeholder="Aufgabe oder Idee …" aria-label="Aufgabe oder Idee"></textarea><button class="go" id="go" type="submit" aria-label="Erfassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+    <p class="hint" id="hint">Zum Sprechen: Mikrofon auf der Tastatur</p>
+  </form>
+</section>
+
+<section class="view" id="v-wk" hidden>
+  <div class="wk" id="wk">
+    <div class="wk-h"><b id="wk-kw">KW</b><span id="wk-d"></span><button class="ib" id="wk-reload" aria-label="Neu laden" title="Neu laden">↻</button></div>
+    <div class="seg two" role="group" aria-label="Filter" id="flt"><button type="button" data-v="mine">Meine</button><button type="button" data-v="all">Alle</button></div>
+    <div id="wk-body"><p class="none">Lädt …</p></div>
+    <p class="wk-foot" id="wk-foot"></p>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-erf" aria-selected="true" aria-controls="v-erf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Erfassen</button>
+  <button role="tab" id="t-wk" aria-selected="false" aria-controls="v-wk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l3 3 5-6M4 17l3 3 5-6M15 8h5M15 18h5"/></svg><span>Woche<span class="badge" id="badge" hidden></span></span></button>
+</nav>
+</div>
+
+<div class="toast" id="toast" hidden role="status"><span id="toast-t"></span><button id="toast-u" hidden>Rückgängig</button></div>
+
+<div class="ovl" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lg-h">
+  <div class="card">
+    <div id="lg-1"><h2 id="lg-h">Wer nutzt dieses Handy?</h2><p style="text-align:center">Wird auf diesem Gerät gemerkt.</p><div class="two"><button class="btn" data-p="H">Hannah</button><button class="btn" data-p="T">Tobias</button></div></div>
+    <form id="lg-2" hidden autocomplete="off">
+      <h2>Schlüssel eingeben</h2>
+      <p>Einmal pro Gerät: dein persönlicher GitHub-Schlüssel für das Repo hato-projekte. Er bleibt nur auf diesem Gerät.</p>
+      <input id="tok" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Persönlicher GitHub-Schlüssel">
+      <p class="err" id="tok-err" role="alert"></p>
+      <button class="btn" id="tok-go" type="submit">Prüfen und speichern</button>
+      <details><summary>Wo bekomme ich den Schlüssel?</summary><ol>
+        <li>github.com → Profilbild → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</li>
+        <li>Resource owner: <b>menges-family</b>; Repository access: nur <b>hato-projekte</b></li>
+        <li>Permissions → Contents: <b>Read and write</b>; Ablauf 1 Jahr</li>
+        <li>Schlüssel im Passwort-Manager speichern und hier einfügen</li></ol></details>
+    </form>
+  </div>
+</div>
+
+<div class="ovl" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mn-h">
+  <div class="card menu"><h2 id="mn-h">Einstellungen</h2>
+    <button class="btn sec2" id="mn-who">Person wechseln</button>
+    <button class="btn sec2" id="mn-out">Abmelden (Schlüssel vom Gerät löschen)</button>
+    <button class="btn" id="mn-x">Schließen</button>
+    <p class="ver" id="mn-v"></p></div>
+</div>
+
+<script src="../shared/hato.js"></script>
+<script>
+(function(){
+'use strict';
+const H=window.HATO,$=i=>document.getElementById(i);
+const NAME={H:'Hannah',T:'Tobias'};
+let ME=H.LS.get('me',null);if(!NAME[ME])ME=null;
+let CAP=[],DATA=null,loadingWk=false,lastLoad=0,sending=false,UNDO=null,toastT=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'$1').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+
+/* ---------- Anmeldung ---------- */
+function showLogin(step){$('login').hidden=false;$('lg-1').hidden=step!==1;$('lg-2').hidden=step!==2;if(step===2)setTimeout(()=>$('tok').focus(),50)}
+$('lg-1').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;ME=b.dataset.p;H.LS.set('me',ME);labelWho();
+  if(H.LS.get('gh.token',''))$('login').hidden=true,start();else showLogin(2)});
+$('lg-2').addEventListener('submit',async e=>{e.preventDefault();const t=$('tok').value.trim();$('tok-err').textContent='';
+  if(!/^(github_pat_|ghp_)\w{20,}$/.test(t)){$('tok-err').textContent='Das sieht nicht wie ein GitHub-Schlüssel aus (beginnt mit github_pat_).';return}
+  $('tok-go').disabled=true;$('tok-go').textContent='Prüfe …';
+  const r=await H.checkToken(t);$('tok-go').disabled=false;$('tok-go').textContent='Prüfen und speichern';
+  if(!r.ok){$('tok-err').textContent=r.msg;return}
+  H.LS.set('gh.token',t);$('tok').value='';$('login').hidden=true;start()});
+$('me').addEventListener('click',()=>{$('mn-v').textContent='HaTo Erfassen · gemeinsamer Teil '+H.VERSION;$('menu').hidden=false});
+$('mn-x').addEventListener('click',()=>$('menu').hidden=true);
+$('mn-who').addEventListener('click',()=>{$('menu').hidden=true;showLogin(1)});
+$('mn-out').addEventListener('click',()=>{if(!confirm('Schlüssel von diesem Gerät löschen? Danach musst du ihn neu eingeben.'))return;H.LS.set('gh.token',null);$('menu').hidden=true;CAP=[];DATA=null;renderFeed();showLogin(2)});
+function labelWho(){const o=ME==='H'?'T':'H';document.querySelector('#who [data-v=me]').textContent=ME?NAME[ME]:'Ich';document.querySelector('#who [data-v=other]').textContent=ME?NAME[o]:'Partner';$('me').textContent=ME?NAME[ME]:'Wer?'}
+
+/* ---------- Reiter ---------- */
+function tab(which){const w=which==='wk';$('v-erf').hidden=w;$('v-wk').hidden=!w;$('t-erf').setAttribute('aria-selected',String(!w));$('t-wk').setAttribute('aria-selected',String(w));
+  $('h1').textContent=w?'HaTo Woche':'HaTo Erfassen';$('sub').textContent=w?'Aufgaben der Woche abhaken':'kommt in den Eingang der Kommandozentrale';
+  H.LS.set('erf.tab',which);if(w&&(!DATA||Date.now()-lastLoad>60000))loadWeek()}
+$('t-erf').addEventListener('click',()=>tab('erf'));$('t-wk').addEventListener('click',()=>tab('wk'));
+
+/* ---------- Hinweise ---------- */
+function toast(msg,undo){clearTimeout(toastT);$('toast-t').textContent=msg;UNDO=undo||null;$('toast-u').hidden=!undo;$('toast').hidden=false;toastT=setTimeout(()=>{$('toast').hidden=true;UNDO=null},undo?7000:3500)}
+$('toast-u').addEventListener('click',async()=>{const u=UNDO;UNDO=null;$('toast').hidden=true;if(!u)return;
+  try{await H.undo(u.step,`Rückgängig (${NAME[ME]}, Handy)`);toast('Rückgängig gemacht');await u.after()}catch(e){toast(e.message)}});
+function errText(e){if(e&&e.stale)return 'Inzwischen woanders geändert – neu geladen, bitte nochmal versuchen.';if(e&&e.status===401){return 'Schlüssel ungültig oder abgelaufen – bitte neu eingeben.'}return (e&&e.message)||'Unbekannter Fehler'}
+function authFail(e){if(e&&e.status===401){H.LS.set('gh.token',null);showLogin(2);return true}return false}
+
+/* ---------- Erfassen ---------- */
+function setSeg(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))}
+const getSeg=id=>{const b=document.querySelector('#'+id+' button[aria-pressed=true]');return b?b.dataset.v:null};
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSeg(g.id,b.dataset.v);if(g.id==='flt'){H.LS.set('erf.flt',b.dataset.v);renderWeek()}}));
+function resetSeg(){setSeg('who','me');setSeg('due','offen')}
+function hint(t,err){$('hint').textContent=t;$('hint').className='hint'+(err?' err':'')}
+const tx=$('tx');const grow=()=>{tx.style.height='auto';tx.style.height=Math.min(tx.scrollHeight,120)+'px'};
+tx.addEventListener('input',()=>{grow();if($('hint').classList.contains('err'))hint('Zum Sprechen: Mikrofon auf der Tastatur')});
+const WHO_TOK={H:'@h',T:'@t',TH:'@beide'};
+function kwTok(off){const k=H.addWeeks(H.wkey(H.today()),off);const {y,w}=H.fromKey(k);return `KW ${w}/${y}`}
+/* Anzeige einer Zeile: Kürzel heraus, als Kurzinfo darunter */
+function capView(c){let t=' '+c.text+' ';let who='',due='';
+  const wm=/\s@(hannah|tobias|beide|h|t|b)(?=[\s,.;])/i.exec(t);if(wm){const k=wm[1].toLowerCase();who=k==='beide'||k==='b'?'Beide':k[0]==='h'?'Hannah':'Tobias';t=t.replace(wm[0],' ')}
+  const km=/\skw ?(\d{1,2})(?:\s*\/\s*(\d{4}))?(?=\s)/i.exec(t);if(km){due='KW '+km[1];t=t.replace(km[0],' ')}
+  const dm=/\s(diese|nächste|naechste) woche(?=\s)/i.exec(t);if(!due&&dm){due=dm[0].trim();t=t.replace(dm[0],' ')}
+  return{text:t.replace(/\s+/g,' ').trim(),who,due}}
+function renderFeed(pending){const feed=$('feed');feed.querySelectorAll('.it,.day').forEach(n=>n.remove());
+  const list=[...CAP];if(pending)list.push(pending);$('empty').hidden=list.length>0;let last='';
+  const td=H.fmt(H.today()),yd=H.fmt(H.addDays(H.today(),-1));
+  for(const c of list.slice(-40)){const lab=c.date===td?'heute':c.date===yd?'gestern':c.date.slice(0,6);if(lab!==last){const p=document.createElement('div');p.className='day';p.textContent=lab||'früher';feed.appendChild(p);last=lab}
+    const v=capView(c);const own=c.by===NAME[ME];const b=document.createElement('button');b.type='button';b.className='it'+(own?'':' oth')+(c.pend?' pend':'');b.dataset.raw=c.raw||'';
+    b.innerHTML=`<div class="t">${esc(v.text)}</div><div class="m">${own?'':esc(c.by)+' → '}${esc(v.who||'ohne Person')} · ${esc(v.due||'offen')} · ${c.pend?'wird gespeichert …':'im Eingang'}${c.time?' · '+esc(c.time):''}</div>`;
+    feed.appendChild(b)}
+  feed.scrollTop=feed.scrollHeight}
+async function loadCap(){try{CAP=H.parseCapture(await H.readDoc(H.CAPTURE_FILE));renderFeed()}catch(e){if(!authFail(e))hint('Eingang konnte nicht geladen werden: '+errText(e),true)}}
+$('feed').addEventListener('click',async e=>{const b=e.target.closest('.it');if(!b||!b.dataset.raw)return;const c=CAP.find(x=>x.raw===b.dataset.raw);if(!c)return;
+  if(c.by!==NAME[ME]){hint('Nur eigene Einträge lassen sich hier löschen.');return}
+  if(!b.classList.contains('del')){document.querySelectorAll('.it.del').forEach(x=>x.classList.remove('del'));renderFeed();const nb=[...document.querySelectorAll('.it')].find(x=>x.dataset.raw===c.raw);if(nb){nb.classList.add('del');nb.querySelector('.m').textContent='Nochmal antippen zum Löschen'}return}
+  try{const step=await H.removeCapture(c.raw,ME);await loadCap();toast('Gelöscht',step?{step,after:loadCap}:null)}catch(err){if(!authFail(err)){hint(errText(err),true);loadCap()}}});
+$('f').addEventListener('submit',async e=>{e.preventDefault();if(sending)return;
+  const v=tx.value.replace(/\s+/g,' ').trim();if(!v){hint('Bitte zuerst etwas eintippen oder diktieren.',true);tx.focus();return}
+  if(!ME){showLogin(1);return}
+  const sel=getSeg('who');const who=sel==='TH'?'TH':sel==='me'?ME:(ME==='H'?'T':'H');const d=getSeg('due');
+  const line=[v,WHO_TOK[who],d==='w0'?kwTok(0):d==='w1'?kwTok(1):''].filter(Boolean).join(' ');
+  sending=true;$('go').disabled=true;const now=new Date();
+  renderFeed({pend:true,by:NAME[ME],date:H.fmt(H.today()),time:`${H.pad(now.getHours())}:${H.pad(now.getMinutes())}`,text:line});
+  try{await H.capture(line,ME);tx.value='';grow();resetSeg();hint('Erfasst ✓');await loadCap()}
+  catch(err){if(!authFail(err)){hint('Nicht gespeichert: '+errText(err),true);renderFeed()}}
+  finally{sending=false;$('go').disabled=false}});
+
+/* ---------- Woche ---------- */
+function weekInfo(){const T=H.today();const ck=H.wkey(T);const {y,w}=H.fromKey(ck);const we=[0,6].includes(T.getDay());return{T,ck,y,w,mon:H.weekMonday(y,w),sun:H.weekSunday(y,w),we}}
+async function loadWeek(){if(loadingWk)return;loadingWk=true;$('wk-reload').disabled=true;
+  if(!DATA)$('wk-body').innerHTML='<p class="none">Lädt …</p>';
+  try{DATA=await H.loadTasks();lastLoad=Date.now();renderWeek()}
+  catch(e){if(!authFail(e))$('wk-body').innerHTML=`<p class="none">Konnte nicht laden: ${esc(errText(e))}</p>`}
+  finally{loadingWk=false;$('wk-reload').disabled=false}}
+$('wk-reload').addEventListener('click',loadWeek);
+let OPEN=null;const key=o=>o.file+'\n'+o.raw;let ITEMS=[];
+function dueTxt(o){if(o.urgent)return 'dringend';if(!o.due)return 'irgendwann';if(o.due.getDay()===0)return 'KW '+H.isoWeek(o.due).w;return H.WD[o.due.getDay()]+' '+H.fmtShort(o.due)}
+function projTxt(o){return o.sub?o.sub+' '+o.subName:(o.bereich&&o.bereich!=='–'?o.bereich:'Gesamtprojekt')}
+function li(o){const i=ITEMS.push(o)-1;const dec=o.kind==='dec';const open=OPEN===key(o);const hl=H.headline(o)||o.text;
+  const meta=[`<span>${esc(projTxt(o))}</span>`,`<span class="${H.isOver(o)?'ov':''}">${esc(dueTxt(o))}${H.isOver(o)?' · überfällig':''}</span>`];
+  if(H.LS.get('erf.flt','mine')==='all')meta.push(`<span>${esc(H.LANES[o.lane])}</span>`);
+  if(dec)meta.push('<span>Entscheidung</span>');if(o.rec)meta.push(`<span>↻ ${esc(H.recLabel(o.rec))}</span>`);
+  const full=H.stripRec(H.stripPrio(o.rawText));
+  return `<li class="task${o.prio<3?' p'+o.prio:''}" data-i="${i}"><button class="chk${dec?' dec':''}" data-act="${dec?'dec':'done'}" aria-label="${dec?'Entscheidung – in der Kommandozentrale treffen':'Erledigt: '+esc(hl)}"><i></i></button>
+    <button class="tx" data-act="open" aria-expanded="${open}"><span class="tt">${md(hl)}</span><span class="tm">${meta.join('')}</span></button>
+    ${open?`<div class="det">${full.replace(/\*\*|`/g,'').trim()!==hl?`<p>${md(full)}</p>`:''}<p class="f">${esc([projTxt(o),'zuständig: '+H.LANES[o.lane],o.prio===1?'höchste Priorität':o.prio===2?'hohe Priorität':''].filter(Boolean).join(' · '))}</p></div>`:''}</li>`}
+function renderWeek(){const W=weekInfo();$('wk-kw').textContent='KW '+W.w;$('wk-d').textContent=`${H.fmtShort(W.mon)}–${H.fmt(W.sun)}`;
+  setSeg('flt',H.LS.get('erf.flt','mine'));if(!DATA)return;ITEMS=[];
+  const mineOnly=H.LS.get('erf.flt','mine')==='mine';const flt=o=>!mineOnly||!ME||o.who[ME];
+  const all=DATA.items.filter(o=>o.due||o.urgent);const sort=(a,b)=>(a.due-b.due)||(a.prio-b.prio)||(a.kind==='dec')-(b.kind==='dec');
+  const over=all.filter(o=>H.isOver(o)).sort(sort);
+  const cur=all.filter(o=>!H.isOver(o)&&H.wkey(o.due)===W.ck).sort(sort);
+  const nxt=W.we?all.filter(o=>!H.isOver(o)&&H.wkey(o.due)===H.addWeeks(W.ck,1)).sort(sort):[];
+  const sec=(t,arr,cls)=>{const a=arr.filter(flt);return `<p class="sec ${cls||''}">${t} · ${a.length}</p>`+(a.length?`<ul class="list">${a.map(li).join('')}</ul>`:'<p class="none">Nichts offen.</p>')};
+  $('wk-body').innerHTML=sec('Überfällig',over,'over')+sec('Diese Woche',cur)+(W.we?sec('Nächste Woche · KW '+H.fromKey(H.addWeeks(W.ck,1)).w,nxt):'');
+  const n=[...over,...cur].filter(o=>ME&&o.who[ME]).length;$('badge').textContent=n;$('badge').hidden=!n;
+  $('wk-foot').textContent=`${DATA.files} Backlogs · Stand ${H.pad(DATA.loadedAt.getHours())}:${H.pad(DATA.loadedAt.getMinutes())} · Entscheidungen trefft ihr in der Kommandozentrale`}
+$('wk-body').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const row=b.closest('[data-i]');const o=ITEMS[+row.dataset.i];if(!o)return;
+  if(b.dataset.act==='open'){OPEN=OPEN===key(o)?null:key(o);renderWeek();return}
+  if(b.dataset.act==='dec'){toast('Entscheidungen bitte in der Kommandozentrale treffen.');return}
+  if(b.dataset.act==='done'){if(row.classList.contains('done'))return;row.classList.add('done');b.disabled=true;
+    try{const {step,nd}=await H.completeTask(o,ME);await loadWeek();toast(nd?`Erledigt ✓ · nächster Termin ${H.dueLabel(nd)}`:'Erledigt ✓',step?{step,after:loadWeek}:null)}
+    catch(err){if(!authFail(err)){toast(errText(err));loadWeek()}}}});
+
+/* ---------- Start ---------- */
+H.snow($('snow'),$('btn-snow'));resetSeg();labelWho();
+function start(){labelWho();loadCap();loadWeek();tab(H.LS.get('erf.tab','erf'))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!H.LS.get('gh.token','')||!ME)return;if(Date.now()-lastLoad>60000){loadCap();loadWeek()}});
+if(!ME)showLogin(1);else if(!H.LS.get('gh.token',''))showLogin(2);else start();
+})();
+</script>
+</body>
+</html>
