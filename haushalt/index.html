@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Haushalt">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#185FA5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="icon" href="../shared/icon-180.png">
+<title>HaTo Haushalt</title>
+<link rel="stylesheet" href="../shared/hato.css">
+<style>
+/* nur diese App – Grundaussehen kommt aus shared/hato.css */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+.app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+.app>header{flex:none}
+.main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px var(--sx) calc(24px + env(safe-area-inset-bottom))}
+.day{display:flex;align-items:baseline;gap:10px;margin:2px 4px 12px}
+.day b{font-size:22px;color:var(--c-strong)}
+.day span{color:var(--c-muted);font-size:13px;flex:1;text-align:right}
+.slot{padding:16px 16px 14px;margin-bottom:14px;position:relative}
+.slot .k{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c-muted)}
+.slot .k i{font-style:normal;font-size:16px}
+.slot .k em{font-style:normal;font-weight:500;text-transform:none;letter-spacing:0;margin-left:auto}
+.slot h2{font-size:19px;line-height:1.3;margin:8px 0 4px}
+.slot .m{font-size:13px;color:var(--c-muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.slot .m .due{color:var(--c-warn)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.acts .h-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+.acts .h-btn svg{width:20px;height:20px}
+.alt{width:100%;margin-top:10px;min-height:var(--tap);border:1px dashed var(--c-line);background:var(--c-surface);border-radius:12px;padding:8px 12px;text-align:left;font-size:14px;color:var(--c-ink-2);display:flex;align-items:center;gap:10px}
+.alt span{flex:1}
+.alt small{display:block;color:var(--c-muted);font-size:12px}
+.alt b{font-weight:600}
+.slot.done{background:var(--c-soft)}
+.slot.done{padding-bottom:6px}
+.slot.done h2{text-decoration:line-through;color:var(--c-muted)}
+.slot.done .ok{display:flex}
+.h-toast{width:min(92vw,420px);justify-content:space-between}
+.ok svg{width:22px;height:22px;flex:none}
+.ok{display:none;align-items:center;gap:8px;margin-top:12px;color:var(--c-accent);font-weight:600;font-size:15px}
+.ok button{margin-left:auto;border:0;background:none;color:var(--c-muted);text-decoration:underline;font-size:13px;min-height:var(--tap);padding:0 4px}
+.slot.done .acts,.slot.done .alt{display:none}
+.opt-tag{font-weight:500;text-transform:none;letter-spacing:0;background:var(--c-surface);border-radius:var(--r-pill);padding:1px 8px}
+.fin{text-align:center;padding:18px;margin-bottom:14px}
+.fin b{display:block;font-size:18px;margin-bottom:2px}
+.fin p{margin:0;color:var(--c-muted);font-size:14px}
+.empty{color:var(--c-muted);text-align:center;margin:40px 10px;font-size:15px}
+.foot{color:var(--c-muted);font-size:12px;text-align:center;margin:6px 8px 0}
+.h-dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.h-dialog form>*+*,.h-dialog .menu>*+*{margin-top:10px}
+.menu .h-btn{display:block}
+.err{color:var(--c-err);font-size:13px;min-height:16px;margin:6px 0 0!important}
+.lbl{font-size:12px;color:var(--c-muted);margin:4px 0 4px 2px!important}
+.ver{font-size:12px;color:var(--c-muted);text-align:center;margin-top:12px!important}
+details{font-size:13px;color:var(--c-muted)}details ol{padding-left:18px;margin:6px 0}
+@keyframes pop{0%{transform:scale(.98)}60%{transform:scale(1.01)}100%{transform:none}}
+.slot.just{animation:pop .3s ease-out}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="app">
+<header class="h-header">
+  <div class="h-logo" aria-hidden="true">H</div>
+  <div class="h-title"><h1>HaTo Haushalt</h1><p id="sub">Heute drei kleine Schritte</p></div>
+  <button class="h-icon" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
+  <button class="h-pill" id="me">Wer?</button>
+</header>
+<main class="main" id="main" aria-live="polite"><p class="empty" id="loading">Lädt …</p></main>
+</div>
+
+<div class="h-toast" id="toast" hidden role="status"><span id="toast-t"></span><button id="toast-u" hidden>Rückgängig</button></div>
+
+<div class="h-overlay" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lg-h">
+  <div class="h-dialog">
+    <div id="lg-1"><h2 id="lg-h">Wer nutzt dieses Handy?</h2><p style="text-align:center">Wird auf diesem Gerät gemerkt.</p><div class="two"><button class="h-btn h-btn--block" data-p="H">Hannah</button><button class="h-btn h-btn--block" data-p="T">Tobias</button></div></div>
+    <form id="lg-2" hidden autocomplete="off">
+      <h2>Schlüssel eingeben</h2>
+      <p>Einmal pro Gerät: dein persönlicher GitHub-Schlüssel für das Repo hato-projekte – derselbe wie in „Erfassen &amp; Woche“. Er bleibt nur auf diesem Gerät.</p>
+      <input class="h-input" id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Persönlicher GitHub-Schlüssel">
+      <p class="err" id="tok-err" role="alert"></p>
+      <button class="h-btn h-btn--block" id="tok-go" type="submit">Prüfen und speichern</button>
+      <details><summary>Wo bekomme ich den Schlüssel?</summary><ol>
+        <li>github.com → Profilbild → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</li>
+        <li>Resource owner: <b>menges-family</b>; Repository access: nur <b>hato-projekte</b></li>
+        <li>Permissions → Contents: <b>Read and write</b>; Ablauf 1 Jahr</li></ol></details>
+    </form>
+  </div>
+</div>
+
+<div class="h-overlay" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mn-h">
+  <div class="h-dialog"><div class="menu"><h2 id="mn-h">Einstellungen</h2>
+    <p class="lbl" id="l-bud">Zeit pro Tag für Putz- und Ordnungsaufgabe</p>
+    <div class="h-seg" role="group" aria-labelledby="l-bud" id="bud"><button type="button" data-v="15">15 Min</button><button type="button" data-v="20">20 Min</button><button type="button" data-v="30">30 Min</button></div>
+    <a class="h-btn h-btn--block h-btn--quiet" id="mn-list" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Aufgabenliste bei GitHub bearbeiten</a>
+    <button class="h-btn h-btn--block h-btn--quiet" id="mn-who">Person wechseln</button>
+    <button class="h-btn h-btn--block h-btn--quiet" id="mn-out">Abmelden (Schlüssel vom Gerät löschen)</button>
+    <button class="h-btn h-btn--block" id="mn-x">Schließen</button>
+    <p class="ver" id="mn-v"></p></div></div>
+</div>
+
+<script src="../shared/hato.js"></script>
+<script>
+(function(){
+'use strict';
+const H=window.HATO,$=i=>document.getElementById(i);
+const APPV='0.1.0';
+const NAME={H:'Hannah',T:'Tobias'};
+const F={list:'Haushalt/Aufgaben.md',log:'Haushalt/Verlauf.md'};
+/* Die drei Bereiche wie bei Schrittweise Haushalt */
+const KINDS=[
+  {id:'P',name:'Putzaufgabe',sec:/^## Putzaufgaben/,head:'## Putzaufgaben',icon:'🧽'},
+  {id:'O',name:'Ordnungsaufgabe',sec:/^## Ordnungsaufgaben/,head:'## Ordnungsaufgaben',icon:'🧺'},
+  {id:'Z',name:'Zusatzaufgabe',sec:/^## Zusatzaufgaben/,head:'## Zusatzaufgaben',icon:'✨',opt:true}];
+const KIND=Object.fromEntries(KINDS.map(k=>[k.id,k]));
+
+/* Startliste – wird nur angelegt, wenn Haushalt/Aufgaben.md noch fehlt. Danach gilt die Datei. */
+const SEED={
+P:[['Küche: Arbeitsflächen und Herd gründlich wischen','Küche',10,7],['Küche: Boden wischen','Küche',10,7],
+['Bad: Waschbecken, Armatur und WC','Bad',10,7],['Bad: Dusche bzw. Wanne','Bad',10,14],['Gäste-WC putzen','EG',5,7],
+['Wohnbereich EG saugen','EG',15,7],['Küche und Flur EG saugen','EG',10,7],['Obergeschoss saugen','OG',15,7],['Dachgeschoss saugen','DG',10,14],
+['Untergeschoss fegen bzw. saugen','UG',10,21],['Böden EG wischen','EG',15,14],['Böden OG wischen','OG',15,21],
+['Staub wischen EG','EG',10,14],['Staub wischen OG','OG',10,14],['Staub wischen DG','DG',10,30],['Spiegel und Glasflächen','Haus',5,14],
+['Bettwäsche wechseln','OG',15,14],['Handtücher wechseln','Bad',5,7],['Katzenklo komplett reinigen, Streu neu','Lucy',10,14],['Lucys Näpfe und Futterplatz reinigen','Lucy',5,7],
+['Treppen saugen','Haus',10,14],['Haustür und Eingang innen wischen','EG',5,14]],
+O:[['Wäsche waschen (eine Ladung)','UG',5,3],['Wäsche zusammenlegen und verräumen','Haus',10,3],
+['Eine Ablagefläche komplett freiräumen','Haus',5,7],['Einem Ding ohne festen Platz einen Platz geben','Haus',5,7],
+['Kühlschrank: Abgelaufenes aussortieren','Küche',5,7],['Papierstapel durchsehen','Haus',10,7],['Taschen und Rucksack leeren','Haus',5,14],
+['Altglas und Pfand rausbringen','Außen',10,14],['Garderobe: Jacken und Schuhe sortieren','EG',5,30],['Vorräte prüfen','Küche',5,30],
+['Kleiderschrank: ein Fach ausmisten','OG',5,30],['Eine Küchenschublade ausmisten','Küche',5,60],['Badschrank ausmisten','Bad',5,90],
+['Ladekabel und Technik sortieren','Haus',5,90],['Keller: ein Regal sortieren','UG',10,60],['Dachboden bzw. DG: eine Kiste sortieren','DG',10,60],
+['Lucys Spielzeug einsammeln und aussortieren','Lucy',5,30]],
+Z:[['Kühlschrank auswischen','Küche',10,30],['Geschirrspüler: Sieb reinigen','Küche',5,30],['Mikrowelle auswischen','Küche',5,30],
+['Backofen auswischen','Küche',10,60],['Dunstabzug: Fettfilter in die Spülmaschine','Küche',5,60],['Wasserkocher entkalken','Küche',5,60],
+['Mülleimer auswischen','Küche',5,30],['Waschmaschine: Flusensieb und Dichtung','UG',5,30],['Trockner: Filter und Kondensator reinigen','UG',5,30],
+['Duschabfluss reinigen','Bad',5,30],['Lichtschalter und Türgriffe abwischen','Haus',5,30],['Fußleisten EG abwischen','EG',10,90],
+['Heizkörper abstauben','Haus',10,90],['Ein Fenster innen putzen','Haus',10,60],['Matratze absaugen','OG',10,180],
+['Kratzbaum und Katzendecken absaugen bzw. waschen','Lucy',10,30],['Terrasse fegen','Außen',10,14],['Eingang außen fegen','Außen',5,14],
+['Gartenmöbel abwischen','Außen',10,60],['Garage fegen','Außen',10,90],['Auto innen aussaugen','Außen',10,60]]};
+
+let ME=H.LS.get('me',null);if(!NAME[ME])ME=null;
+let TASKS=[],LOG=[],PLAN=null,busy=false,UNDO=null,toastT=null,loaded=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const budget=()=>{const b=+H.LS.get('hh.budget',20);return [15,20,30].includes(b)?b:20};
+const todayStr=()=>H.fmt(H.today());
+
+/* ---------- Anmeldung (wie Erfassen) ---------- */
+function showLogin(step){$('login').hidden=false;$('lg-1').hidden=step!==1;$('lg-2').hidden=step!==2;if(step===2)setTimeout(()=>$('tok').focus(),50)}
+$('lg-1').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;ME=b.dataset.p;H.LS.set('me',ME);labelWho();
+  if(H.LS.get('gh.token','')){$('login').hidden=true;load()}else showLogin(2)});
+$('lg-2').addEventListener('submit',async e=>{e.preventDefault();const t=$('tok').value.trim();$('tok-err').textContent='';
+  if(!/^(github_pat_|ghp_)\w{20,}$/.test(t)){$('tok-err').textContent='Das sieht nicht wie ein GitHub-Schlüssel aus (beginnt mit github_pat_).';return}
+  $('tok-go').disabled=true;$('tok-go').textContent='Prüfe …';
+  const r=await H.checkToken(t);$('tok-go').disabled=false;$('tok-go').textContent='Prüfen und speichern';
+  if(!r.ok){$('tok-err').textContent=r.msg;return}
+  H.LS.set('gh.token',t);$('tok').value='';$('login').hidden=true;load()});
+function labelWho(){$('me').textContent=ME?NAME[ME]:'Wer?'}
+function setBud(){document.querySelectorAll('#bud button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===budget())))}
+$('me').addEventListener('click',()=>{setBud();$('mn-list').href=`https://github.com/${H.CFG.owner}/${H.CFG.repo}/blob/main/${F.list}`;$('mn-v').textContent='HaTo Haushalt '+APPV+' · gemeinsamer Teil '+H.VERSION;$('menu').hidden=false});
+$('bud').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;H.LS.set('hh.budget',+b.dataset.v);H.LS.set('hh.plan',null);setBud();if(loaded){PLAN=makePlan();render()}});
+$('mn-x').addEventListener('click',()=>$('menu').hidden=true);
+$('menu').addEventListener('click',e=>{if(e.target===$('menu'))$('menu').hidden=true});
+$('mn-who').addEventListener('click',()=>{$('menu').hidden=true;showLogin(1)});
+$('mn-out').addEventListener('click',()=>{if(!confirm('Schlüssel von diesem Gerät löschen? Danach musst du ihn neu eingeben.'))return;H.LS.set('gh.token',null);$('menu').hidden=true;showLogin(2)});
+
+/* ---------- Hinweise ---------- */
+function toast(msg,undo){clearTimeout(toastT);$('toast-t').textContent=msg;UNDO=undo||null;$('toast-u').hidden=!undo;$('toast').hidden=false;toastT=setTimeout(()=>{$('toast').hidden=true;UNDO=null},undo?7000:3500)}
+$('toast-u').addEventListener('click',async()=>{const u=UNDO;UNDO=null;$('toast').hidden=true;if(!u)return;
+  try{await H.undo(u,`Haushalt: rückgängig (${NAME[ME]})`);await reloadLog();render();toast('Rückgängig gemacht')}catch(e){toast(errText(e))}});
+const bottomToast=()=>{$('toast').style.bottom='calc(20px + env(safe-area-inset-bottom))'};bottomToast();
+function errText(e){if(e&&e.stale)return 'Inzwischen woanders geändert – bitte nochmal antippen.';if(e&&e.status===401)return 'Schlüssel ungültig oder abgelaufen – bitte neu eingeben.';return (e&&e.message)||'Unbekannter Fehler'}
+function authFail(e){if(e&&e.status===401){H.LS.set('gh.token',null);showLogin(2);return true}return false}
+
+/* ---------- Dateien ---------- */
+function tableOf(doc,re){if(!doc)return[];const t=H.findTable(doc.lines,re);return t?t.rows.map(r=>r.cells):[]}
+function listText(){const L=['# Haushalt – Aufgabenliste','',`**Stand:** ${todayStr()}`,'',
+  'Grundlage der App HaTo Haushalt (nach dem System von Schrittweise Haushalt). Jeden Tag schlägt die App je eine Putz-, Ordnungs- und Zusatzaufgabe vor, dazu je eine Alternative. Verpasste Aufgaben werden nicht nachgeholt.','',
+  'Spalten: **Minuten** = Dauer (höchstens 20), **Alle … Tage** = gewünschter Rhythmus, **Aktiv** = ja/nein. Zeilen dürfen ergänzt, geändert oder auf „nein“ gesetzt werden; der Aufgabentext muss eindeutig sein.',''];
+  for(const k of [KIND.P,KIND.O,KIND.Z]){L.push(k.head,'','| Aufgabe | Bereich | Minuten | Alle … Tage | Aktiv |','|---|---|---|---|---|');for(const s of SEED[k.id])L.push(H.makeRow([s[0],s[1],s[2],s[3],'ja']));L.push('')}
+  return L}
+async function ensureList(){let doc=await H.readDoc(F.list);if(doc)return doc;
+  await H.mutate(F.list,d=>{d.lines=listText();d.eol='\n'},{create:true,message:`Haushalt: Aufgabenliste angelegt (${NAME[ME]}, Haushalt)`});
+  return H.readDoc(F.list)}
+function parseList(doc){const out=[];for(const k of KINDS)for(const c of tableOf(doc,k.sec)){const title=(c[0]||'').trim();if(!title)continue;
+  if(/^nein$/i.test((c[4]||'').trim()))continue;const min=Math.max(1,Math.min(60,parseInt(c[2],10)||10));const every=Math.max(1,parseInt(c[3],10)||7);
+  out.push({kind:k.id,title,area:(c[1]||'').trim(),min,every})}return out}
+async function reloadLog(){const doc=await H.readDoc(F.log);LOG=tableOf(doc,/^## Einträge/).map(c=>{const m=/(\d\d)\.(\d\d)\.(\d{4})/.exec(c[0]||'');return{d:c[0],date:m?new Date(+m[3],+m[2]-1,+m[1]):null,kind:c[1],title:(c[2]||'').trim(),who:c[3]}}).filter(x=>x.date&&x.title)}
+function logHead(){return['# Haushalt – Verlauf','','Erledigte Aufgaben aus der App HaTo Haushalt (neueste unten).','','## Einträge','','| Datum | Art | Aufgabe | Person |','|---|---|---|---|']}
+
+/* ---------- Vorschlag des Tages ---------- */
+/* Fälligkeit = Tage seit dem letzten Erledigen ÷ Rhythmus. Heutige Einträge zählen nicht, damit der Vorschlag den Tag über stehen bleibt.
+   Was liegen bleibt, wird nicht nachgeholt: Es taucht einfach wieder auf, wenn es am fälligsten ist. */
+function seed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
+function lastDone(t){const T=H.today();let best=null;for(const e of LOG)if(e.title===t.title&&e.date<T&&(!best||e.date>best))best=e.date;return best}
+function score(t){const l=lastDone(t);const r=seed(todayStr()+t.title)*0.08;if(!l)return 1.05+0.7/t.every+r;return (H.today()-l)/864e5/t.every+r}
+function pick(kind,cap,not){const c=TASKS.filter(t=>t.kind===kind&&!not.includes(t.title));if(!c.length)return[];
+  const fit=c.filter(t=>t.min<=cap);const pool=(fit.length?fit:[...c].sort((a,b)=>a.min-b.min).slice(0,2));
+  return pool.map(t=>({t,s:score(t)})).sort((a,b)=>b.s-a.s).slice(0,2).map(x=>x.t.title)}
+function makePlan(){const B=budget();const minO=Math.min(...TASKS.filter(t=>t.kind==='O').map(t=>t.min),99);
+  const p=pick('P',B-(minO<99?minO:0),[]);const pm=(TASKS.find(t=>t.title===p[0])||{min:0}).min;
+  const o=pick('O',Math.max(5,B-pm),[]);const z=pick('Z',10,[]);
+  return{date:todayStr(),budget:B,P:p,O:o,Z:z}}
+function planFor(){const st=H.LS.get('hh.plan',null);const fresh=makePlan();
+  if(st&&st.date===todayStr()&&st.budget===budget()){for(const k of ['P','O','Z']){const s=st[k]||[];if(s.length&&s.every(x=>TASKS.some(t=>t.title===x)))fresh[k]=s}}
+  H.LS.set('hh.plan',fresh);return fresh}
+const byTitle=s=>TASKS.find(t=>t.title===s);
+const doneToday=title=>LOG.some(e=>e.title===title&&+e.date===+H.today());
+function since(t){const l=lastDone(t);if(!l)return 'noch nie';const d=Math.round((H.today()-l)/864e5);return d===1?'zuletzt gestern':`zuletzt vor ${d} Tagen`}
+
+/* ---------- Anzeige ---------- */
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SWAP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
+function render(just){const main=$('main');const d=H.today();
+  if(!PLAN){main.innerHTML='<p class="empty">Lädt …</p>';return}
+  let html=`<div class="day"><b>${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}</b><span>${H.fmtShort(d)} · ca. <span id="sum"></span></span></div>`;
+  let total=0,doneN=0,needed=0;
+  for(const k of KINDS){const list=PLAN[k.id]||[];if(!list.length)continue;
+    const done=list.find(doneToday);const cur=byTitle(done||list[0]);if(!cur)continue;const alt=done?null:byTitle(list[1]);
+    if(!k.opt){total+=cur.min;needed++;if(done)doneN++}
+    const overdue=lastDone(cur)&&(d-lastDone(cur))/864e5>cur.every*1.5;
+    html+=`<section class="h-card slot${done?' done':''}${k.opt?' opt':''}${just===k.id?' just':''}" data-k="${k.id}" aria-label="${k.name}">
+      <div class="k"><i aria-hidden="true">${k.icon}</i>${k.name}${k.opt?'<span class="opt-tag">wenn Zeit ist</span>':''}<em>${cur.min} Min</em></div>
+      <h2>${esc(cur.title)}</h2>
+      <div class="m"><span>${esc(cur.area)}</span><span class="${overdue?'due':''}">${since(cur)}</span><span>alle ${cur.every} Tage</span></div>
+      <div class="acts"><button class="h-btn" data-do="done">${CHECK}Erledigt</button></div>
+      ${alt?`<button class="alt" data-do="swap">${SWAP}<span><small>Passt heute nicht? Alternative:</small><b>${esc(alt.title)}</b> · ${alt.min} Min</span></button>`:''}
+      <div class="ok">${CHECK}Erledigt – schön!<button data-do="undo">Doch nicht</button></div>
+    </section>`}
+  if(needed&&doneN===needed)html=`<div class="h-card fin"><b>Für heute geschafft 🎉</b><p>Mehr muss nicht. Die Zusatzaufgabe ist freiwillig.</p></div>`+html;
+  html+=`<p class="foot">Liegengebliebenes wird nicht nachgeholt – es kommt wieder, wenn es dran ist.</p>`;
+  main.innerHTML=html;$('sum').textContent=`${total} Min`;
+  $('sub').textContent=needed?`${doneN} von ${needed} erledigt · Ziel ${PLAN.budget} Min`:'Heute drei kleine Schritte'}
+
+$('main').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||busy)return;const sec=b.closest('.slot');const k=sec.dataset.k;const list=PLAN[k];
+  if(b.dataset.do==='swap'){PLAN[k]=[list[1],list[0]];H.LS.set('hh.plan',PLAN);render(k);return}
+  if(b.dataset.do==='done'){await markDone(k,list[0]);return}
+  if(b.dataset.do==='undo'){await unmark(k,list.find(doneToday))}});
+
+async function markDone(k,title){busy=true;const t=byTitle(title);sec_busy(k,true);
+  const row=H.makeRow([todayStr(),KIND[k].name,title,NAME[ME]]);
+  const run=()=>H.mutate(F.log,doc=>{if(!doc.lines.length){doc.lines=logHead();doc.eol='\n'}let tb=H.findTable(doc.lines,/^## Einträge/);if(!tb){doc.lines.push('','## Einträge','','| Datum | Art | Aufgabe | Person |','|---|---|---|---|');tb=H.findTable(doc.lines,/^## Einträge/)}doc.lines.splice(tb.end,0,row)},{create:true,message:`Haushalt: ${title} erledigt (${NAME[ME]})`});
+  try{let step;try{step=await run()}catch(err){if(err&&err.stale)step=await run();else throw err}
+    LOG.push({d:todayStr(),date:H.today(),kind:KIND[k].name,title,who:NAME[ME]});render(k);toast(`${t?t.title:title} ✓`,step)}
+  catch(err){if(!authFail(err))toast(errText(err));sec_busy(k,false)}finally{busy=false}}
+async function unmark(k,title){if(!title)return;busy=true;
+  try{await H.mutate(F.log,doc=>{const tb=H.findTable(doc.lines,/^## Einträge/);if(!tb)return false;const r=[...tb.rows].reverse().find(r=>r.cells[0]===todayStr()&&r.cells[2]===title);if(!r)return false;doc.lines.splice(r.idx,1)},{message:`Haushalt: ${title} doch nicht erledigt (${NAME[ME]})`});
+    await reloadLog();render(k)}
+  catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
+function sec_busy(k,on){const s=document.querySelector(`.slot[data-k="${k}"] [data-do=done]`);if(s){s.disabled=on;if(on)s.lastChild.textContent='Speichert …'}}
+
+/* ---------- Laden ---------- */
+async function load(){if(!ME){showLogin(1);return}if(!H.LS.get('gh.token','')){showLogin(2);return}
+  $('main').innerHTML='<p class="empty">Lädt …</p>';
+  try{const doc=await ensureList();TASKS=parseList(doc);await reloadLog();
+    if(!TASKS.length){$('main').innerHTML='<p class="empty">Die Aufgabenliste ist leer. Über ⚙ → „Aufgabenliste bei GitHub bearbeiten“ Aufgaben eintragen.</p>';return}
+    PLAN=planFor();loaded=true;render()}
+  catch(e){if(authFail(e))return;$('main').innerHTML=`<p class="empty">${esc(errText(e))}<br><br><button class="h-btn" id="retry">Nochmal versuchen</button></p>`;$('retry').onclick=load}}
+/* Neuer Tag, während die App offen ist */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&PLAN&&PLAN.date!==todayStr())load()});
+
+labelWho();
+if(!ME)showLogin(1);else load();
+})();
+</script>
+<script>HATO.snow(document.getElementById('snow'),document.getElementById('btn-snow'))</script>
+</body>
+</html>
