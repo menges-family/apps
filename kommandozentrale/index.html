@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HaTo Kommandozentrale</title>
+<link rel="icon" href="../shared/icon-180.png">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<style>
+/* HaTo Kommandozentrale („Cockpit“) – Farben seit 0.11 wie die Handy-App „HaTo Erfassen“ (Blautöne, Hauptfarbe #185FA5); Variablennamen von früher beibehalten */
+:root{
+  --bg:#ffffff; --surface:#f3f7fb; --surface-2:#e9f1f9; --line:#d2dce7; --fg:#14202e; --fg-2:#2c3a4b; --muted:#566577;
+  --green:#185FA5; --green-2:#85B7EB; --green-dark:#0C447C; --teal:#2E9BD6; --on-green:#ffffff;
+  --warn:#B26B02; --warn-bg:#fbefdc; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+  --t:color-mix(in srgb,var(--green) 16%,var(--bg)); --h:color-mix(in srgb,var(--teal) 22%,var(--bg)); --th:color-mix(in srgb,var(--green-2) 30%,var(--bg)); --ki:var(--surface-2);
+  --flake:#ffffff; --p2ink:#08243f; --grey:#a9b6c4;
+  --page:linear-gradient(180deg,#c9def4 0%,#dceaf8 35%,#eef5fc 75%,#f6faff 100%); --head:color-mix(in srgb,#c9def4 82%,transparent);
+  --font:Calibri,"Segoe UI",Carlito,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1520; --surface:#151d2a; --surface-2:#1b2534; --line:#2c3a4d; --fg:#eaf1f8; --fg-2:#d3e0ec; --muted:#9fb0c3;
+  --green:#85B7EB; --green-2:#4f8fd0; --green-dark:#b9d6f3; --teal:#6cc3ee; --on-green:#08182b;
+  --warn:#e2a54a; --warn-bg:#3a2d17; --shadow:none; --flake:#ffffff; --p2ink:#ffffff; --grey:#5d6b7c; --page:linear-gradient(180deg,#0d2440 0%,#0f1c30 45%,#0f1520 100%); --head:color-mix(in srgb,#0d2440 82%,transparent); color-scheme:dark}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1}
+.iconbtn[aria-pressed="true"]#btn-snow{color:var(--green);border-color:var(--green-2)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);}
+body{background:var(--page) fixed;min-height:100vh}
+html,body{color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+code{font-family:Consolas,ui-monospace,monospace;font-size:.86em;background:var(--surface-2);padding:0 4px;border-radius:4px;word-break:break-all}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 48px}
+
+/* Kopf */
+header.top{position:sticky;top:0;z-index:20;background:var(--head);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar1{max-width:1240px;margin:0 auto;padding:10px 18px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:auto}
+.brand b{font-size:1.35rem;color:var(--green-dark);letter-spacing:.01em}
+.brand .draft{font-size:.72rem;color:var(--muted);border:1px solid currentColor;border-radius:999px;padding:0 7px}
+.sync{font-size:.8rem;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:3px 12px;font-size:.85rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--green);color:var(--on-green);font-weight:700}
+.search{width:200px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.iconbtn{border:1px solid var(--line);background:var(--bg);border-radius:999px;width:32px;height:32px;display:inline-grid;place-items:center;color:var(--muted)}
+.iconbtn:hover{color:var(--fg);border-color:var(--green)}
+.capture{max-width:1240px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px}
+.capture input{flex:1;min-width:0;padding:9px 14px;border:2px solid var(--green-2);border-radius:10px;background:var(--bg);font-size:1rem}
+.capture input:focus{border-color:var(--green);outline:none}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;font-weight:600;color:var(--fg-2)}
+.btn:hover{border-color:var(--green)}
+.btn.pri{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn.sm{padding:2px 9px;font-size:.82rem;font-weight:600}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.ghost:hover{color:var(--fg)}
+.btn.warn{color:var(--warn)}
+nav.tabs{max-width:1240px;margin:0 auto;padding:0 18px;display:flex;gap:2px;overflow-x:auto}
+nav.tabs a{padding:7px 14px;border-radius:8px 8px 0 0;color:var(--muted);text-decoration:none;font-weight:700;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs a:hover{color:var(--fg)}
+nav.tabs a[aria-current="page"]{color:var(--green-dark);border-bottom-color:var(--green)}
+nav.tabs .n{font-size:.72rem;background:var(--warn-bg);color:var(--warn);border-radius:999px;padding:0 6px;margin-left:4px}
+
+main{padding-top:18px;display:grid;gap:18px}
+h1{margin:0;font-size:1.45rem;color:var(--green-dark)}
+h2{margin:0 0 8px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h3{margin:0;font-size:1.02rem}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr}.search{width:140px}}
+.box{border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;box-shadow:var(--shadow)}
+.box-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.box-h h3{font-size:.98rem}
+.box-b{padding:10px 14px}
+.empty{padding:12px 14px;color:var(--muted);font-size:.9rem}
+
+/* Kennzahlen */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface);text-decoration:none;color:inherit;display:block}
+.kpi:hover{border-color:var(--green)}
+.kpi .v{font-size:1.7rem;font-weight:700;color:var(--green-dark);font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{font-size:.82rem;color:var(--muted)}
+.kpi.alert .v{color:var(--warn)}
+.alerts{display:flex;flex-wrap:wrap;gap:8px}
+.alert{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:6px 12px;font-size:.88rem;font-weight:600;text-decoration:none}
+.alert.info{background:var(--surface-2);color:var(--fg-2);font-weight:400}
+
+/* Aufgaben */
+ul.tasks{list-style:none;margin:0;padding:0}
+.task{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 12px;border-top:1px solid var(--line);position:relative}
+.task:first-child{border-top:0}
+.task:hover{background:var(--surface)}
+.chk{width:20px;height:20px;margin-top:0;border:2px solid var(--green);border-radius:5px;background:var(--bg);padding:0}
+.chk:hover{background:var(--t)}
+.chk.dec{border-style:dashed;border-radius:50%;border-color:var(--green-dark)}
+.tx{min-width:0}
+.task{cursor:pointer}
+.task.p1{box-shadow:inset 4px 0 0 var(--green-dark)}.task.p2{box-shadow:inset 3px 0 0 var(--green-2)}
+.task.open{background:var(--surface)}
+.tx{display:flex;align-items:center;gap:6px}
+.car{flex:none;color:var(--muted);font-size:.7rem;width:10px;transition:transform .12s}
+.task.open .car{transform:rotate(90deg)}
+.ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.task:hover .ttl{color:var(--fg)}
+.tdet{grid-column:2 / -1;padding:2px 0 6px 16px;font-size:.9rem;cursor:auto}
+.tdet[hidden]{display:none}
+.tdet ul{margin:2px 0 8px;padding-left:18px;line-height:1.5}
+.tdet a{color:var(--green-dark);word-break:break-all}
+.tfacts{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--muted);font-size:.82rem;margin-bottom:8px}
+.tfacts b{color:var(--fg-2);font-weight:600}
+.tacts{display:flex;flex-wrap:wrap;gap:6px}
+.sub-h[data-tog]{cursor:pointer;user-select:none}
+.sub-h[data-tog]::before{content:'▾ '}.sub-h[data-tog].shut::before{content:'▸ '}
+.sub-h.shut+ul.tasks{display:none}
+.meta{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:3px;align-items:center}
+.task .meta{margin:0;justify-content:flex-end;max-width:300px}
+.acts{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:4px;background:var(--surface);padding:3px;border-radius:9px;box-shadow:0 2px 10px rgba(0,0,0,.12);opacity:0;pointer-events:none}
+.task:hover .acts,.task:focus-within .acts{opacity:1;pointer-events:auto}
+.ib{width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg-2);font-size:.95rem;padding:0}
+.ib:hover{border-color:var(--green);color:var(--fg)}
+.av{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:11px;font-size:.72rem;font-weight:700;padding:0 6px;background:var(--surface-2);color:var(--fg-2);white-space:nowrap}
+.av.T{background:var(--t);color:var(--fg)}.av.H{background:var(--h);color:var(--fg)}.av.TH{background:var(--th);color:var(--fg)}
+.chip.tag{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){.task{grid-template-columns:24px minmax(0,1fr)}.task .meta{grid-column:2;justify-content:flex-start;max-width:none}.tdet{padding-left:0}
+  .acts{position:static;transform:none;opacity:1;pointer-events:auto;box-shadow:none;background:none;padding:0;grid-column:2}}
+.chip{font-size:.74rem;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;line-height:1.55}
+a.chip{text-decoration:none}
+a.chip:hover{border-color:var(--green)}
+.chip.p1{background:var(--green-dark);color:var(--bg);border-color:transparent;font-weight:700}
+.chip.p2{background:var(--green-2);color:var(--p2ink);border-color:transparent;font-weight:700}
+.chip.over,.chip.urgent{background:var(--warn-bg);color:var(--warn);border-color:transparent;font-weight:700}
+.chip.due{background:var(--surface-2);color:var(--fg-2);border-color:transparent;font-variant-numeric:tabular-nums}
+.chip.T{background:var(--t);color:var(--fg);border-color:transparent}
+.chip.H{background:var(--h);color:var(--fg);border-color:transparent}
+.chip.TH{background:var(--th);color:var(--fg);border-color:transparent}
+.chip.KI{background:var(--ki);color:var(--fg-2);border-color:transparent}
+.chip.dec{border-style:dashed;color:var(--green-dark)}
+.sub-h{padding:5px 12px;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--warn);background:var(--warn-bg)}
+.sub-h.n{color:var(--muted);background:var(--surface)}
+
+/* Woche */
+.weeknav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.weeknav .kw{font-size:1.3rem;font-weight:700;color:var(--green-dark);min-width:110px;text-align:center}
+.lanes{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:14px;align-items:start}
+@media (max-width:900px){.lanes{grid-template-columns:1fr}}
+.lane .box-h{border-top:4px solid var(--c,var(--green))}
+.balance{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--surface-2)}
+.balance i{display:block;height:100%}
+
+/* Projekte */
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);text-decoration:none;color:inherit;display:grid;gap:6px;box-shadow:var(--shadow);border-left:4px solid var(--line)}
+.card:hover{border-color:var(--green)}
+.card.p1{border-left-color:var(--green-dark)}
+.card.p2{border-left-color:var(--green-2)}
+.card .nm{font-weight:700;font-size:1.02rem}
+.card .id{font-size:.75rem;color:var(--muted)}
+.card .zi{font-size:.84rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prog{height:6px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--green)}
+.sect-t{margin-top:6px}
+
+/* Detail */
+.back{color:var(--muted);text-decoration:none;font-size:.9rem}
+.back:hover{color:var(--fg)}
+.detail-h{display:grid;gap:6px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;color:var(--fg-2)}
+.facts b{color:var(--muted);font-weight:400}
+.hint{padding:8px 14px;border-top:1px solid var(--line);font-size:.92rem}
+.hint:first-child{border-top:0}
+.hint.imp{background:var(--warn-bg)}
+.hint ul{margin:4px 0 0;padding-left:20px}
+table.log{width:100%;border-collapse:collapse;font-size:.88rem}
+table.log td{padding:6px 12px;border-top:1px solid var(--line);vertical-align:top}
+table.log td:first-child{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;width:1%}
+details>summary{cursor:pointer;padding:8px 14px;color:var(--muted);font-size:.88rem;list-style:none}
+details>summary::before{content:"▸ "}
+details[open]>summary::before{content:"▾ "}
+
+/* Zeitplan */
+.gantt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.gantt{border-collapse:collapse;font-size:.8rem;min-width:100%}
+table.gantt th,table.gantt td{border-left:1px solid var(--line);padding:0;text-align:center;min-width:30px;height:30px}
+table.gantt th{font-weight:600;color:var(--muted);background:var(--surface);position:sticky;top:0}
+table.gantt .nm{position:sticky;left:0;background:var(--bg);text-align:left;padding:4px 10px;min-width:190px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:0;z-index:1}
+table.gantt th.nm{background:var(--surface);z-index:2}
+table.gantt tr+tr td{border-top:1px solid var(--line)}
+table.gantt .cur{background:color-mix(in srgb,var(--green-2) 14%,transparent)}
+table.gantt .ms{color:var(--green-dark);font-weight:700}
+.dot{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--green);color:var(--on-green);font-size:.72rem;font-weight:700;padding:0 4px;cursor:pointer;border:0}
+.dot.p{background:var(--green-dark);color:var(--bg)}
+.dot.o{background:var(--warn);color:var(--bg)}
+
+/* Eingang */
+.cap-big{display:grid;gap:8px}
+.cap-big textarea{width:100%;min-height:76px;padding:10px 12px;border:2px solid var(--green-2);border-radius:10px;background:var(--bg);resize:vertical;font-size:1rem}
+.inbox-item{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 14px;border-top:1px solid var(--line)}
+.inbox-item:first-child{border-top:0}
+.inbox-item .pv{white-space:pre-wrap;font-size:.88rem;color:var(--fg-2);max-height:7.5em;overflow:auto;background:var(--surface);border-radius:6px;padding:6px 8px;margin-top:4px}
+.note{font-size:.86rem;color:var(--muted);border-left:3px solid var(--green-2);padding:4px 10px;margin:0}
+
+/* Dialoge */
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:620px;width:calc(100% - 24px);background:var(--bg);color:var(--fg);box-shadow:0 18px 50px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,26,22,.45)}
+.dlg-h{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;display:grid;gap:12px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dlg-f .left{margin-right:auto;display:flex;gap:6px}
+label.f{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+label.f input,label.f select,label.f textarea{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.95rem;color:var(--fg)}
+label.f textarea{min-height:70px;resize:vertical}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.fgrid{grid-template-columns:1fr}}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.toggles button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;font-size:.9rem}
+.toggles button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:700}
+.err{color:var(--warn);font-weight:600;font-size:.9rem}
+
+/* Hinweis-Toast */
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;display:none;align-items:center;gap:12px;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
+#toast.show{display:flex}
+#toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:2px 9px;font-weight:700}
+
+/* Verbinden */
+.connect{max-width:640px;margin:8vh auto;display:grid;gap:16px}
+.connect .box-b{display:grid;gap:12px}
+.connect ol{margin:0;padding-left:20px}
+
+/* Projektübersicht (0.7.0) */
+.plist{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.prow{display:grid;grid-template-columns:12px minmax(150px,230px) minmax(0,1fr) auto 112px;gap:4px 14px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.prow:first-child{border-top:0}
+a.prow:hover{background:var(--surface)}
+.prow.hd{padding:6px 14px;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface)}
+.pn{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.pn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pm{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.pc{text-align:right;white-space:nowrap}
+.sdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--line);flex:none}
+.sdot.s-att{background:var(--warn)}.sdot.s-run{background:var(--green)}.sdot.s-later{background:var(--grey)}.sdot.s-done{background:var(--teal)}.sdot.s-some{background:transparent;border:1.5px solid var(--grey);box-sizing:border-box}
+.chip.rpt{background:var(--surface-2);color:var(--green-dark);border-color:transparent}
+.chip.some{border-style:dotted}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:4px 2px -6px}
+.phead h2{margin:0}
+@media (max-width:760px){.prow{grid-template-columns:12px minmax(0,1fr)}.prow>:not(.sdot):not(.pn){grid-column:2}.prow.hd{display:none}.pm{justify-content:flex-start}.pc{text-align:left}}
+/* Schnellerfassung (0.6.0) */
+.capprev{max-width:1240px;margin:0 auto;padding:0 18px 9px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.capprev[hidden]{display:none}
+.capprev .dest{color:var(--muted);margin-right:4px}
+.capprev .dest.ok{color:var(--green-dark);font-weight:700}
+button.chip{font:inherit;font-size:.78rem;cursor:pointer;background:var(--bg)}
+.chip.rec{background:var(--surface-2);color:var(--fg);border-color:transparent}
+.chip.rec:hover{text-decoration:line-through}
+.sugrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+#e-more>summary{padding:2px 0;color:var(--fg-2);font-size:.9rem}
+/* Woche als Liste (0.5.0) */
+.weekpage{max-width:960px;width:100%;margin:0 auto;display:grid;gap:14px}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}
+.seg2 button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 14px;font-weight:600;color:var(--fg-2)}
+.seg2 button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.seg2 .cnt{font-variant-numeric:tabular-nums;opacity:.75;margin-left:2px}
+details.box>summary{padding:10px 14px;background:var(--surface)}
+/* Startseite und Wochenrunde (0.4.0) */
+.kpis.k3{grid-template-columns:repeat(3,1fr)}
+.start-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+dialog.round{max-width:800px}
+.steps{display:flex;gap:4px;padding:10px 18px 0}
+.steps span{flex:1;height:5px;border-radius:3px;background:var(--surface-2)}
+.steps span.on{background:var(--green)}
+.step-t{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green-dark)}
+.rlist{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ritem{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}
+.ritem:first-child{border-top:0}
+.ritem .ra{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:center}
+.ritem input{padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:170px}
+@media (max-width:600px){.ritem{grid-template-columns:1fr}.ritem .ra{justify-content:flex-start}}
+@media print{
+  header.top .capture,nav.tabs,.acts,.chk,.btn,.iconbtn,.search,.seg,#toast{display:none!important}
+  header.top{position:static;border:0}
+  .box,.card{box-shadow:none;break-inside:avoid}
+  body{font-size:12px}
+  .sub-h.shut+ul.tasks{display:block!important}.tacts,.car{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden>
+  <div class="bar1">
+    <div class="brand"><b>HaTo Kommandozentrale</b><span class="draft" title="Version 0.12 – im Test">Version 0.12</span></div>
+    <span class="sync" id="sync"></span>
+    <button class="iconbtn" id="btn-reload" title="Neu laden (Daten aus dem Projektordner)" aria-label="Neu laden">↻</button>
+    <span class="seg" id="me" aria-label="Wer arbeitet gerade?">
+      <button data-me="T" aria-pressed="false">Tobias</button><button data-me="H" aria-pressed="false">Hannah</button>
+    </span>
+    <input class="search" id="q" type="search" placeholder="Suchen  ( / )" aria-label="Suchen">
+    <button class="iconbtn" id="btn-snow" title="Schnee ein/aus" aria-label="Schnee" aria-pressed="true">❄</button>
+    <button class="iconbtn" id="btn-help" title="Hilfe und Datenquellen" aria-label="Hilfe">?</button>
+  </div>
+  <form class="capture" id="capture" autocomplete="off">
+    <input id="cap" placeholder="Erfassen, z. B. „Heizung Termin vereinbaren @h #haus nächste woche !“  ·  Taste N  ·  Umschalt+Enter = mit Details" aria-label="Schnell erfassen" autocomplete="off">
+    <button class="btn pri" type="submit">Erfassen</button>
+  </form>
+  <div class="capprev" id="capprev" hidden aria-live="polite"></div>
+  <nav class="tabs" id="tabs" aria-label="Ansichten"></nav>
+</header>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap"><main id="main"></main></div>
+<div id="toast" role="status" aria-live="polite"><span id="toast-t"></span><button id="toast-undo" hidden>Rückgängig</button></div>
+
+<dialog id="dlg"></dialog>
+<dialog id="round" class="round" aria-label="Wochenrunde"></dialog>
+
+<script>
+'use strict';
+/* =========================================================================
+   HaTo Kommandozentrale (kurz auch „Cockpit“) – Projektmanagement für HaTo_Projekte
+   0.12.0 (19.12.2026): Handy-App „HaTo Erfassen“: Einträge aus dem Repo menges-family/hato-projekte erscheinen im Eingang (Schlüssel in Hilfe → Handy-App)
+   0.11.1 (19.12.2026): Hintergrund mit blauem Verlauf, Kopfleiste leicht durchscheinend
+   0.11.0 (19.12.2026): Farben in Blautönen wie die Handy-App „HaTo Erfassen“, Hintergrund mit blauem Verlauf; Schnee im Hintergrund, über den Schnee-Knopf ❄ abschaltbar
+   0.10.0 (19.12.2026): Handy-Erfassung per iPhone-Kurzbefehl: Dateien 01_Eingang/Handy_*.txt erscheinen als Einträge im Eingang
+   0.9.0 (19.12.2026): Aufgabenzeilen einzeilig mit Kurztitel, Klick klappt Details und Aktionen auf; Abschnitte einklappbar; Priorität als Farbstreifen
+   0.8.0 (19.12.2026): „Irgendwann“ für Aufgaben ohne Termin (Woche, Wochenrunde, Projekte) und wiederkehrende Aufgaben (fester Rhythmus oder ab Erledigung, nächster Termin beim Abhaken)
+   0.7.0 (18.12.2026): Projektübersicht als Statusliste (Braucht Aufmerksamkeit, Läuft, Später geplant) mit nächstem Schritt, Themen eingeklappt
+   0.6.0 (18.12.2026): Schnellerfassung mit Kürzeln (@ Person, # Projekt, ! Priorität, Termin in Worten), Vorschau, direkt ins Backlog
+   0.5.0 (18.12.2026): Woche als Liste mit Filter nach Person, kompakte Aufgabenzeile auf allen Seiten
+   0.4.0 (18.12.2026): Startseite aufgeräumt, geführte Wochenrunde, Termin-Schnellwahl, Kalendereintrag (.ics), Zeitplan ausgeblendet
+   Datenquelle sind ausschließlich die Dateien im Projektordner:
+   - 00_Steuerung/BACKLOG.md (Gesamtprojekt) und die Backlogs der Teilprojekte
+   - 00_Steuerung/Register (Teilprojekte, Entscheidungen, Hinweise, Risiken, Change Requests; seit 0.3.0)
+   - _README.md der Teilprojekte (Ziel, Status, Verantwortlich)
+   - CPT-001 Meilensteinplan (05_Ergebnisse, sonst 04_Arbeitsstand)
+   - 01_Eingang (Schnellerfassung und abgelegte Dateien), CLEANUP.md (bereits eingeordnete Dateien)
+   Geschrieben werden nur Tabellenzeilen der Backlogs, deren Zeile „Stand“, neue Zeilen im Register Entscheidungen
+   und 01_Eingang/Schnellerfassung.txt.
+   ========================================================================= */
+const VERSION='web-0.12.0';
+const PEOPLE={T:{short:'Tobias',full:'Tobias Menges',cell:'Tobias Menges (Me)'},H:{short:'Hannah',full:'Hannah Menges',cell:'Hannah Menges'}};
+const CAPTURE_FILE='01_Eingang/Schnellerfassung.txt';
+const CAPTURE_HEAD='# Schnellerfassung HaTo_Projekte – je Zeile ein Eintrag. Die HaTo Kommandozentrale oder die KI übernimmt die Einträge in die Backlogs und streicht sie hier.';
+
+/* ---------- Hilfsfunktionen ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const fmt=d=>`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+const fmtShort=d=>`${pad(d.getDate())}.${pad(d.getMonth()+1)}.`;
+const nowStamp=()=>{const d=new Date();return `${fmt(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function parseDE(s){const m=/(\d\d)\.(\d\d)\.(\d{4})/.exec(s||'');return m?new Date(+m[3],+m[2]-1,+m[1]):null}
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=t.getUTCFullYear();return{y,w:Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)}}
+function weekMonday(y,w){const j4=new Date(y,0,4);const dow=j4.getDay()||7;return new Date(y,0,4-dow+1+(w-1)*7)}
+const weekSunday=(y,w)=>{const m=weekMonday(y,w);return new Date(m.getFullYear(),m.getMonth(),m.getDate()+6)};
+const wkey=d=>{const k=isoWeek(d);return k.y*100+k.w};
+const fromKey=k=>({y:Math.floor(k/100),w:k%100});
+function addWeeks(k,n){const {y,w}=fromKey(k);const m=weekMonday(y,w);m.setDate(m.getDate()+7*n);return wkey(m)}
+const kwLabel=k=>{const {y,w}=fromKey(k);const m=weekMonday(y,w),s=weekSunday(y,w);return `KW ${w} · ${fmtShort(m)}–${fmt(s)}`};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const uniq=a=>[...new Set(a)];
+const byDue=(a,b)=>(a.sortDate-b.sortDate)||(a.prio-b.prio);
+
+/* ---------- Ablage im Browser (nur Geräte-Einstellungen, keine Projektdaten) ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem('hato.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hato.'+k,JSON.stringify(v))}catch(e){}}};
+/* ---------- Handy-App über GitHub (0.12.0) ----------
+   Brücke für die Testphase von CPT-003: Die App „HaTo Erfassen“ schreibt in menges-family/hato-projekte, Datei 01_Eingang/Schnellerfassung.txt.
+   Mit dem persönlichen Schlüssel (nur in diesem Browser gespeichert) liest die Kommandozentrale diese Zeilen mit; Übernehmen/Streichen entfernt sie im Repo. */
+const GH={repo:'/repos/menges-family/hato-projekte',api:'https://api.github.com',tok:()=>LS.get('gh.token',''),
+  async req(path,{method='GET',body,tok}={}){let r;try{r=await fetch(this.api+path,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+(tok||this.tok()),'X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}catch(e){const x=new Error('keine Verbindung zu GitHub');x.status=0;throw x}
+    if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const x=new Error(r.status===401?'Schlüssel ungültig oder abgelaufen':(m||('GitHub-Fehler '+r.status)));x.status=r.status;throw x}return r.status===204?null:r.json()},
+  enc:p=>p.split('/').map(encodeURIComponent).join('/'),
+  async read(path){let r;try{r=await this.req(`${this.repo}/contents/${this.enc(path)}`)}catch(e){if(e.status===404)return null;throw e}
+    const bin=atob((r.content||'').replace(/\s/g,''));let u=Uint8Array.from(bin,c=>c.charCodeAt(0));const bom=u.length>2&&u[0]===0xEF&&u[1]===0xBB&&u[2]===0xBF;if(bom)u=u.subarray(3);
+    const text=new TextDecoder().decode(u);return{path,sha:r.sha,text,bom,eol:text.includes('\r\n')?'\r\n':'\n',lines:text.split(/\r?\n/)}},
+  async write(path,text,{sha,bom,message}){const b=new TextEncoder().encode(text);let u=b;if(bom){u=new Uint8Array(b.length+3);u.set([0xEF,0xBB,0xBF]);u.set(b,3)}let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+    try{await this.req(`${this.repo}/contents/${this.enc(path)}`,{method:'PUT',body:{message,content:btoa(s),...(sha?{sha}:{})}})}catch(e){if(e.status===409||(e.status===422&&/sha/i.test(e.message)))throw new Stale();throw e}},
+  async check(tok){try{const r=await this.req(this.repo,{tok});if(r.permissions&&!r.permissions.push)return 'Der Schlüssel darf nur lesen – bei GitHub „Contents: Read and write“ wählen.';return ''}
+    catch(e){return e.status===401?'Schlüssel ungültig oder abgelaufen.':(e.status===403||e.status===404)?'Kein Zugriff auf menges-family/hato-projekte (Resource owner menges-family, Repo hato-projekte wählen).':e.message}}};
+async function ghInboxLineRun(it){const d=await GH.read(it.path);if(!d)throw new Stale();const i=d.lines.indexOf(it.raw);if(i<0)throw new Stale();const before=d.text;d.lines.splice(i,1);const after=d.lines.join(d.eol);
+  await GH.write(it.path,after,{sha:d.sha,bom:d.bom,message:`Aus dem Eingang genommen (Kommandozentrale, ${meShort()||'?'})`});return{gh:true,path:it.path,before,after,bom:d.bom}}
+const IDB={db:null,
+  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open('hato-cockpit',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
+
+/* ---------- Dateizugriff über GitHub (Web-Kommandozentrale, CPT-003) ----------
+   Ersetzt die Ordnerfreigabe: Dateien liegen im privaten Repo menges-family/hato-projekte. Der persönliche Schlüssel
+   (fine-grained token, „Contents: Read and write“ nur für hato-projekte) bleibt im Browser dieses Geräts (hato.gh.token).
+   Beim Laden holt die Kommandozentrale den Dateibaum und die benötigten Textdateien parallel; jedes Schreiben nennt
+   die gelesene Fassung (sha) – hat sich die Datei inzwischen geändert, bricht GitHub ab und die Kommandozentrale lädt neu. */
+const WEB=true;
+const TESTPHASE=true;  // bis zur Umstellung (CPT-003, Stufe 5): Repo ist Testkopie, OneDrive maßgeblich
+const FS={root:null,tree:[],cache:new Map(),msg:'',repo:'/repos/menges-family/hato-projekte',api:'https://api.github.com',
+  tok:()=>LS.get('gh.token',''),
+  async req(path,{method='GET',body,tok}={}){let r;try{r=await fetch(this.api+path,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+(tok||this.tok()),'X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}catch(e){const x=new Error('Keine Verbindung zu GitHub – Internet prüfen.');x.status=0;throw x}
+    if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const x=new Error(r.status===401?'Schlüssel ungültig oder abgelaufen.':(m||('GitHub-Fehler '+r.status)));x.status=r.status;throw x}return r.status===204?null:r.json()},
+  enc:p=>p.split('/').map(encodeURIComponent).join('/'),
+  async check(tok){try{const r=await this.req(this.repo,{tok});if(r.permissions&&!r.permissions.push)return 'Der Schlüssel darf nur lesen – bei GitHub „Contents: Read and write“ wählen.';return ''}
+    catch(e){return e.status===401?'Schlüssel ungültig oder abgelaufen.':(e.status===403||e.status===404)?'Kein Zugriff auf menges-family/hato-projekte (beim Anlegen Resource owner menges-family und das Repo hato-projekte wählen).':e.message}},
+  async refresh(){const r=await this.req(this.repo);this.branch=r.default_branch||'main';
+    const tr=await this.req(`${this.repo}/git/trees/${encodeURIComponent(this.branch)}?recursive=1`);
+    this.tree=tr.tree.filter(x=>x.type==='blob').map(x=>({path:x.path,sha:x.sha,size:x.size||0}));this.cache=new Map();
+    const want=this.tree.filter(x=>/(^|\/)(BACKLOG|CLEANUP|_README)\.md$|^00_Steuerung\/Register\/[^/]+\.md$|^0[45]_[^/]+\/CPT-001_[^/]+\.md$|^01_Eingang\/[^/]+\.(txt|md)$/.test(x.path));
+    for(let i=0;i<want.length;i+=12)await Promise.all(want.slice(i,i+12).map(x=>this.fetchText(x.path).catch(()=>null)))},
+  decode(b64){const bin=atob(String(b64||'').replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u},
+  async fetchBytes(path){let r;try{r=await this.req(`${this.repo}/contents/${this.enc(path)}?ref=${encodeURIComponent(this.branch||'main')}`)}catch(e){if(e.status===404)return null;throw e}
+    if(!r.content&&r.sha){const b=await this.req(`${this.repo}/git/blobs/${r.sha}`);return{u:this.decode(b.content),sha:r.sha}}return{u:this.decode(r.content),sha:r.sha}},
+  async fetchText(path){const x=await this.fetchBytes(path);if(!x){this.cache.set(path,null);return null}let u=x.u;const bom=u.length>2&&u[0]===0xEF&&u[1]===0xBB&&u[2]===0xBF;if(bom)u=u.subarray(3);
+    const v={text:new TextDecoder('utf-8').decode(u),bom,mtime:0,size:x.u.length,sha:x.sha};this.cache.set(path,v);return v},
+  async readText(path){if(this.cache.has(path))return this.cache.get(path);return this.fetchText(path)},
+  async file(path){return (await this.readText(path))?{}:null},
+  async writeText(path,text,bom=false,create=false){const cur=this.cache.has(path)?this.cache.get(path):await this.fetchText(path);
+    if(!cur&&!create)throw new Error('Datei nicht gefunden: '+path);
+    const b=new TextEncoder().encode(text);let u=b;if(bom){u=new Uint8Array(b.length+3);u.set([0xEF,0xBB,0xBF]);u.set(b,3)}
+    let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+    const who=meShort()||'?';const message=`${this.msg||'Änderung'} (Kommandozentrale, ${who})`;
+    let r;try{r=await this.req(`${this.repo}/contents/${this.enc(path)}`,{method:'PUT',body:{message,content:btoa(s),branch:this.branch,...(cur?{sha:cur.sha}:{})}})}
+    catch(e){if(e.status===409||(e.status===422&&/sha/i.test(e.message)))throw new Stale();throw e}
+    this.cache.set(path,{text,bom,mtime:0,size:u.length,sha:r.content.sha});if(!this.tree.some(x=>x.path===path))this.tree.push({path,sha:r.content.sha,size:u.length})},
+  async list(path){const pre=path?path.replace(/\/$/,'')+'/':'';const seen=new Map();
+    for(const x of this.tree){if(!x.path.startsWith(pre))continue;const rest=x.path.slice(pre.length);const i=rest.indexOf('/');
+      if(i<0)seen.set(rest,{name:rest,kind:'file',handle:this.handle(x)});else if(!seen.has(rest.slice(0,i)))seen.set(rest.slice(0,i),{name:rest.slice(0,i),kind:'directory'})}
+    return [...seen.values()].sort((a,b)=>a.name.localeCompare(b.name))},
+  handle(x){const fs=this;return{kind:'file',name:x.path.split('/').pop(),async getFile(){const r=await fs.fetchBytes(x.path);const f=new File([r?r.u:new Uint8Array()],x.path.split('/').pop());Object.defineProperty(f,'lastModified',{value:0});return f}}},
+  async remove(path){const cur=await this.fetchText(path);if(!cur)return;const who=meShort()||'?';
+    await this.req(`${this.repo}/contents/${this.enc(path)}`,{method:'DELETE',body:{message:`${this.msg||'Gelöscht'}: ${path} (Kommandozentrale, ${who})`,sha:cur.sha,branch:this.branch}});
+    this.cache.delete(path);this.tree=this.tree.filter(x=>x.path!==path)}};
+
+async function loadDoc(path){const r=await FS.readText(path);if(!r)return null;return{path,text:r.text,lines:r.text.split(/\r?\n/),eol:r.text.includes('\r\n')?'\r\n':'\n',bom:r.bom,mtime:r.mtime}}
+
+/* ---------- Markdown-Tabellen ---------- */
+function splitRow(line){let s=line.trim();if(s.startsWith('|'))s=s.slice(1);if(s.endsWith('|')&&!s.endsWith('\\|'))s=s.slice(0,-1);const cells=[];let cur='';for(let i=0;i<s.length;i++){const c=s[i];if(c==='\\'&&s[i+1]==='|'){cur+='|';i++;continue}if(c==='|'){cells.push(cur.trim());cur='';continue}cur+=c}cells.push(cur.trim());return cells}
+const cellEsc=s=>String(s??'').replace(/\r?\n+/g,' ').replace(/\|/g,'\\|').trim();
+const makeRow=cells=>'| '+cells.map(cellEsc).join(' | ')+' |';
+function findHeading(lines,re){for(let i=0;i<lines.length;i++)if(/^#{2,4} /.test(lines[i])&&re.test(lines[i]))return i;return -1}
+function sectionEnd(lines,s){const lvl=lines[s].match(/^#+/)[0].length;for(let i=s+1;i<lines.length;i++){const m=/^(#+) /.exec(lines[i]);if(m&&m[1].length<=lvl)return i}return lines.length}
+function findTable(lines,re){const s=findHeading(lines,re);if(s<0)return null;const e=sectionEnd(lines,s);let h=-1;for(let i=s+1;i<e;i++){if(/^#{2,4} /.test(lines[i]))break;if(lines[i].trim().startsWith('|')){h=i;break}}if(h<0||!/^\|\s*:?-/.test((lines[h+1]||'').trim()))return null;const rows=[];let i=h+2;for(;i<e&&lines[i].trim().startsWith('|');i++)rows.push({idx:i,raw:lines[i],cells:splitRow(lines[i])});return{sec:s,head:h,sep:h+1,end:i,rows}}
+function sectionBullets(lines,re){const s=findHeading(lines,re);if(s<0)return[];const e=sectionEnd(lines,s);const out=[];for(let i=s+1;i<e;i++){const l=lines[i];if(/^- /.test(l))out.push([l.slice(2)]);else if(/^\s+- /.test(l)&&out.length)out[out.length-1].push(l.trim().slice(2))}return out.map(parts=>{const m=/^\*\*(.+?)\*\*:?\s*(.*)$/.exec(parts[0]);return{key:m?m[1].replace(/:$/,''):'',text:m?m[2]:parts[0],sub:parts.slice(1)}})}
+const REG={tp:'00_Steuerung/Register/Teilprojekte.md',ent:'00_Steuerung/Register/Entscheidungen.md',cr:'00_Steuerung/Register/Change-Requests.md',ris:'00_Steuerung/Register/Risiken.md',hin:'00_Steuerung/Register/Hinweise.md'};
+function firstTable(lines){for(let i=0;i<lines.length;i++){if(lines[i].trim().startsWith('|')&&/^\|\s*:?-/.test((lines[i+1]||'').trim())){const rows=[];let j=i+2;for(;j<lines.length&&lines[j].trim().startsWith('|');j++)rows.push({idx:j,raw:lines[j],cells:splitRow(lines[j])});return{head:i,sep:i+1,end:j,rows,cols:splitRow(lines[i]).map(c=>c.trim())}}}return null}
+const col=(t,name)=>t.cols.indexOf(name);
+const cellOf=(t,r,name)=>{const i=col(t,name);return i<0?'':(r.cells[i]||'')};
+const subOfFile=f=>{const m=/^06_Teilprojekte\/(SUB-\d\d)/.exec(f);return m?m[1]:'—'};
+const pkeyOfSub=s=>/^SUB-\d\d/.test(s||'')?s.slice(0,6):'ROOT';
+let ROOT_TASK_RE=null;
+const RE={
+  dec:/^## \d+\. Offene Entscheidungen/,
+  taskRoot:/^### \d+\.\d+ Gesamtprojekt/,
+  taskSub:/^## \d+\. Offene Aufgaben/,
+  subs:/^### \d+\.\d+ Teilprojekte/,
+  cr:/^## \d+\. Änderungsvorschläge/,
+  hints:/^## \d+\. Hinweise und Risiken/,
+  log:/^## \d+\. Entscheidungslog/,
+  done:/^## \d+\. Erledigte Aufgaben/,
+  ms:/^## \d+\. Meilensteine/};
+
+/* ---------- Fachliche Auswertung ---------- */
+const PRIO1_RE=/HÖCHSTE PRIORITÄT(?:,\s*zuerst erledigen)?\s*:\s*/i;
+function prioOf(s){if(/höchste Priorität/i.test(s))return 1;if(/hohe Priorität|zeitkritisch/i.test(s))return 2;return 3}
+function stripPrio(s){return s.replace(PRIO1_RE,'').replace(/\s*\((?:hohe|höchste) Priorität\)/ig,'').replace(/\s*[—–-]\s*(?:hohe|höchste) Priorität\s*$/i,'').trim()}
+function applyPrio(t,p){t=stripPrio(t);if(p===1)return 'HÖCHSTE PRIORITÄT, zuerst erledigen: '+t;if(p===2){const i=t.indexOf(':');return(i>0&&i<70)?t.slice(0,i)+' (hohe Priorität)'+t.slice(i):t+' (hohe Priorität)'}return t}
+const whoOf=s=>({T:/Tobias/.test(s),H:/Hannah/.test(s),KI:/\bKI\b/.test(s)});
+const whoCell=w=>{const p=[];if(w.KI)p.push('KI');if(w.T)p.push(PEOPLE.T.cell);if(w.H)p.push(PEOPLE.H.cell);return p.join(', ')||'–'};
+const laneOf=w=>w.T&&w.H?'TH':w.T?'T':w.H?'H':w.KI?'KI':'–';
+const LANES={T:'Tobias',H:'Hannah',TH:'Gemeinsam',KI:'KI','–':'ohne Zuständigkeit'};
+function parseDue(s){s=(s||'').trim();if(/^dringend$/i.test(s))return{date:today(),urgent:true,raw:s};const d=parseDE(s);if(d)return{date:d,raw:s};const k=/KW\s*(\d{1,2})\s*\/\s*(\d{4})/i.exec(s);if(k)return{date:weekSunday(+k[2],+k[1]),raw:s};return{date:null,raw:s}}
+
+/* ---------- Wiederkehrende Aufgaben (0.8.0) ----------
+   Am Ende des Aufgabentexts: (wiederkehrend: jährlich) · (wiederkehrend: alle 3 Monate nach Erledigung)
+   (wiederkehrend: nein) schaltet die alte Regel aus: Text beginnt mit „Regeltermin“ = jährlich, fester Rhythmus */
+const REC_RE=/\s*\(wiederkehrend:\s*([^()]*)\)/ig;
+const REC_UNIT={w:['Woche','Wochen'],m:['Monat','Monate'],y:['Jahr','Jahre']};
+function recLabel(r){if(!r||r.off)return '';const {n,u}=r;const b=u==='w'&&n===1?'wöchentlich':u==='m'&&n===1?'monatlich':u==='m'&&n===3?'vierteljährlich':u==='m'&&n===6?'halbjährlich':u==='y'&&n===1?'jährlich':`alle ${n} ${REC_UNIT[u][n===1?0:1]}`;return b+(r.after?' nach Erledigung':'')}
+const recShort=r=>recLabel({...r,after:false})+(r.after?' ab Erl.':'');
+function recWords(x){let t=String(x||'').toLowerCase().replace(/\s+/g,' ').trim();const after=/(nach|ab) erledigung/.test(t);t=t.replace(/(nach|ab) erledigung/,'').trim();
+  const W={'wöchentlich':[1,'w'],'woechentlich':[1,'w'],'monatlich':[1,'m'],'vierteljährlich':[3,'m'],'quartalsweise':[3,'m'],'halbjährlich':[6,'m'],'jährlich':[1,'y']};
+  if(W[t])return{n:W[t][0],u:W[t][1],after};
+  const m=/^(?:jede[nrs]?|alle) (?:(\d{1,2}) )?(woche|wochen|monat|monate|jahr|jahre)$/.exec(t);if(m){const n=m[1]?+m[1]:1;if(n<1)return null;return{n,u:m[2][0]==='w'?'w':m[2][0]==='m'?'m':'y',after}}
+  return null}
+function parseRec(raw){const all=[...String(raw||'').matchAll(REC_RE)];if(all.length){const b=all[all.length-1][1];if(/^\s*nein\s*$/i.test(b))return{off:true};return recWords(b)}
+  if(/^Regeltermin/i.test(stripPrio(raw||'')))return{n:1,u:'y',after:false,legacy:true};return null}
+const stripRec=x=>String(x||'').replace(REC_RE,'').trim();
+function applyRec(t,r){t=stripRec(t);if(!r||r.legacy)return t;if(r.off)return t+' (wiederkehrend: nein)';return t+` (wiederkehrend: ${recLabel(r)})`}
+const sameRec=(a,b)=>((!a||a.off)&&(!b||b.off))||!!(a&&b&&!a.off&&!b.off&&a.n===b.n&&a.u===b.u&&!!a.after===!!b.after);
+const weeksInYear=y=>isoWeek(new Date(y,11,28)).w;
+function addMonthsC(d,n){const x=new Date(d.getFullYear(),d.getMonth()+n,1);const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(d.getDate(),last));return x}
+/* nächster Termin: fester Rhythmus ab dem bisherigen Termin (nie in der Vergangenheit), „nach Erledigung“ ab heute; KW bleibt KW, fester Tag bleibt Tag */
+function nextDue(o,r=o.rec){if(!r||r.off)return null;const T=today();const kw=!o.due||o.urgent||o.due.getDay()===0;
+  if(kw){const adv=k=>{if(r.u==='w')return addWeeks(k,r.n);const {y,w}=fromKey(k);if(r.u==='y'){const y2=y+r.n;return y2*100+Math.min(w,weeksInYear(y2))}return wkey(addMonthsC(addDays(weekMonday(y,w),3),r.n))};
+    const ck=wkey(T);let k=adv(r.after||!o.due||o.urgent?ck:wkey(o.due));let g=0;while(k<ck&&g++<500)k=adv(k);const {y,w}=fromKey(k);return{date:weekSunday(y,w),kw:true,k}}
+  const adv=d=>r.u==='w'?addDays(d,7*r.n):addMonthsC(d,r.u==='y'?12*r.n:r.n);let d=adv(r.after?T:o.due);let g=0;while(d<T&&g++<500)d=adv(d);return{date:d,kw:false}}
+const dueLabel=nd=>nd.kw?`KW ${fromKey(nd.k).w}/${fromKey(nd.k).y}`:`${WD[nd.date.getDay()]} ${fmt(nd.date)}`;
+function nextCells(o,nd){const c=[...o.cells];c[3]=fmt(nd.date);if(o.rec&&o.rec.u==='y')c[0]=o.rawText.replace(/\b(19|20)\d\d\b/,m=>String(+m+o.rec.n));return c}
+
+let M=null;            // Datenmodell
+let LOADED=false;
+async function loadAll(){
+  const t0=performance.now();
+  const W=[];const files=[];
+  await FS.refresh();if(TESTPHASE)W.push({t:'Testphase: Diese Web-Kommandozentrale arbeitet an der Testkopie im Repo. Maßgeblich bleibt bis zur Umstellung die Datei HaTo_Kommandozentrale.html im OneDrive-Ordner.'});
+  const root=await loadDoc('00_Steuerung/BACKLOG.md');
+  if(!root)throw new Error('Im gewählten Ordner fehlt 00_Steuerung/BACKLOG.md. Bitte den Projektordner „HaTo_Projekte“ selbst auswählen.');
+  files.push(root.path);
+  const m={projects:[],tasks:[],decisions:[],logs:[],done:[],hints:[],crs:[],milestones:[],msStatus:'',inbox:[],subInbox:[],warnings:W,files,loadedAt:new Date()};
+  const rootP={key:'ROOT',kind:'root',id:'Gesamtprojekt',name:'Projektmanagement',file:root.path,ziel:'Planung, Übersicht und Steuerung aller Vorhaben',status:'laufend',who:{T:true,H:true},prio:3};
+  m.projects.push(rootP);
+  // Gesamtprojekt-Backlog
+  const readTasks=(doc,re,pkeyFn,kind)=>{const t=findTable(doc.lines,re);if(!t)return;t.rows.forEach(r=>{const c=r.cells;if(c.length<4||!c[0])return;const due=parseDue(c[3]);const w=whoOf(c[2]);const o={kind,file:doc.path,tableRe:re,raw:r.raw,cells:c,text:stripRec(stripPrio(c[0])),rawText:c[0],rec:(r=>r&&!r.off?r:null)(parseRec(c[0])),recOff:/\(wiederkehrend:\s*nein\s*\)/i.test(c[0]),bereich:c[1],who:w,lane:laneOf(w),due:due.date,dueRaw:due.raw,urgent:!!due.urgent,prio:prioOf(c[0])};o.pkey=pkeyFn(o);o.sortDate=o.due?o.due.getTime():9e15;(kind==='dec'?m.decisions:m.tasks).push(o)})};
+  const themeKey=b=>'B:'+(b||'Allgemein');
+  ROOT_TASK_RE=findTable(root.lines,RE.taskRoot)?RE.taskRoot:RE.taskSub;
+  readTasks(root,ROOT_TASK_RE,o=>themeKey(o.bereich),'task');
+  readTasks(root,RE.dec,o=>themeKey(o.bereich),'dec');
+  const readLog=(doc,pkey)=>{const t=findTable(doc.lines,RE.log);if(t)t.rows.forEach(r=>{if(r.cells[0])m.logs.push({pkey,date:parseDE(r.cells[0]),text:r.cells[1]||''})});const d=findTable(doc.lines,RE.done);if(d)d.rows.forEach(r=>{if(r.cells[0])m.done.push({pkey,file:doc.path,date:parseDE(r.cells[0]),text:r.cells[1]||'',result:r.cells[2]||''})});sectionBullets(doc.lines,RE.hints).forEach(h=>m.hints.push({pkey,...h}))};
+  readLog(root,'ROOT');
+  const cr=findTable(root.lines,RE.cr);if(cr)cr.rows.forEach(r=>m.crs.push({id:r.cells[0],ziel:r.cells[1],change:r.cells[2],status:r.cells[6]||''}));
+  const regCr=await loadDoc(REG.cr);if(regCr){files.push(regCr.path);const t=firstTable(regCr.lines);if(t)t.rows.forEach(r=>{if(r.cells[0])m.crs.push({id:cellOf(t,r,'Nr.'),ziel:cellOf(t,r,'Ziel'),change:cellOf(t,r,'bisher → neu'),status:cellOf(t,r,'Status')})})}
+  // Themen aus dem Gesamtprojekt
+  const themes=uniq([...m.tasks,...m.decisions].map(o=>o.pkey));
+  themes.forEach(k=>m.projects.push({key:k,kind:'theme',id:'Aufgabe',name:k.slice(2),file:root.path,bereich:k.slice(2),who:{},prio:3}));
+  // Teilprojekte
+  const listed=new Set();const subRows=[];
+  const regTp=await loadDoc(REG.tp);const regTpT=regTp?firstTable(regTp.lines):null;
+  if(regTpT){files.push(regTp.path);regTpT.rows.forEach(r=>{const folder=(cellOf(regTpT,r,'Ordner').match(/`([^`]+)`/)||[])[1]||'';const id=folder.split('/').pop();if(/abgeschlossen/i.test(cellOf(regTpT,r,'Status'))||/ZZ_Abgeschlossen/.test(folder))return;subRows.push({id,ziel:cellOf(regTpT,r,'Teilprojekt'),whoRaw:cellOf(regTpT,r,'Verantwortlich'),bl:folder+'/00_Steuerung/BACKLOG.md'})})}
+  else{const subT=findTable(root.lines,RE.subs);if(subT)subT.rows.forEach(r=>subRows.push({id:r.cells[0],ziel:r.cells[1]||'',whoRaw:r.cells[2]||'',bl:((r.cells[3]||'').match(/`([^`]+)`/)||[])[1]||`06_Teilprojekte/${r.cells[0]}/00_Steuerung/BACKLOG.md`}))}
+  for(const sr of subRows){const id=sr.id;if(!/^SUB-\d\d/.test(id))continue;listed.add(id);const bl=sr.bl;const base=bl.replace(/\/00_Steuerung\/BACKLOG\.md$/,'');
+    const p={key:id.slice(0,6),kind:'sub',id:id.slice(0,6),folder:base,name:id.slice(7).replace(/[_-]/g,' '),file:bl,ziel:sr.ziel,who:whoOf(sr.whoRaw),whoRaw:sr.whoRaw,prio:prioOf(sr.ziel)};
+    const readme=await loadDoc(base+'/_README.md');if(readme){files.push(readme.path);const f=k=>{const l=readme.lines.find(x=>x.startsWith(`- **${k}:**`));return l?l.replace(`- **${k}:**`,'').trim():''};p.status=f('Status');p.zielLang=f('Ziel');const tit=(readme.lines[0]||'').replace(/^# Projekt\s*/,'');if(tit)p.folderName=tit}
+    const doc=await loadDoc(bl);
+    if(!doc){W.push({t:`Backlog fehlt: ${bl}`});m.projects.push(p);continue}
+    files.push(doc.path);
+    readTasks(doc,RE.taskSub,()=>p.key,'task');readTasks(doc,RE.dec,()=>p.key,'dec');readLog(doc,p.key);
+    // Eingang des Teilprojekts
+    const cl=await cleanupOpen(base);const ein=(await walk(base+'/01_Eingang',2)).filter(f=>f.name!=='_README.md'&&!cl.has(f.path.slice(base.length+1)));
+    p.eingang=ein.length;ein.forEach(f=>m.subInbox.push({pkey:p.key,...f}));
+    await conflictScan(base+'/00_Steuerung',W,{has:p=>cl.has(p.slice(base.length+1))});
+    m.projects.push(p)}
+  const cl=await cleanupOpen('');
+  for(const d of await FS.list('06_Teilprojekte'))if(d.kind==='directory'&&/^SUB-\d\d/.test(d.name)&&!listed.has(d.name)&&!cl.has(`06_Teilprojekte/${d.name}/_README.md`))W.push({t:`Ordner 06_Teilprojekte/${d.name} steht nicht im Register Teilprojekte (alt oder doppelt?)`,soft:true});
+  // Register: Entscheidungen, Hinweise, Risiken (Projektstruktur-Regeln, Abschnitt 6.7)
+  const regEnt=await loadDoc(REG.ent);if(regEnt){files.push(regEnt.path);const t=firstTable(regEnt.lines);if(t)t.rows.forEach(r=>{const d=cellOf(t,r,'Datum');if(d)m.logs.push({pkey:pkeyOfSub(cellOf(t,r,'SUB')),date:parseDE(d),text:cellOf(t,r,'Entscheidung')})})}
+  const regHin=await loadDoc(REG.hin);if(regHin){files.push(regHin.path);const t=firstTable(regHin.lines);if(t)t.rows.forEach(r=>{if(!/^gilt/i.test(cellOf(t,r,'Status')))return;const x=/^\*\*(.+?)\*\*:?\s*(.*)$/.exec(cellOf(t,r,'Hinweis'));m.hints.push({pkey:pkeyOfSub(cellOf(t,r,'SUB')),key:x?x[1].replace(/:$/,''):cellOf(t,r,'Nr.'),text:x?x[2]:cellOf(t,r,'Hinweis'),sub:[]})})}
+  const regRis=await loadDoc(REG.ris);if(regRis){files.push(regRis.path);const t=firstTable(regRis.lines);if(t)t.rows.forEach(r=>{if(!/^aktiv/i.test(cellOf(t,r,'Status')))return;const x=/^\*\*(.+?)\*\*:?\s*(.*)$/.exec(cellOf(t,r,'Risiko'));m.hints.push({pkey:pkeyOfSub(cellOf(t,r,'SUB')),key:'Risiko – '+(x?x[1].replace(/:$/,''):cellOf(t,r,'Nr.')),text:(x?x[2]:cellOf(t,r,'Risiko'))+' Gegenmaßnahme: '+cellOf(t,r,'Gegenmaßnahme'),sub:[]})})}
+  // Meilensteine (freigegebene Fassung zuerst)
+  let msDoc=null;for(const dir of['05_Ergebnisse','04_Arbeitsstand']){const f=(await FS.list(dir)).find(x=>x.kind==='file'&&/^CPT-001_.*\.md$/.test(x.name));if(f){msDoc=await loadDoc(`${dir}/${f.name}`);break}}
+  if(msDoc){files.push(msDoc.path);const st=msDoc.lines.find(l=>l.startsWith('**Status:**'));m.msStatus=st?st.replace('**Status:**','').trim():'';m.msFile=msDoc.path;const t=findTable(msDoc.lines,RE.ms);if(t)t.rows.forEach(r=>{const d=parseDE(r.cells[1]);if(d)m.milestones.push({id:r.cells[0],date:d,text:r.cells[2]||''})});m.milestones.sort((a,b)=>a.date-b.date)}
+  // Eingang Gesamtprojekt
+  for(const f of await walk('01_Eingang',3)){if(f.name==='_README.md'||cl.has(f.path))continue;
+    if(f.path===CAPTURE_FILE){const d=await loadDoc(f.path);d.lines.forEach((l,i)=>{if(!l.trim()||l.startsWith('#'))return;const x=/^(\d\d\.\d\d\.\d{4})(?: (\d\d:\d\d))? · ([^·]+?) · (.*)$/.exec(l);m.inbox.push({type:'line',path:f.path,raw:l,date:x?x[1]+(x[2]?' '+x[2]:''):'',by:x?x[3]:'',text:x?x[4]:l})});continue}
+    const hm=/^Handy_(?:(\d{4})-(\d\d)-(\d\d)_(\d\d)(\d\d)_)?(.*?)(?:[\s_-]*\(?\d+\)?)?\.txt$/i.exec(f.name);
+    if(hm&&f.path.split('/').length===2){const d=await loadDoc(f.path);const date=hm[1]?`${hm[3]}.${hm[2]}.${hm[1]} ${hm[4]}:${hm[5]}`:fmt(new Date(f.mtime));const by=(hm[6]||'').replace(/^Test_/i,'').replace(/_/g,' ').trim();
+      const ls=d?d.lines.filter(l=>l.trim()&&!l.startsWith('#')):[];if(ls.length){ls.forEach(l=>m.inbox.push({type:'line',handy:true,path:f.path,raw:l,date,by,text:l.trim()}));continue}}  // Handy-Erfassung (0.10.0): eine Datei je Eintrag
+    m.inbox.push({type:'file',...f})}
+  if(!WEB&&GH.tok()){try{const d=await GH.read(CAPTURE_FILE);if(d)d.lines.forEach(l=>{if(!l.trim()||l.startsWith('#'))return;const x=/^(\d\d\.\d\d\.\d{4})(?: (\d\d:\d\d))? · ([^·]+?) · (.*)$/.exec(l);m.inbox.push({type:'line',gh:true,handy:true,path:CAPTURE_FILE,raw:l,date:x?x[1]+(x[2]?' '+x[2]:''):'',by:x?x[3]:'',text:x?x[4]:l})});m.ghOk=true}catch(e){W.push({t:'Handy-Einträge aus GitHub nicht geladen: '+e.message+' (Hilfe ? → Handy-App)',soft:true})}}  // Handy-App über GitHub (0.12.0)
+  await conflictScan('',W,cl);await conflictScan('00_Steuerung',W,cl);
+  // Projekt-Kennzahlen
+  for(const p of m.projects){const ts=m.tasks.filter(t=>t.pkey===p.key),ds=m.decisions.filter(t=>t.pkey===p.key);p.open=ts.length;p.decs=ds.length;
+    if(p.kind==='theme'){p.who={T:ts.some(t=>t.who.T)||ds.some(t=>t.who.T),H:ts.some(t=>t.who.H)||ds.some(t=>t.who.H),KI:ts.some(t=>t.who.KI)};p.prio=Math.min(3,...ts.map(t=>t.prio),...ds.map(t=>t.prio))}
+    else if(p.kind==='sub'){p.prio=Math.min(p.prio,...ts.map(t=>t.prio),...ds.map(t=>t.prio));p.doneN=m.done.filter(d=>d.pkey===p.key).length}
+    const dated=[...ts,...ds].filter(t=>t.due).sort(byDue);p.next=dated[0]||null;p.last=dated[dated.length-1]||null;p.overdue=[...ts,...ds].filter(isOver).length}
+  rootP.decs=m.decisions.filter(d=>d.file===root.path).length;
+  m.ms=performance.now()-t0;
+  return m}
+async function walk(path,depth){const out=[];for(const e of await FS.list(path)){const p=path+'/'+e.name;if(e.kind==='file'){const f=await e.handle.getFile();out.push({name:e.name,path:p,size:f.size,mtime:f.lastModified,handle:e.handle})}else if(depth>1)out.push(...await walk(p,depth-1))}return out}
+async function cleanupOpen(base){const d=await loadDoc((base?base+'/':'')+'00_Steuerung/CLEANUP.md');const s=new Set();if(!d)return s;const t=findTable(d.lines,/^## Offen/);if(t)t.rows.forEach(r=>{const p=((r.cells[0]||'').match(/`([^`]+)`/)||[])[1];if(p)s.add(p.replace(/\/$/,''))});
+  // ganze Ordner auf der Löschliste
+  return{has:p=>s.has(p)||[...s].some(x=>p.startsWith(x+'/'))}}
+async function conflictScan(path,W,cl){for(const e of await FS.list(path))if(e.kind==='file'&&/^(BACKLOG|CHANGELOG|CLEANUP|_README)-.+\.md$/i.test(e.name)&&!(cl&&cl.has((path?path+'/':'')+e.name)))W.push({t:`OneDrive-Konfliktkopie: ${(path?path+'/':'')+e.name} – Inhalt mit der Originaldatei abgleichen, dann löschen`,conflict:true})}
+const isOver=t=>t.due&&(t.urgent||t.due<today());
+const isSome=t=>t.kind==='task'&&!t.due&&!t.urgent;  // „Irgendwann“: Aufgabe ohne Termin (Spalte „bis“: irgendwann oder –)
+
+/* ---------- Schreiben mit Schutz vor parallelen Änderungen ---------- */
+let UNDO=null;
+class Stale extends Error{}
+async function mutate(path,fn,{create=false,label='Gespeichert'}={}){
+  let doc=await loadDoc(path);let before=doc?doc.text:null;
+  if(!doc){if(!create)throw new Error('Datei nicht gefunden: '+path);doc={path,text:'',lines:[],eol:'\r\n',bom:false}}
+  const res=fn(doc);
+  if(res===false)return null;
+  if(/BACKLOG\.md$/.test(path)){const i=doc.lines.findIndex(l=>/^\*\*Stand:\*\*\s*\d\d\.\d\d\.\d{4}/.test(l));if(i>=0)doc.lines[i]=doc.lines[i].replace(/\d\d\.\d\d\.\d{4}/,fmt(today()))}
+  const after=doc.lines.join(doc.eol);
+  if(after===before)return null;
+  await FS.writeText(path,after,doc.bom,create);
+  return{path,before,after,bom:doc.bom}}
+async function run(label,steps,{undo=true}={}){
+  const done=[];FS.msg=label;
+  try{for(const s of steps){const r=await s();if(Array.isArray(r))done.push(...r);else if(r)done.push(r)}}
+  catch(e){console.error(e);if(e instanceof Stale){toast('Die Zeile wurde inzwischen geändert (anderer Rechner oder KI). Daten neu geladen – bitte erneut versuchen.');await reload();return false}toast('Fehler: '+e.message);await reload();return false}
+  UNDO=undo&&done.length?{label,steps:done}:null;
+  await reload();toast(label,!!UNDO);return true}
+async function undoLast(){if(!UNDO)return;const u=UNDO;UNDO=null;FS.msg='Rückgängig: '+u.label;
+  for(const s of [...u.steps].reverse()){if(s.gh){const g=await GH.read(s.path);if((g?g.text:null)!==s.after){toast('Rückgängig nicht möglich: '+s.path+' (GitHub) wurde inzwischen weiter geändert.');await reload();return}await GH.write(s.path,s.before,{sha:g.sha,bom:s.bom,message:'Rückgängig (Kommandozentrale)'});continue}const cur=await FS.readText(s.path);if((cur?cur.text:null)!==s.after){toast('Rückgängig nicht möglich: '+s.path+' wurde inzwischen weiter geändert.');await reload();return}
+    if(s.before===null)await FS.remove(s.path);else await FS.writeText(s.path,s.before,s.bom,true)}
+  await reload();toast('Rückgängig gemacht')}
+function rowOps(doc,re,raw){const t=findTable(doc.lines,re);if(!t)throw new Error('Tabelle nicht gefunden in '+doc.path);const r=t.rows.find(r=>r.raw===raw);if(!r)throw new Stale();return{t,r}}
+const op={
+  remove:(o)=>()=>mutate(o.file,doc=>{const {r}=rowOps(doc,o.tableRe,o.raw);doc.lines.splice(r.idx,1)}),
+  replace:(o,cells)=>()=>mutate(o.file,doc=>{const {r}=rowOps(doc,o.tableRe,o.raw);doc.lines[r.idx]=makeRow(cells)}),
+  add:(file,re,cells,top=false)=>()=>mutate(file,doc=>{const t=findTable(doc.lines,re);if(!t)throw new Error('Tabelle nicht gefunden in '+file);doc.lines.splice(top?t.sep+1:t.end,0,makeRow(cells))}),
+  done:(o,result)=>()=>mutate(o.file,doc=>{const {r}=rowOps(doc,o.tableRe,o.raw);doc.lines.splice(r.idx,1);const d=findTable(doc.lines,RE.done);if(!d)throw new Error('Abschnitt „Erledigte Aufgaben“ fehlt in '+o.file);doc.lines.splice(d.sep+1,0,makeRow([fmt(today()),o.rawText,result]))}),
+  decide:(o,result)=>async()=>{const text=`${stripPrio(o.rawText)} → ${result}${meName()?` (${meName()})`:''}`;
+    const cur=await loadDoc(o.file);if(cur&&findTable(cur.lines,RE.log))return mutate(o.file,doc=>{const {r}=rowOps(doc,o.tableRe,o.raw);doc.lines.splice(r.idx,1);const d=findTable(doc.lines,RE.log);doc.lines.splice(d.sep+1,0,makeRow([fmt(today()),text]))});
+    const reg=await loadDoc(REG.ent);if(!reg||!firstTable(reg.lines))throw new Error('Register Entscheidungen fehlt: '+REG.ent);
+    const a=await mutate(o.file,doc=>{const {r}=rowOps(doc,o.tableRe,o.raw);doc.lines.splice(r.idx,1)});
+    const b=await mutate(REG.ent,doc=>{const t=firstTable(doc.lines);const nr=Math.max(0,...t.rows.map(r=>+((/ENT-(\d+)/.exec(r.cells[0])||[])[1]||0)))+1;doc.lines.splice(t.sep+1,0,makeRow([`ENT-${String(nr).padStart(3,'0')}`,fmt(today()),subOfFile(o.file),text]));const i=doc.lines.findIndex(l=>/^\*\*Stand:\*\*/.test(l));if(i>=0)doc.lines[i]=`**Stand:** ${fmt(today())}`});
+    return [a,b].filter(Boolean)},
+  capture:(text)=>()=>mutate(CAPTURE_FILE,doc=>{if(!doc.lines.length||!doc.lines[0].startsWith('#'))doc.lines=[CAPTURE_HEAD,...doc.lines.filter(l=>l.trim())];while(doc.lines.length&&!doc.lines[doc.lines.length-1].trim())doc.lines.pop();doc.lines.push(`${nowStamp()} · ${meShort()||'?'} · ${text.replace(/\s+/g,' ').trim()}`);doc.lines.push('')},{create:true}),
+  inboxLine:(it)=>it.gh?()=>ghInboxLineRun(it):async()=>{const r=await mutate(it.path,doc=>{const i=doc.lines.indexOf(it.raw);if(i<0)throw new Stale();doc.lines.splice(i,1)});
+    const d=await loadDoc(it.path);if(d&&!d.lines.some(l=>l.trim()&&!l.startsWith('#'))){await FS.remove(it.path);return r?{...r,after:null,deleted:true}:null}return r}};
+function doneSteps(o,result,nd){const n=nd===undefined?(o.rec?nextDue(o):null):nd;const steps=[];if(n)steps.push(op.add(o.file,o.tableRe,nextCells(o,n)));steps.push(op.done(o,result));return{steps,n}}
+async function completeTask(o,result){const {steps,n}=doneSteps(o,result);return run(n?`Erledigt · nächster Termin ${dueLabel(n)} angelegt`:'Erledigt: '+o.text.slice(0,60),steps)}
+const dropMsg=o=>'Verwerfen? Der Eintrag wandert mit „verworfen“ nach „Erledigte Aufgaben“.'+(o.rec?'\n\nWiederkehrend: Es wird kein nächster Termin angelegt – die Wiederholung endet.':'');
+function meShort(){const p=PEOPLE[LS.get('me','')];return p?p.short:''}
+function meName(){const p=PEOPLE[LS.get('me','')];return p?p.full:''}
+function doneResult(extra){return (extra?extra+' – ':'')+'erledigt'+(meName()?` (${meName()})`:'')}
+
+/* ---------- Oberfläche ---------- */
+const VIEWS=[['start','Start'],['woche','Woche'],['projekte','Projekte'],['eingang','Eingang']];  // Zeitplan seit 0.4.0 ausgeblendet (viewTimeline bleibt im Code)
+let route={v:'start',arg:''};let weekSel=null;let projFilter=LS.get('projFilter','alle');
+function toast(msg,canUndo=false){const t=$('#toast');$('#toast-t').textContent=msg;$('#toast-undo').hidden=!canUndo;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),canUndo?9000:4500)}
+function setRoute(){const h=decodeURIComponent(location.hash.slice(1));const [v,...a]=h.split('/');route={v:VIEWS.some(x=>x[0]===v)||v==='p'?v:'start',arg:a.join('/')};render()}
+function chipsFor(o,{proj=true,who=true}={}){const p=M.projects.find(x=>x.key===o.pkey);const out=[];
+  if(o.kind==='dec')out.push('<span class="chip dec">Entscheidung</span>');
+  if(o.prio===1)out.push('<span class="chip p1">höchste Priorität</span>');else if(o.prio===2)out.push('<span class="chip p2">hohe Priorität</span>');
+  if(o.urgent)out.push('<span class="chip urgent">dringend</span>');
+  else if(o.due){const k=isoWeek(o.due);const over=isOver(o);const fixed=o.due.getDay()!==0;out.push(`<span class="chip ${over?'over':'due'}" title="${esc(o.dueRaw)}">${over?'überfällig · ':''}KW ${k.w}${fixed?' · '+fmtShort(o.due):''}</span>`)}
+  else out.push(o.kind==='task'?'<span class="chip some" title="ohne Termin geparkt">irgendwann</span>':'<span class="chip">ohne Termin</span>');
+  if(who)out.push(`<span class="chip ${o.lane}">${o.who.KI&&o.lane!=='KI'?'KI + ':''}${LANES[o.lane]}</span>`);
+  if(proj&&p)out.push(`<a class="chip" href="#p/${encodeURIComponent(p.key)}">${esc(p.kind==='sub'?p.id+' '+p.name:p.name)}</a>`);
+  if(o.kind==='task'&&o.bereich&&p&&p.kind==='sub')out.push(`<span class="chip">${esc(o.bereich)}</span>`);
+  return out.join('')}
+/* kompakte Anzeige (0.5.0): Termin-Hinweise in Klammern nur in der Anzeige ausblenden, im Backlog bleibt der volle Text */
+const shortTitle=s=>String(s||'').replace(/\s*\((?:[^()]{0,30}?;\s*)?(?:Wochenende |unter der Woche |fester Tag )?KW\s*\d+(?:\s*\/\s*\d{4})?(?:\s*[–-]\s*KW\s*\d+)?(?:\/\d{4})?\)/g,'').replace(/\s*\(KW\s*\d+;[^()]{0,80}\)/g,'').trim();
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+function metaFor(o,opts={}){const p=M.projects.find(x=>x.key===o.pkey);const out=[];
+  if(o.kind==='dec')out.push('<span class="chip dec">Entscheidung</span>');
+  if(!opts.noPrio){if(o.prio===1)out.push('<span class="chip p1">▲ höchste</span>');else if(o.prio===2)out.push('<span class="chip p2">▲ hoch</span>')}
+  if(o.urgent)out.push('<span class="chip urgent">dringend</span>');
+  else if(o.due){const over=isOver(o);const fixed=o.due.getDay()!==0;const k=isoWeek(o.due);const showK=opts.weekK==null||wkey(o.due)!==opts.weekK;
+    if(over)out.push(`<span class="chip over" title="${esc(o.dueRaw)}">überfällig · KW ${k.w}</span>`);
+    else if(fixed)out.push(`<span class="chip due" title="${esc(o.dueRaw)}">${WD[o.due.getDay()]} ${fmtShort(o.due)}</span>`);
+    else if(showK)out.push(`<span class="chip due" title="${esc(o.dueRaw)}">KW ${k.w}</span>`)}
+  else out.push(o.kind==='task'?'<span class="chip some" title="ohne Termin geparkt">irgendwann</span>':'<span class="chip">ohne Termin</span>');
+  if(o.rec)out.push(`<span class="chip rpt" title="Wiederkehrend: ${esc(recLabel(o.rec))}${o.rec.legacy?' (als Regeltermin erkannt)':''} – beim Abhaken wird der nächste Termin angelegt">↻ ${esc(recShort(o.rec))}</span>`);
+  if(opts.who!==false)out.push(`<span class="av ${o.lane==='–'?'':o.lane}" title="${esc(LANES[o.lane])}${o.who.KI&&o.lane!=='KI'?' + KI':''}">${({T:'T',H:'H',TH:'T+H',KI:'KI','–':'?'})[o.lane]}${o.who.KI&&o.lane!=='KI'?'+KI':''}</span>`);
+  if(opts.proj!==false&&p)out.push(`<a class="chip tag" href="#p/${encodeURIComponent(p.key)}" title="${esc(p.kind==='sub'?p.id+' '+p.name:p.name)}">${esc(p.kind==='sub'?p.id:p.name)}</a>`);
+  return out.join('')}
+let OBJ=[];  // Registry für data-o
+const reg=o=>{OBJ.push(o);return OBJ.length-1};
+/* Aufgabenzeile (0.9.0): eine Zeile mit Kurztitel; Klick klappt Volltext, Fakten und Aktionen auf. Im Backlog bleibt der volle Text. */
+let OPENK=null;const okey=o=>o.file+'\n'+o.raw;
+const noTheme=(o,t)=>{const p=M.projects.find(x=>x.key===o.pkey);if(p&&p.kind==='theme'){const n=p.name.toLowerCase();if(t.toLowerCase().startsWith(n)&&/^\s*[:–-]\s+\S/.test(t.slice(n.length)))return t.slice(n.length).replace(/^\s*[:–-]\s*/,'')}return t};
+function headline(o){let t=noTheme(o,String(o.text||'').replace(/\*\*|`/g,''));
+  const em=t.indexOf(' — ');if(em>8)t=t.slice(0,em);
+  t=shortTitle(t);const x=t.replace(/\s*\([^()]*\)/g,'').replace(/\s+([,;:.])/g,'$1').trim();if(x.length>=8)t=x;
+  if(t.length>70){const m=/^(.{12,70}?)(?:;\s| – )/.exec(t);if(m)t=m[1]}
+  return t.charAt(0).toUpperCase()+t.slice(1)}
+const linkify=h=>h.replace(/(https?:\/\/[^\s<)"]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+function detailsFor(o,opts,id,hl){const p=M.projects.find(x=>x.key===o.pkey);const full=stripRec(stripPrio(o.rawText)).trim();
+  let parts=full.split(/\s—\s/);parts=[parts[0],...parts.slice(1).flatMap(x=>x.split(/;\s+/))];if(parts.length===1)parts=full.split(/;\s+/);
+  if(parts.length>1&&norm(hl).length>3&&norm(parts[0]).includes(norm(hl)))parts=parts.slice(1);
+  const bullets=parts.length>1||norm(noTheme(o,full.replace(/\*\*|`/g,'')))!==norm(hl)?`<ul>${parts.map(x=>`<li>${linkify(md(x))}</li>`).join('')}</ul>`:'';
+  const T=today();const due=o.urgent?'dringend':o.due?(o.due.getDay()===0?`KW ${isoWeek(o.due).w}/${isoWeek(o.due).y} · bis ${fmt(o.due)}`:`${WD[o.due.getDay()]} ${fmt(o.due)}`)+(isOver(o)?' · überfällig':''):'irgendwann';
+  const f=[];if(o.kind==='dec')f.push('<span><b>Art</b> Entscheidung</span>');
+  if(p)f.push(`<span><b>${p.kind==='theme'?'Thema':'Projekt'}</b> ${esc(p.kind==='sub'?p.id+' '+p.name:p.name)}${p.kind==='sub'&&o.bereich&&o.bereich!=='–'?' · '+esc(o.bereich):''}</span>`);
+  f.push(`<span><b>Termin</b> ${esc(due)}</span>`,`<span><b>Zuständig</b> ${esc(LANES[o.lane])}${o.who.KI&&o.lane!=='KI'?' + KI':''}</span>`);
+  if(o.prio<3)f.push(`<span><b>Priorität</b> ${o.prio===1?'höchste':'hoch'}</span>`);
+  if(o.rec)f.push(`<span><b>Wiederholung</b> ${esc(recLabel(o.rec))}</span>`);
+  const dec=o.kind==='dec';const some=isSome(o);const a=[];
+  a.push(dec?`<button class="btn sm pri" data-act="decide" data-o="${id}">Entscheiden …</button>`:`<button class="btn sm pri" data-act="done" data-o="${id}">Erledigt</button>`);
+  if(opts.pull)a.push(`<button class="btn sm" data-act="pull" data-o="${id}" data-k="${opts.pull}">In KW ${fromKey(opts.pull).w} holen</button>`);
+  else if(!some)a.push(`<button class="btn sm" data-act="shift" data-o="${id}">+1 Woche</button>`);
+  if(!dec&&!o.rec&&!some)a.push(`<button class="btn sm" data-act="some" data-o="${id}">Irgendwann</button>`);
+  a.push(`<button class="btn sm" data-act="edit" data-o="${id}">${some&&!opts.pull?'Einplanen / bearbeiten …':'Bearbeiten …'}</button>`);
+  if(o.due)a.push(`<button class="btn sm" data-act="ics" data-o="${id}">In Kalender</button>`);
+  return `<div class="tdet"${OPENK===okey(o)?'':' hidden'}>${bullets}<div class="tfacts">${f.join('')}</div><div class="tacts">${a.join('')}</div></div>`}
+function taskLi(o,opts={}){const id=reg(o);const dec=o.kind==='dec';const hl=headline(o)||o.text;const open=OPENK===okey(o);
+  return `<li class="task${o.prio<3?' p'+o.prio:''}${open?' open':''}" data-row="${id}" aria-expanded="${open}"><button class="chk${dec?' dec':''}" data-act="${dec?'decide':'done'}" data-o="${id}" title="${dec?'Entscheiden …':'Erledigt'}" aria-label="${dec?'Entscheiden':'Als erledigt markieren'}"></button>
+  <div class="tx"><span class="car" aria-hidden="true">▶</span><span class="ttl" title="${esc(o.text.replace(/\*\*|`/g,''))}">${md(hl)}</span></div>
+  <div class="meta">${metaFor(o,{...opts,noPrio:true})}</div>
+  ${opts.pull?`<div class="acts"><button class="ib" data-act="pull" data-o="${id}" data-k="${opts.pull}" title="In KW ${fromKey(opts.pull).w} holen" aria-label="In KW ${fromKey(opts.pull).w} holen">↑</button></div>`:''}
+  ${detailsFor(o,opts,id,hl)}</li>`}
+function taskList(arr,opts){return arr.length?`<ul class="tasks">${arr.map(o=>taskLi(o,opts)).join('')}</ul>`:`<div class="empty">${opts&&opts.empty||'Nichts offen.'}</div>`}
+let SHUT=new Set(LS.get('shut',[]));
+const subH=(key,label,cls='n')=>`<div class="sub-h${cls?' '+cls:''}${SHUT.has(key)?' shut':''}" data-tog="${esc(key)}" role="button" tabindex="0" aria-expanded="${!SHUT.has(key)}">${label}</div>`;
+const mine=o=>{const me=LS.get('me','');return !me||o.who[me]};
+function box(title,count,body,extra=''){return `<section class="box"><div class="box-h"><h3>${title}</h3><span class="muted small">${count??''}${extra}</span></div>${body}</section>`}
+
+function render(){
+  OBJ=[];
+  $('#tabs').innerHTML=VIEWS.map(([id,l])=>{let n='';if(id==='eingang'&&M&&M.inbox.length)n=`<span class="n">${M.inbox.length}</span>`;if(id==='start'&&M){const o=[...M.tasks,...M.decisions].filter(isOver).length;if(o)n=`<span class="n">${o}</span>`}return `<a href="#${id}" ${route.v===id||(route.v==='p'&&id==='projekte')?'aria-current="page"':''}>${l}${n}</a>`}).join('');
+  $$('#me button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.me===LS.get('me',''))));
+  if(!M)return;
+  const q=$('#q').value.trim();
+  const main=$('#main');
+  main.innerHTML=q?viewSearch(q):route.v==='woche'?viewWeek():route.v==='projekte'?viewProjects():route.v==='zeitplan'?viewTimeline():route.v==='eingang'?viewInbox():route.v==='p'?viewProject(route.arg):viewStart();
+  $('#sync').textContent=`Stand ${pad(M.loadedAt.getHours())}:${pad(M.loadedAt.getMinutes())} · ${M.files.length} Dateien`;
+  $('#sync').title='Gelesen:\n'+M.files.join('\n');
+}
+
+/* --- Start --- */
+function viewStart(){
+  const all=[...M.tasks,...M.decisions];const T=today();const ck=wkey(T);const nk=addWeeks(ck,1);
+  const me=LS.get('me','');
+  const mineAll=all.filter(mine);
+  const over=mineAll.filter(isOver).sort(byDue);
+  const hi=mineAll.filter(o=>o.kind==='task'&&o.prio<3&&!isOver(o)&&!isSome(o)).sort((a,b)=>a.prio-b.prio||byDue(a,b));
+  const hiSet=new Set(hi);
+  const week=mineAll.filter(o=>o.kind==='task'&&o.due&&wkey(o.due)===ck&&!isOver(o)&&!hiSet.has(o)).sort(byDue);
+  const nextW=mineAll.filter(o=>o.kind==='task'&&o.due&&wkey(o.due)===nk&&!hiSet.has(o)).sort(byDue);
+  const decs=M.decisions.filter(mine).filter(o=>!isOver(o)).sort(byDue);
+  const alerts=[];
+  if(!me)alerts.push(`<span class="alert info">Oben „Tobias“ oder „Hannah“ wählen – dann zeigt die Startseite nur deine Aufgaben und trägt deinen Namen ein.</span>`);
+  M.warnings.filter(w=>!w.soft).forEach(w=>alerts.push(`<span class="alert">${esc(w.t)}</span>`));
+  if(M.inbox.length)alerts.push(`<a class="alert info" href="#eingang">${M.inbox.length} im Eingang – in der Wochenrunde einplanen</a>`);
+  const soft=M.warnings.filter(w=>w.soft).map(w=>esc(w.t));
+  const twoPeople=all.filter(o=>o.lane==='TH'&&o.kind==='task').length;
+  if(twoPeople)soft.push(`${twoPeople} Aufgaben mit „Gemeinsam“ – je Aufgabe eine Person festlegen?`);
+  if(M.subInbox.length)soft.push(`${M.subInbox.length} Dateien im Eingang von Teilprojekten – beim nächsten Claude-Durchgang einordnen`);
+  const kpi=(v,l,href,al)=>`<a class="kpi${al&&v?' alert':''}" href="${href}"><div class="v">${v}</div><div class="l">${l}</div></a>`;
+  const sec=(t,cls,arr)=>arr.length?`${subH('start:'+t.split(' · ')[0],t+' · '+arr.length,cls)}${taskList(arr,{shift:true,weekK:ck})}`:'';
+  const total=over.length+hi.length+week.length+nextW.length;
+  const body=sec('Überfällig','',over)+sec('Hohe Priorität','n',hi)+sec(`Diese Woche · KW ${isoWeek(T).w}`,'n',week)+sec(`Nächste Woche · KW ${fromKey(nk).w}`,'n',nextW);
+  return `
+  <div class="kpis k3">
+    ${kpi(over.length,'überfällig','#start',true)}
+    ${kpi(mineAll.filter(o=>o.due&&wkey(o.due)===ck&&!isOver(o)).length,'fällig diese Woche (KW '+isoWeek(T).w+')','#woche')}
+    ${kpi(M.decisions.filter(mine).length,'offene Entscheidungen','#start')}
+  </div>
+  ${alerts.length?`<div class="alerts">${alerts.join('')}</div>`:''}
+  <div class="grid2">
+    ${box(me?`Für ${PEOPLE[me].short}`:'Alle Aufgaben',`${total} offen · bis KW ${fromKey(nk).w}`,total?body:'<div class="empty">Bis Ende nächster Woche ist nichts offen.</div>')}
+    <div style="display:grid;gap:18px">
+      <div class="start-cta"><div><b>Wochenrunde</b><div class="muted small">Gemeinsam durchgehen: Rückblick, Überfälliges, Entscheidungen, Eingang, Woche verteilen (ab Freitag die nächste).</div></div><button class="btn pri" data-act="round">Starten</button></div>
+      ${box('Offene Entscheidungen',decs.length,taskList(decs,{empty:'Keine offenen Entscheidungen.'}))}
+      ${soft.length?`<details class="box"><summary>Hinweise zur Struktur · ${soft.length}</summary><div class="box-b small">${soft.map(s=>`<div>${s}</div>`).join('')}</div></details>`:''}
+    </div>
+  </div>`}
+
+/* --- Woche --- */
+const isWeekend=()=>[0,6].includes(new Date().getDay());
+const planWeek=()=>isWeekend()?addWeeks(wkey(today()),1):wkey(today());
+let wkFilter=LS.get('wkFilter','alle');
+function viewWeek(){
+  const T=today();const ck=wkey(T);if(!weekSel)weekSel=planWeek();const sel=weekSel;const isCur=sel===ck;const nk=addWeeks(sel,1);const sw=fromKey(sel).w;
+  const all=[...M.tasks,...M.decisions];
+  const F={alle:()=>true,T:o=>!!o.who.T,H:o=>!!o.who.H,TH:o=>o.lane==='TH'};const flt=F[wkFilter]||F.alle;
+  const scope=all.filter(o=>(isCur&&isOver(o))||(o.due&&wkey(o.due)===sel&&!(isCur&&isOver(o))));
+  const cnt=k=>scope.filter(F[k]).length;
+  const byPrio=(a,b)=>a.prio-b.prio||byDue(a,b);
+  const over=isCur?scope.filter(o=>isOver(o)&&flt(o)).sort(byPrio):[];
+  const inW=scope.filter(o=>!(isCur&&isOver(o))&&flt(o));
+  const hi=inW.filter(o=>o.prio<3).sort(byPrio);
+  const decs=inW.filter(o=>o.prio===3&&o.kind==='dec').sort(byDue);
+  const rest=inW.filter(o=>o.prio===3&&o.kind==='task').sort(byDue);
+  const next=all.filter(o=>o.due&&wkey(o.due)===nk&&flt(o)).sort(byPrio);
+  const opts={shift:true,weekK:sel};
+  const some=M.tasks.filter(o=>isSome(o)&&flt(o)).sort((a,b)=>a.prio-b.prio||a.pkey.localeCompare(b.pkey));
+  const sub=(t,arr)=>arr.length?`${subH('woche:'+t,t+' · '+arr.length)}${taskList(arr,opts)}`:'';
+  const fb=(k,l)=>`<button data-act="wf" data-f="${k}" aria-pressed="${wkFilter===k}">${l}<span class="cnt"> ${cnt(k)}</span></button>`;
+  return `<div class="weekpage">
+  <div class="weeknav">
+    <button class="btn" data-act="wk" data-n="-1" aria-label="Vorige Woche">◀</button><span class="kw">KW ${sw}</span><button class="btn" data-act="wk" data-n="1" aria-label="Nächste Woche">▶</button>
+    ${isCur?'':'<button class="btn sm" data-act="wk" data-n="0">Diese Woche</button>'}
+    <span class="muted">${kwLabel(sel).split(' · ')[1]}${isCur?' · aktuelle Woche':''}</span>
+    <span style="margin-left:auto" class="row"><button class="btn sm" data-act="newwk" data-k="${sel}">+ Aufgabe</button><button class="btn sm pri" data-act="round">Wochenrunde</button><button class="btn sm" data-act="report">Bericht kopieren</button><button class="btn sm" data-act="print">Drucken</button></span>
+  </div>
+  <div class="seg2" role="group" aria-label="Nach Person filtern">${fb('alle','Alle')}${fb('T','Tobias')}${fb('H','Hannah')}${fb('TH','Gemeinsam')}</div>
+  ${over.length?`<section class="box"><div class="box-h"><h3 style="color:var(--warn)">Überfällig</h3><span class="muted small">${over.length}</span></div>${taskList(over,opts)}</section>`:''}
+  <section class="box"><div class="box-h"><h3>${isCur?'Diese Woche':'KW '+sw} · ${kwLabel(sel).split(' · ')[1]}</h3><span class="muted small">${inW.length}</span></div>
+    ${inW.length?sub('Hohe Priorität',hi)+sub('Entscheidungen',decs)+sub(hi.length||decs.length?'Übrige':'Aufgaben',rest):'<div class="empty">Nichts geplant.</div>'}</section>
+  ${next.length?`<details class="box"><summary>Vorschau KW ${fromKey(nk).w} · ${next.length}</summary>${taskList(next,{...opts,weekK:nk})}</details>`:''}
+  ${some.length?`<details class="box" id="somebox"${LS.get('someOpen',false)?' open':''}><summary>Irgendwann · ${some.length} <span class="muted small">– ohne Termin geparkt; ↑ holt eine Aufgabe in KW ${sw}</span></summary>${taskList(some,{pull:sel})}</details>`:''}
+  <p class="note">Gemeinsame Aufgaben erscheinen bei Tobias und bei Hannah. Ein Klick auf eine Aufgabe klappt den vollen Text mit Aktionen auf (+1 Woche, Irgendwann, Bearbeiten, In Kalender); Esc schließt. Abschnittsüberschriften klappen ein und aus.</p></div>`}
+function weekReport(){
+  const T=today();const ck=wkey(T);const nk=addWeeks(ck,1);const {y,w}=fromKey(ck);const mon=weekMonday(y,w);
+  const all=[...M.tasks,...M.decisions];
+  const done=M.done.filter(d=>d.date&&d.date>=mon).map(d=>'- '+stripPrio(d.text));
+  const plain=t=>t.replace(/\*\*|`/g,'');const pname=o=>{const p=M.projects.find(x=>x.key===o.pkey);return p&&!o.text.startsWith(p.name)?p.name+': ':''};
+  const line=o=>`- ${pname(o)}${plain(o.text)}${isOver(o)?' (überfällig)':''}${o.kind==='dec'?' [Entscheidung]':''}`;
+  const over=all.filter(isOver).sort(byDue);
+  const plan=all.filter(o=>o.due&&!isOver(o)&&wkey(o.due)<=nk).sort(byDue);
+  const rest=M.decisions.filter(o=>!(o.due&&wkey(o.due)<=nk)).length;
+  return [`HaTo – Wochenstand KW ${w} (${kwLabel(ck).split(' · ')[1]})`,'',`Erledigt seit Montag (${done.length}):`,...(done.length?done:['- nichts eingetragen']),'',
+    ...(over.length?[`Überfällig (${over.length}):`,...over.map(line),'']:[]),
+    `Geplant bis Ende KW ${fromKey(nk).w}:`,...['T','H','TH','KI'].flatMap(l=>{const a=plan.filter(o=>o.lane===l).map(line);return a.length?[`${LANES[l]} (${a.length}):`,...a]:[]}),
+    ...(rest?['',`Weitere offene Entscheidungen ohne nahen Termin: ${rest}`]:[])].join('\n')}
+/* --- Projekte --- */
+function projCard(p){const ts=M.tasks.filter(t=>t.pkey===p.key);const nm=p.kind==='sub'?p.name:p.name;
+  const total=(p.doneN||0)+p.open;const pr=p.kind==='sub'&&total?Math.round((p.doneN||0)/total*100):null;
+  const dauer=/Dauerprojekt/i.test(p.status||'');
+  return `<a class="card ${p.prio<3?'p'+p.prio:''}" href="#p/${encodeURIComponent(p.key)}">
+    <div class="row" style="justify-content:space-between"><span class="nm">${esc(nm)}</span><span class="id">${esc(p.kind==='sub'?p.id:p.kind==='root'?'Gesamtprojekt':'Aufgabe')}</span></div>
+    ${p.ziel&&p.kind!=='theme'?`<div class="zi">${md(stripPrio(p.ziel))}</div>`:''}
+    <div class="meta">
+      ${p.prio===1?'<span class="chip p1">höchste Priorität</span>':p.prio===2?'<span class="chip p2">hohe Priorität</span>':''}
+      ${dauer?'<span class="chip">Dauerprojekt</span>':''}
+      <span class="chip">${p.open} offen</span>${p.decs?`<span class="chip dec">${p.decs} Entscheidung${p.decs>1?'en':''}</span>`:''}
+      ${p.overdue?`<span class="chip over">${p.overdue} überfällig</span>`:''}
+      ${p.next?`<span class="chip due">nächste: KW ${isoWeek(p.next.due).w}</span>`:p.open?'<span class="chip some">irgendwann</span>':''}
+      ${p.who&&(p.who.T||p.who.H)?`<span class="chip ${laneOf(p.who)}">${LANES[laneOf(p.who)]}</span>`:''}
+      ${p.eingang?`<span class="chip over">Eingang ${p.eingang}</span>`:''}
+    </div>
+    ${pr!=null?`<div class="prog" title="${p.doneN} erledigt, ${p.open} offen"><i style="width:${pr}%"></i></div>`:''}
+  </a>`}
+function sortProjects(a,b){return a.prio-b.prio||((a.next?a.next.sortDate:9e15)-(b.next?b.next.sortDate:9e15))||a.name.localeCompare(b.name)}
+const STATUS={att:'braucht Aufmerksamkeit',run:'läuft',later:'später geplant',some:'irgendwann',done:'nichts offen'};
+const openOf=p=>[...M.tasks,...M.decisions].filter(o=>o.pkey===p.key);
+function projStatus(p){const os=openOf(p);const T=today();if(!os.length)return 'done';
+  if(os.some(isOver)||os.some(o=>o.kind==='dec'&&o.due&&wkey(o.due)<=wkey(T)))return 'att';
+  if(os.some(o=>o.due&&o.due<=addDays(T,28)))return 'run';if(!os.some(o=>o.due||o.urgent))return 'some';return 'later'}
+const needsAtt=o=>isOver(o)||(o.kind==='dec'&&o.due&&wkey(o.due)<=wkey(today()));
+const stepOf=os=>{const a=os.filter(needsAtt);return nextOf(a.length?a:os)};  // bei Aufmerksamkeit zuerst den Grund zeigen
+const nextOf=(os)=>[...os].filter(o=>o.due).sort((a,b)=>(isOver(b)-isOver(a))||byDue(a,b))[0]||os[0]||null;
+function projRow(p,flt){const os=openOf(p);const st=projStatus(p);const nx=stepOf(os.filter(flt));const decs=os.filter(o=>o.kind==='dec').length;const tasks=os.length-decs;
+  return `<a class="prow" href="#p/${encodeURIComponent(p.key)}"><span class="sdot s-${st}" title="${STATUS[st]}" aria-label="${STATUS[st]}"></span>
+  <span class="pn"><b title="${esc(p.name)}">${esc(p.name)}</b><span class="muted small">${p.kind==='sub'?esc(p.id):'Thema'}</span></span>
+  <span class="nx">${nx?md(shortTitle(nx.text)||nx.text):'<span class="muted">–</span>'}</span>
+  <span class="pm">${nx?metaFor(nx,{proj:false}):''}</span>
+  <span class="pc muted small">${tasks} offen${decs?` · ${decs} Entsch.`:''}</span></a>`}
+let pjFilter=LS.get('pjFilter','alle');
+function viewProjects(){
+  const F={alle:()=>true,T:o=>!!o.who.T,H:o=>!!o.who.H};const flt=F[pjFilter]||F.alle;
+  const has=p=>pjFilter==='alle'||openOf(p).some(flt);
+  const subs=M.projects.filter(p=>p.kind==='sub'&&has(p)),th=M.projects.filter(p=>p.kind==='theme'&&has(p));
+  const grp={att:[],run:[],later:[],some:[],done:[]};subs.forEach(p=>grp[projStatus(p)].push(p));
+  const nd=p=>{const n=nextOf(openOf(p).filter(flt));return n&&n.due?n.sortDate:9e15};
+  const srt=a=>[...a].sort((x,y)=>x.prio-y.prio||nd(x)-nd(y)||x.name.localeCompare(y.name));
+  const hd=`<div class="prow hd"><span></span><span>Projekt</span><span>Nächster Schritt</span><span></span><span style="text-align:right">Offen</span></div>`;
+  const sect=(t,arr,note)=>arr.length?`<div class="phead"><h2>${t} · ${arr.length}</h2><span class="muted small">${note}</span></div><div class="plist">${hd}${srt(arr).map(p=>projRow(p,flt)).join('')}</div>`:'';
+  const ord={att:0,run:1,later:2,some:3,done:4};const thAtt=th.filter(p=>projStatus(p)==='att').length;
+  const fb=(k,l)=>`<button data-act="pjf" data-f="${k}" aria-pressed="${pjFilter===k}">${l}</button>`;
+  return `<div class="weekpage">
+  <div class="row" style="justify-content:space-between"><div class="seg2" role="group" aria-label="Nach Person filtern">${fb('alle','Alle')}${fb('T','Tobias')}${fb('H','Hannah')}</div>
+    <span class="row"><button class="btn sm pri" data-act="new">+ Aufgabe</button><button class="btn sm" data-act="newdec">+ Entscheidung</button></span></div>
+  ${sect('Braucht Aufmerksamkeit',grp.att,'überfällig oder Entscheidung fällig')}
+  ${sect('Läuft',grp.run,'nächster Termin in den nächsten 4 Wochen')}
+  ${sect('Später geplant',grp.later,'nächster Termin in mehr als 4 Wochen')}
+  ${sect('Irgendwann',grp.some,'nur Aufgaben ohne Termin – bei Bedarf in der Wochenrunde einplanen')}
+  ${sect('Nichts offen',grp.done,'mit Claude abschließen?')}
+  ${!subs.length&&!th.length?'<div class="empty">Keine Projekte mit Aufgaben für diese Auswahl.</div>':''}
+  ${th.length?`<details class="box"${thAtt?' open':''}><summary>Einzelaufgaben nach Thema · ${th.length}${thAtt?` · ${thAtt} brauch${thAtt>1?'en':'t'} Aufmerksamkeit`:''}</summary><div class="plist" style="border:0;border-radius:0">${hd}${[...th].sort((a,b)=>ord[projStatus(a)]-ord[projStatus(b)]||nd(a)-nd(b)).map(p=>projRow(p,flt)).join('')}</div></details>`:''}
+  <p class="note">Status automatisch aus den Backlogs. „Nächster Schritt“ = nächste fällige Aufgabe${pjFilter!=='alle'?' der gewählten Person':''}. Steuerung des Gesamtprojekts: <a href="#p/ROOT">Projektmanagement</a>. Neue Teilprojekte legt Claude an – einfach als Idee erfassen.</p></div>`}
+function hintsFor(p){if(p.kind==='theme'){const ts=[...M.tasks,...M.decisions].filter(o=>o.pkey===p.key);const words=[p.name.toLowerCase()];return M.hints.filter(h=>h.pkey==='ROOT'&&h.key&&(words.some(w=>h.key.toLowerCase().includes(w)||w.includes(h.key.toLowerCase().split(/[\s–-]/)[0]))||ts.some(t=>t.rawText.toLowerCase().includes(h.key.toLowerCase().split(/\s[–-]\s/)[0]))))}return M.hints.filter(h=>h.pkey===p.key)}
+function viewProject(key){
+  const p=M.projects.find(x=>x.key===key);if(!p)return `<a class="back" href="#projekte">← Projekte</a><div class="empty">Nicht gefunden (evtl. umbenannt oder erledigt).</div>`;
+  const ts=M.tasks.filter(t=>t.pkey===key).sort(byDue),ds=M.decisions.filter(t=>key==='ROOT'?t.file==='00_Steuerung/BACKLOG.md':t.pkey===key).sort(byDue);
+  const hints=hintsFor(p);
+  const logs=M.logs.filter(l=>l.pkey===(p.kind==='theme'?'ROOT':key)&&(p.kind!=='theme'||l.text.toLowerCase().includes(p.name.toLowerCase())));
+  const dn=M.done.filter(d=>d.pkey===(p.kind==='theme'?'ROOT':key)&&(p.kind!=='theme'||d.text.toLowerCase().includes(p.name.toLowerCase().split(/[\s/]/)[0])));
+  const fileLabel=p.kind==='sub'?p.folder:'00_Steuerung/BACKLOG.md';
+  const subIn=M.subInbox.filter(f=>f.pkey===key);
+  const isImp=h=>/wichtig|beachten|vorlegen|risiko|frist/i.test(h.key+' '+h.text);
+  const tbl=(rows,f)=>rows.length?`<table class="log">${rows.map(f).join('')}</table>`:'<div class="empty">Keine Einträge.</div>';
+  const LOGN=6;
+  return `<a class="back" href="#projekte">← Projekte</a>
+  <div class="detail-h">
+    <div class="row"><h1>${esc(p.name)}</h1><span class="chip">${esc(p.kind==='sub'?p.id:p.kind==='root'?'Gesamtprojekt':'Aufgabe im Gesamtprojekt')}</span>${p.prio===1?'<span class="chip p1">höchste Priorität</span>':p.prio===2?'<span class="chip p2">hohe Priorität</span>':''}</div>
+    ${p.zielLang||p.ziel?`<div>${md(p.zielLang||p.ziel)}</div>`:''}
+    ${p.kind!=='root'?(()=>{const st=projStatus(p);const nx=stepOf(openOf(p));return `<div class="facts"><span><span class="sdot s-${st}"></span> <b style="color:var(--fg)">${STATUS[st]}</b></span>${nx?`<span><b>Nächster Schritt</b> ${md(shortTitle(nx.text)||nx.text)} · ${nx.due?(isOver(nx)?'überfällig, ':'')+(nx.due.getDay()===0?'KW '+isoWeek(nx.due).w:WD[nx.due.getDay()]+' '+fmtShort(nx.due)):'irgendwann'} · ${esc(LANES[nx.lane])}</span>`:''}</div>`})():''}
+    <div class="facts">${p.status?`<span><b>Status</b> ${esc(p.status)}</span>`:''}${p.whoRaw?`<span><b>Verantwortlich</b> ${esc(p.whoRaw)}</span>`:''}<span><b>Datei</b> <code>${esc(fileLabel)}</code></span>${p.kind==='sub'?`<span><b>Erledigt</b> ${p.doneN||0}</span>`:''}</div>
+    <div class="row"><button class="btn sm pri" data-act="new" data-p="${esc(key)}">+ Aufgabe</button><button class="btn sm" data-act="newdec" data-p="${esc(key)}">+ Entscheidung</button><button class="btn sm" data-act="copy" data-text="${esc(fileLabel)}">Pfad kopieren</button></div>
+  </div>
+  ${hints.length?`<details class="box"${hints.some(isImp)?' open':''}><summary>Hinweise und Risiken · ${hints.length}</summary>`+(hints.map(h=>`<div class="hint${isImp(h)?' imp':''}">${h.key?`<b>${md(h.key)}:</b> `:''}${md(h.text)}${h.sub.length?`<ul>${h.sub.map(s=>`<li>${md(s)}</li>`).join('')}</ul>`:''}</div>`).join(''))+'</details>':''}
+  ${subIn.length?box('Im Eingang des Teilprojekts',subIn.length,`<div class="box-b small">${subIn.map(f=>`<div><code>${esc(f.path)}</code></div>`).join('')}<p class="note" style="margin-top:8px">Diese Dateien ordnet Claude beim nächsten Durchgang ein (PKB-04, Abschnitt 7.2).</p></div>`):''}
+  <div class="grid2">
+    <div style="display:grid;gap:18px">
+      ${p.kind==='root'?'':(()=>{const a=ts.filter(o=>!isSome(o)),b=ts.filter(isSome);return box('Offene Aufgaben',ts.length,(a.length||!b.length?taskList(a,{proj:false}):'')+(b.length?`${subH('projekt:Irgendwann','Irgendwann · '+b.length)}${taskList(b,{proj:false})}`:''))})()}
+      ${box(p.kind==='root'?'Offene Entscheidungen im Gesamtprojekt':'Offene Entscheidungen',ds.length,taskList(ds,{proj:p.kind==='root',empty:'Keine offenen Entscheidungen.'}))}
+      ${p.kind==='root'?msBox():''}
+    </div>
+    <div style="display:grid;gap:18px">
+      ${p.kind==='root'?box('Offene Änderungsvorschläge (Wissensbasis)',M.crs.filter(c=>!/umgesetzt|abgelehnt|erledigt/i.test(c.status)).length,tbl(M.crs.filter(c=>!/umgesetzt|abgelehnt|erledigt/i.test(c.status)),c=>`<tr><td>${esc(c.id)}</td><td>${md(c.ziel)}<br><span class="muted">${md(c.change)}</span></td></tr>`)):''}
+      ${box('Entscheidungslog',logs.length,tbl(logs.slice(0,LOGN),l=>`<tr><td>${l.date?fmt(l.date):''}</td><td>${md(l.text)}</td></tr>`)+(logs.length>LOGN?`<details><summary>${logs.length-LOGN} ältere</summary>${tbl(logs.slice(LOGN),l=>`<tr><td>${l.date?fmt(l.date):''}</td><td>${md(l.text)}</td></tr>`)}</details>`:''))}
+      ${box('Erledigt',dn.length,tbl(dn.slice(0,LOGN),d=>`<tr><td>${d.date?fmt(d.date):''}</td><td>${md(stripPrio(d.text))}${d.result?`<br><span class="muted">${md(d.result)}</span>`:''}</td></tr>`)+(dn.length>LOGN?`<details><summary>${dn.length-LOGN} ältere</summary>${tbl(dn.slice(LOGN),d=>`<tr><td>${d.date?fmt(d.date):''}</td><td>${md(stripPrio(d.text))}</td></tr>`)}</details>`:''))}
+    </div>
+  </div>
+  ${p.kind!=='root'&&ts.length===0&&ds.length===0?`<p class="note">Alles erledigt. Nach der Projektregel „Abschluss und Archivierung“ mit Claude besprechen, ob ${p.kind==='sub'?'das Teilprojekt':'die zugehörigen Arbeitsstände'} archiviert werden.</p>`:''}`}
+function msBox(){const T=today();return box('Meilensteine (CPT-001)',M.msStatus?esc(M.msStatus.replace(/—.*$/,'').trim()):'',M.milestones.length?`<table class="log">${M.milestones.map(m=>`<tr><td>${esc(m.id)} · ${fmt(m.date)}${m.date<T?'<br><span class="chip over">abgelaufen</span>':''}</td><td>${md(m.text)}</td></tr>`).join('')}</table>`:'<div class="empty">Kein Meilensteinplan gefunden.</div>')}
+
+/* --- Zeitplan --- */
+function viewTimeline(){
+  const T=today();const ck=wkey(T);const all=[...M.tasks,...M.decisions];
+  const dated=all.filter(o=>o.due);
+  let endK=addWeeks(ck,12);dated.forEach(o=>{const k=wkey(o.due);if(k>endK)endK=k});M.milestones.forEach(m=>{const k=wkey(m.date);if(k>endK)endK=k});
+  const startK=addWeeks(ck,-2);const cols=[];for(let k=startK;k<=endK&&cols.length<40;k=addWeeks(k,1))cols.push(k);const lastK=cols[cols.length-1];
+  const projs=M.projects.filter(p=>dated.some(o=>o.pkey===p.key)).sort((a,b)=>(a.next?a.next.sortDate:9e15)-(b.next?b.next.sortDate:9e15));
+  const months=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  let mrow='<tr><th class="nm"></th>',prevM=-1;cols.forEach(k=>{const {y,w}=fromKey(k);const mo=weekMonday(y,w).getMonth();mrow+=`<th class="${k===ck?'cur':''}">${mo!==prevM?months[mo]:''}</th>`;prevM=mo});mrow+='</tr>';
+  let krow='<tr><th class="nm">KW</th>'+cols.map(k=>`<th class="${k===ck?'cur':''}">${fromKey(k).w}</th>`).join('')+'</tr>';
+  let msrow='<tr><td class="nm ms">Meilensteine</td>'+cols.map(k=>{const ms=M.milestones.filter(m=>wkey(m.date)===k);return `<td class="${k===ck?'cur ':''}ms" title="${esc(ms.map(m=>m.id+' ('+fmt(m.date)+'): '+m.text).join('\n'))}">${ms.map(m=>m.id).join(' ')}</td>`}).join('')+'</tr>';
+  const rows=projs.map(p=>{const os=dated.filter(o=>o.pkey===p.key);
+    return `<tr><td class="nm" title="${esc(p.name)}"><a href="#p/${encodeURIComponent(p.key)}" style="color:inherit;text-decoration:none">${esc(p.kind==='sub'?p.id+' '+p.name:p.name)}</a></td>`+cols.map(k=>{
+      const here=os.filter(o=>{const ok=wkey(o.due);return k===startK?ok<=k:k===lastK?ok>=k:ok===k});
+      if(!here.length)return `<td class="${k===ck?'cur':''}"></td>`;
+      const cls=here.some(isOver)?'o':here.some(o=>o.prio<3)?'p':'';
+      return `<td class="${k===ck?'cur':''}"><button class="dot ${cls}" data-act="cell" data-k="${esc(p.key)}" data-w="${k}" title="${esc(here.map(o=>`${o.dueRaw} · ${LANES[o.lane]} · ${o.text}`).join('\n'))}">${here.length}</button></td>`}).join('')+'</tr>'}).join('');
+  // nach Meilensteinen
+  const groups=[];let prev=null;M.milestones.forEach(m=>{groups.push({t:`${m.id} · bis ${fmt(m.date)}`,m,items:dated.filter(o=>o.due<=m.date&&(!prev||o.due>prev.date))});prev=m});
+  if(prev)groups.push({t:`Nach ${prev.id}`,items:dated.filter(o=>o.due>prev.date)});else groups.push({t:'Mit Termin',items:dated});
+  groups.push({t:'Ohne Termin',items:all.filter(o=>!o.due)});
+  return `<div class="gantt-wrap"><table class="gantt"><thead>${mrow}${krow}</thead><tbody>${msrow}${rows}</tbody></table></div>
+  <p class="note">Punkte = offene Aufgaben und Entscheidungen je Kalenderwoche (Zahl = Anzahl, braun = überfällig, dunkelgrün = hohe Priorität). Ältere Termine stehen in der ersten, spätere in der letzten Spalte. Klick auf einen Punkt zeigt die Aufgaben.</p>
+  <div class="grid2">${groups.filter(g=>g.items.length).map(g=>box(esc(g.t),g.items.length+' offen',(g.m?`<div class="hint small muted">${md(g.m.text)}</div>`:'')+taskList(g.items.sort(byDue)))).join('')}</div>`}
+
+/* --- Eingang --- */
+function viewInbox(){
+  const lines=M.inbox.filter(i=>i.type==='line'),files=M.inbox.filter(i=>i.type==='file');
+  return `
+  <section class="box"><div class="box-h"><h3>Neu erfassen</h3><span class="muted small">landet in <code>${CAPTURE_FILE}</code></span></div>
+    <form class="box-b cap-big" id="capture2"><textarea id="cap2" placeholder="Was soll erfasst werden? Eine Zeile je Eintrag – mehrere Zeilen ergeben mehrere Einträge."></textarea>
+    <div class="row"><span class="toggles" id="cap2-art">${['Aufgabe','Idee','Projekt','Notiz'].map((a,i)=>`<button type="button" data-art="${a}" aria-pressed="${i===0}">${a}</button>`).join('')}</span>
+    <span class="toggles" id="cap2-for"><span class="muted small" style="align-self:center">für</span>${['Tobias','Hannah','beide'].map(a=>`<button type="button" data-for="${a}" aria-pressed="false">${a}</button>`).join('')}</span>
+    <button class="btn pri" style="margin-left:auto" type="submit">Erfassen</button></div></form></section>
+  ${box('Schnellerfassung',lines.length,lines.length?lines.map(it=>{const id=reg(it);return `<div class="inbox-item"><div><div>${md(it.text)}</div><div class="meta">${it.date?`<span class="chip due">${esc(it.date)}</span>`:''}${it.by?`<span class="chip">${esc(it.by)}</span>`:''}${it.handy?'<span class="chip due">vom Handy</span>':''}</div></div>
+    <div class="row"><button class="btn sm pri" data-act="take" data-o="${id}">Übernehmen …</button><button class="btn sm" data-act="drop" data-o="${id}" title="Ohne Übernahme streichen">Streichen</button></div></div>`}).join(''):'<div class="empty">Leer – alles eingeordnet.</div>')}
+  ${box('Dateien im Eingang',files.length,files.length?files.map(f=>{const id=reg(f);return `<div class="inbox-item"><div><code>${esc(f.path)}</code><div class="meta">${f.mtime?`<span class="chip due">${fmt(new Date(f.mtime))}</span>`:''}<span class="chip">${(f.size/1024).toFixed(0)} KB</span></div><div class="pv" data-preview="${id}">…</div></div>
+    <div class="row"><button class="btn sm" data-act="takefile" data-o="${id}">Als Aufgabe …</button><button class="btn sm" data-act="open" data-o="${id}">Öffnen</button><button class="btn sm warn" data-act="delfile" data-o="${id}">Löschen</button></div></div>`}).join(''):'<div class="empty">Keine Dateien.</div>')}
+  ${M.subInbox.length?box('Eingang der Teilprojekte',M.subInbox.length,`<div class="box-b small">${M.subInbox.map(f=>`<div><code>${esc(f.path)}</code></div>`).join('')}</div>`):''}
+  <p class="note"><b>Unterwegs erfassen:</b> mit der Handy-App „HaTo Erfassen“ (<code>menges-family.github.io/apps/erfassen/</code>). Ihre Einträge erscheinen oben unter „Schnellerfassung“ mit „vom Handy“, sobald die Kommandozentrale mit GitHub verbunden ist (Hilfe ? → Handy-App)${GH.tok()?'':' – <b>auf diesem Rechner noch nicht verbunden</b>'}. „Übernehmen“ oder „Streichen“ nimmt sie dort heraus. Dateien (Fotos, Scans, Word) weiter über die OneDrive-App in <code>HaTo_Projekte/01_Eingang</code> ablegen; die Kommandozentrale zeigt Text aus .docx, .txt und .md hier an. Dateien, die schon auf der Löschliste stehen, werden ausgeblendet.</p>`}
+async function fillPreviews(){for(const el of $$('[data-preview]')){const f=OBJ[+el.dataset.preview];try{const t=await fileText(f);el.textContent=t==null?'(keine Textvorschau – Datei öffnen oder von Claude einordnen lassen)':(t.trim().slice(0,600)||'(leer)')}catch(e){el.textContent='(Vorschau nicht möglich)'}}}
+async function fileText(f){const file=await f.handle.getFile();const n=f.name.toLowerCase();if(/\.(txt|md|csv)$/.test(n))return await file.text();if(n.endsWith('.docx'))return await docxText(file);return null}
+async function docxText(blob){const buf=new Uint8Array(await blob.arrayBuffer());const dv=new DataView(buf.buffer);let e=-1;for(let i=buf.length-22;i>=Math.max(0,buf.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)return null;
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);const name=new TextDecoder().decode(buf.subarray(p+46,p+46+nl));
+    if(name==='word/document.xml'){const s=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true);const data=buf.subarray(s,s+cs);let xml;if(method===0)xml=new TextDecoder().decode(data);else xml=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      const doc=new DOMParser().parseFromString(xml,'application/xml');const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';return [...doc.getElementsByTagNameNS(W,'p')].map(p=>[...p.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('')).filter(Boolean).join('\n')}
+    p+=46+nl+xl+cl}return null}
+
+/* --- Suche --- */
+function viewSearch(q){const ql=q.toLowerCase();const hit=s=>(s||'').toLowerCase().includes(ql);
+  const ts=[...M.tasks,...M.decisions].filter(o=>hit(o.rawText)||hit(o.bereich)||hit((M.projects.find(p=>p.key===o.pkey)||{}).name)).sort(byDue);
+  const ps=M.projects.filter(p=>hit(p.name)||hit(p.ziel)||hit(p.id));const hs=M.hints.filter(h=>hit(h.key)||hit(h.text)||h.sub.some(hit));
+  const ls=[...M.logs.map(l=>({...l,k:'Entscheidung'})),...M.done.map(d=>({...d,k:'Erledigt'}))].filter(l=>hit(l.text)).sort((a,b)=>(b.date||0)-(a.date||0)).slice(0,30);
+  return `<div class="row"><h1>Suche: „${esc(q)}“</h1><button class="btn sm" data-act="clearq">Suche schließen (Esc)</button></div>
+  ${ps.length?`<div class="cards">${ps.map(projCard).join('')}</div>`:''}
+  ${box('Offene Aufgaben und Entscheidungen',ts.length,taskList(ts,{empty:'Keine Treffer.'}))}
+  ${hs.length?box('Hinweise',hs.length,hs.map(h=>`<div class="hint"><a class="chip" href="#p/${encodeURIComponent(h.pkey)}">${esc((M.projects.find(p=>p.key===h.pkey)||{}).name||'')}</a> <b>${md(h.key)}</b> ${md(h.text)}</div>`).join('')):''}
+  ${ls.length?box('Historie (Entscheidungslog und Erledigt)',ls.length,`<table class="log">${ls.map(l=>`<tr><td>${l.date?fmt(l.date):''}<br>${l.k}</td><td>${md(l.text)} <a class="chip" href="#p/${encodeURIComponent(l.pkey)}">${esc((M.projects.find(p=>p.key===l.pkey)||{}).name||'')}</a></td></tr>`).join('')}</table>`):''}`}
+
+/* ---------- Dialoge ---------- */
+function weekOptions(selK,extra=[]){const ck=wkey(today());const keys=new Set(extra);for(let i=-4;i<=60;i++)keys.add(addWeeks(ck,i));if(selK)keys.add(selK);return [...keys].sort((a,b)=>a-b).map(k=>`<option value="${k}" ${k===selK?'selected':''}>${kwLabel(k)}${k===ck?' (diese Woche)':''}</option>`).join('')}
+function fileOptions(sel){const subs=M.projects.filter(p=>p.kind==='sub');return `<option value="00_Steuerung/BACKLOG.md" ${sel==='00_Steuerung/BACKLOG.md'?'selected':''}>Gesamtprojekt (Aufgaben ohne Teilprojekt)</option><optgroup label="Teilprojekte">${subs.map(p=>`<option value="${esc(p.file)}" ${sel===p.file?'selected':''}>${esc(p.id+' '+p.name)}</option>`).join('')}</optgroup>`}
+function bereicheFor(file){return uniq([...M.tasks,...M.decisions].filter(o=>o.file===file).map(o=>o.bereich).filter(b=>b&&b!=='–')).sort()}
+/* Aufgabe / Entscheidung anlegen oder bearbeiten */
+function openEdit(o,preset={}){
+  const isNew=!o;const kind=o?o.kind:(preset.kind||'task');
+  const file=o?o.file:(preset.file||'00_Steuerung/BACKLOG.md');
+  const who=o?{...o.who}:(preset.who||(LS.get('me','')?{[LS.get('me','')]:true}:{}));
+  const due=o?o.due:(preset.day||null);const dueMode=o?(o.urgent?'urgent':!o.due?'none':o.due.getDay()===0?'kw':'day'):(preset.dueMode||'kw');
+  const prio=o?o.prio:(preset.prio||3);const text=o?o.text:(preset.text||'');const bereich=o?o.bereich:(preset.bereich||'');
+  const ck0=wkey(today());const selK=due?wkey(due):(preset.weeksKey||addWeeks(ck0,preset.weeks??1));
+  const dmInit=dueMode!=='kw'?dueMode:selK===ck0?'w0':selK===addWeeks(ck0,1)?'w1':selK===addWeeks(ck0,2)?'w2':'kw';
+  const DUE_CH=[['w0','Diese Woche'],['w1','Nächste Woche'],['w2','In 2 Wochen'],['kw','Andere KW …'],['day','Fester Tag'],['urgent','Dringend'],['none','Irgendwann']];
+  const rec0=o?o.rec:(preset.rec||null);const REC_CH=[['0','Nein'],['1w','Wöchentlich'],['1m','Monatlich'],['3m','Vierteljährlich'],['6m','Halbjährlich'],['1y','Jährlich'],['c','Andere …']];
+  const recInit=!rec0?'0':['1w','1m','3m','6m','1y'].includes(rec0.n+rec0.u)?rec0.n+rec0.u:'c';
+  const dlg=$('#dlg');
+  dlg.innerHTML=`<form id="ef">
+  <div class="dlg-h"><h3>${isNew?'Neu anlegen':'Bearbeiten'}</h3><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="dlg-b">
+    ${preset.source?`<p class="note">Aus dem Eingang: ${esc(preset.source)}</p>`:''}
+    <div class="toggles" id="e-kind">${[['task','Aufgabe'],['dec','Entscheidung']].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${kind===k}">${l}</button>`).join('')}</div>
+    <label class="f">Text<textarea id="e-text" required>${esc(text)}</textarea></label>
+    <details id="e-more" ${file==='00_Steuerung/BACKLOG.md'&&!(bereich&&bereich!=='–')?'open':''}><summary id="e-sum">Projekt</summary>
+    <div class="fgrid" style="padding-top:8px">
+      <label class="f">Projekt<select id="e-file">${fileOptions(file)}</select></label>
+      <label class="f" id="e-berw">Bereich / Thema<input id="e-ber" list="e-berl" value="${esc(bereich==='–'?'':bereich)}" placeholder="z. B. Haus, Versicherung, Leerrohre"><datalist id="e-berl"></datalist></label>
+    </div></details>
+    <div class="fgrid">
+      <div class="f"><span class="muted small">Zuständig</span><div class="toggles" id="e-who">${[['T','Tobias'],['H','Hannah'],['KI','KI']].map(([k,l])=>`<button type="button" data-w="${k}" aria-pressed="${!!who[k]}">${l}</button>`).join('')}</div></div>
+      <div class="f"><span class="muted small">Priorität</span><div class="toggles" id="e-prio">${[[3,'normal'],[2,'hoch'],[1,'höchste']].map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${prio===k}">${l}</button>`).join('')}</div></div>
+    </div>
+    <div class="f"><span class="muted small">Termin</span><div class="toggles" id="e-due">${DUE_CH.map(([k,l])=>`<button type="button" data-d="${k}" aria-pressed="${dmInit===k}">${l}</button>`).join('')}</div></div>
+    <div class="fgrid" id="e-duex">
+      <label class="f" id="e-kwl">Kalenderwoche<select id="e-kw">${weekOptions(selK)}</select></label>
+      <label class="f" id="e-dayl">Tag (Ausnahme)<input type="date" id="e-day" value="${due?`${due.getFullYear()}-${pad(due.getMonth()+1)}-${pad(due.getDate())}`:''}"></label>
+    </div>
+    <div class="f" id="e-recw"><span class="muted small">Wiederholen</span><div class="toggles" id="e-rec">${REC_CH.map(([k,l])=>`<button type="button" data-r="${k}" aria-pressed="${recInit===k}">${l}</button>`).join('')}</div>
+      <div class="row" id="e-recx" style="gap:14px;margin-top:6px"><span class="row" id="e-recc" style="gap:6px">alle <input id="e-recn" type="number" min="1" max="99" value="${rec0&&recInit==='c'?rec0.n:2}" style="width:64px"><select id="e-recu"><option value="w">Wochen</option><option value="m">Monate</option><option value="y">Jahre</option></select></span>
+      <label class="row" style="gap:6px"><input type="checkbox" id="e-reca" ${rec0&&rec0.after?'checked':''}> ab Erledigung zählen</label></div>
+      <div class="muted small" id="e-rech" style="margin-top:4px"></div></div>
+    <div class="err" id="e-err"></div>
+  </div>
+  <div class="dlg-f">
+    ${!isNew?`<span class="left">${kind==='dec'?'<button type="button" class="btn" data-x="decide">Entscheiden …</button>':'<button type="button" class="btn" data-x="done">Erledigt …</button>'}${o.due?'<button type="button" class="btn" data-x="ics" title="Kalenderdatei (.ics) mit Erinnerung um 9 Uhr – öffnet Outlook oder den Kalender">In Kalender</button>':''}<button type="button" class="btn warn" data-x="drop" title="Als verworfen nach „Erledigte Aufgaben“">Verwerfen</button></span>`:''}
+    <button type="button" class="btn" data-close>Abbrechen</button><button class="btn pri" type="submit">Speichern</button></div></form>`;
+  const st={kind,who,prio,dm:dmInit,rk:recInit};
+  $('#e-recu').value=rec0&&recInit==='c'?rec0.u:'m';
+  const readRec=()=>{const k=st.rk;if(k==='0')return null;const after=$('#e-reca').checked;let r;if(k==='c')r={n:Math.max(1,Math.min(99,parseInt($('#e-recn').value,10)||1)),u:$('#e-recu').value,after};else r={n:parseInt(k,10),u:k.slice(-1),after};
+    if(rec0&&rec0.legacy&&sameRec(r,rec0))return rec0;return r};
+  const sync=()=>{const dm=st.dm;
+    $('#e-recw').style.display=st.kind==='task'?'':'none';$('#e-recx').style.display=st.rk==='0'?'none':'';$('#e-recc').style.display=st.rk==='c'?'':'none';
+    const rr=readRec();$('#e-rech').textContent=rr?`${recLabel(rr)}: Beim Abhaken legt die Kommandozentrale den nächsten Termin an – ${rr.after?'gezählt ab dem Tag des Erledigens (z. B. Wartung).':'im festen Rhythmus ab dem bisherigen Termin (z. B. Jahresabschluss).'}${rec0&&rec0.legacy?' Bisher als „Regeltermin“ erkannt.':''}`:'';$('#e-kwl').style.display=dm==='kw'?'':'none';$('#e-dayl').style.display=dm==='day'?'':'none';$('#e-duex').style.display=dm==='kw'||dm==='day'?'':'none';
+    const root=$('#e-file').value==='00_Steuerung/BACKLOG.md';$('#e-berw').style.display=root||$('#e-ber').value.trim()?'':'none';
+    const sel=$('#e-file');const pl=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'';const bv=$('#e-ber').value.trim();$('#e-sum').textContent=`Projekt: ${root?'Gesamtprojekt':pl}${bv?' · '+bv:''}  (ändern)`;
+    $('#e-berl').innerHTML=bereicheFor($('#e-file').value).map(b=>`<option value="${esc(b)}">`).join('')};
+  sync();$('#e-file').onchange=sync;$('#e-ber').oninput=sync;
+  $('#e-due').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.dm=b.dataset.d;$$('#e-due button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));sync()};
+  $('#e-kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.kind=b.dataset.k;$$('#e-kind button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));sync()};
+  $('#e-rec').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.rk=b.dataset.r;$$('#e-rec button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));sync()};
+  ['#e-recn','#e-recu','#e-reca'].forEach(q=>$(q).addEventListener('input',sync));
+  $('#e-who').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.who[b.dataset.w]=!st.who[b.dataset.w];b.setAttribute('aria-pressed',String(st.who[b.dataset.w]))};
+  $('#e-prio').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.prio=+b.dataset.p;$$('#e-prio button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
+  $('#ef').onsubmit=e=>{e.preventDefault();doAct('save')};
+  dlg.querySelector('.dlg-f').onclick=e=>{const b=e.target.closest('[data-x]');if(b)doAct(b.dataset.x)};
+  const doAct=async x=>{const b={dataset:{x}};
+    if(b.dataset.x==='done'){dlg.close();openDone(o);return}
+    if(b.dataset.x==='decide'){dlg.close();openDecide(o);return}
+    if(b.dataset.x==='ics'){downloadIcs(o);return}
+    if(b.dataset.x==='drop'){if(!confirm(dropMsg(o)))return;dlg.close();await run('Verworfen',[op.done(o,'verworfen'+(meName()?` (${meName()})`:''))]);return}
+    // Speichern
+    const t=$('#e-text').value.replace(/\s+/g,' ').trim();if(!t){$('#e-err').textContent='Bitte einen Text eingeben.';return}
+    const nf=$('#e-file').value;let ber=$('#e-ber').value.trim();
+    if(nf==='00_Steuerung/BACKLOG.md'&&!ber){$('#e-more').open=true;$('#e-err').textContent='Im Gesamtprojekt bitte ein Thema angeben (gruppiert die Aufgaben).';return}
+    if(!st.who.T&&!st.who.H&&!st.who.KI){$('#e-err').textContent='Bitte eine zuständige Person wählen.';return}
+    const dm=st.dm;let dueCell='–';
+    if(['w0','w1','w2','kw'].includes(dm)){const k=dm==='kw'?+$('#e-kw').value:addWeeks(wkey(today()),+dm.slice(1));dueCell=fmt(weekSunday(fromKey(k).y,fromKey(k).w))}else if(dm==='day'){const v=$('#e-day').value;if(!v){$('#e-err').textContent='Bitte einen Tag wählen.';return}const [y,mo,d]=v.split('-');dueCell=`${d}.${mo}.${y}`}else if(dm==='urgent')dueCell='dringend';else if(dm==='none')dueCell=(o&&!o.due&&!o.urgent&&o.cells[3])?o.cells[3]:'irgendwann';
+    let rec=st.kind==='task'?readRec():null;
+    if(rec&&(dm==='none'||dm==='urgent')){$('#e-err').textContent='Wiederkehrende Aufgaben brauchen einen Termin (Woche oder Tag).';return}
+    if(!rec&&/^Regeltermin/i.test(stripPrio(t)))rec={off:true};
+    const textCell=(o&&t===o.text&&st.prio===o.prio&&sameRec(rec,o.rec)&&(!rec||!rec.off||o.recOff))?o.rawText:applyRec(applyPrio(t,st.prio),rec);
+    const cells=[textCell,ber||'–',whoCell(st.who),dueCell];
+    const re=st.kind==='dec'?RE.dec:(nf==='00_Steuerung/BACKLOG.md'?(ROOT_TASK_RE||RE.taskRoot):RE.taskSub);
+    dlg.close();
+    if(isNew){const steps=[op.add(nf,re,cells)];if(preset.inboxItem)steps.push(op.inboxLine(preset.inboxItem));await run(st.kind==='dec'?'Entscheidung angelegt':'Aufgabe angelegt',steps);return}
+    const same=nf===o.file&&st.kind===o.kind;
+    if(same){if(cells.every((c,i)=>c===o.cells[i]))return;await run('Gespeichert',[op.replace(o,cells)])}
+    else await run('Verschoben',[op.add(nf,re,cells),op.remove(o)])};
+  dlg.showModal();setTimeout(()=>$('#e-text').focus(),30)}
+function openDone(o){const dlg=$('#dlg');const nd=o.rec?nextDue(o):null;const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  dlg.innerHTML=`<form id="df"><div class="dlg-h"><h3>Erledigt</h3><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="dlg-b"><div><b>${md(o.text)}</b></div><label class="f">Ergebnis (optional, steht in „Erledigte Aufgaben“)<input id="d-res" placeholder="z. B. Termin am 14.01. vereinbart"></label>
+  ${nd?`<div class="f"><label class="row" style="gap:6px"><input type="checkbox" id="d-next" checked> Nächsten Termin anlegen (${esc(recLabel(o.rec))}):</label>${nd.kw?`<select id="d-kw">${weekOptions(nd.k,[nd.k])}</select>`:`<input type="date" id="d-day" value="${iso(nd.date)}">`}</div>`:''}</div>
+  <div class="dlg-f"><button type="button" class="btn" data-close>Abbrechen</button><button class="btn pri" type="submit">Erledigt</button></div></form>`;
+  $('#df').onsubmit=async e=>{e.preventDefault();const res=$('#d-res').value.trim();let n=null;
+    if(nd&&$('#d-next').checked){if(nd.kw){const k=+$('#d-kw').value;const {y,w}=fromKey(k);n={date:weekSunday(y,w),kw:true,k}}else{const v=$('#d-day').value;if(v){const [y,mo,d]=v.split('-');n={date:new Date(+y,+mo-1,+d),kw:false}}}}
+    const {steps}=doneSteps(o,doneResult(res),n);dlg.close();await run(n?`Erledigt · nächster Termin ${dueLabel(n)} angelegt`:'Erledigt',steps)};
+  dlg.showModal();setTimeout(()=>$('#d-res').focus(),30)}
+function openDecide(o){const dlg=$('#dlg');
+  dlg.innerHTML=`<form id="xf"><div class="dlg-h"><h3>Entscheidung treffen</h3><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="dlg-b"><div><b>${md(o.text)}</b></div><label class="f">Was ist entschieden? (wandert mit Datum${meName()?' und '+esc(meName()):''} ins Register Entscheidungen)<textarea id="x-res" required></textarea></label><div class="err" id="x-err"></div></div>
+  <div class="dlg-f"><button type="button" class="btn" data-close>Abbrechen</button><button class="btn pri" type="submit">Entscheiden</button></div></form>`;
+  $('#xf').onsubmit=async e=>{e.preventDefault();const r=$('#x-res').value.replace(/\s+/g,' ').trim();if(!r){$('#x-err').textContent='Bitte die Entscheidung eintragen.';return}dlg.close();await run('Entscheidung eingetragen',[op.decide(o,r)])};
+  dlg.showModal();setTimeout(()=>$('#x-res').focus(),30)}
+function openHelp(){const dlg=$('#dlg');dlg.innerHTML=`<form method="dialog"><div class="dlg-h"><h3>HaTo Kommandozentrale – so funktioniert es</h3><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="dlg-b small">
+  <div><b>Daten:</b> Die Kommandozentrale hat keine eigene Datenbank. Sie liest und schreibt direkt die Backlogs und Register im Projektordner – dieselben Dateien, mit denen Claude arbeitet. Maßgeblich bleiben Backlogs und Register.</div>
+  <div><b>Gelesen:</b> ${M?M.files.length:0} Dateien – Backlogs, Register in <code>00_Steuerung/Register</code>, <code>_README.md</code> der Teilprojekte, Meilensteinplan CPT-001, <code>01_Eingang</code>, Löschlisten.</div>
+  <div><b>Geschrieben</b> wird nur: Tabellenzeilen in „Offene Entscheidungen“, „Offene Aufgaben“ und „Erledigte Aufgaben“, neue Zeilen im Register Entscheidungen, die Zeile „Stand“ der Backlogs und <code>${CAPTURE_FILE}</code>. Vor jedem Schreiben liest die Kommandozentrale die Datei neu ein; hat sich die Zeile inzwischen geändert, bricht sie ab.</div>
+  <div><b>Rückgängig:</b> Nach jeder Änderung erscheint unten „Rückgängig“. Ältere Stände: Verlauf (Commits) des Repos menges-family/hato-projekte auf GitHub.</div>
+  <div><b>Termine:</b> Kalenderwoche = Sonntag der KW in der Spalte „bis“ (Projektregel). Fester Tag nur als Ausnahme.</div>
+  <div><b>Priorität:</b> steht als Text in der Aufgabe („hohe Priorität“, „HÖCHSTE PRIORITÄT“), damit Claude sie ebenso sieht.</div>
+  <div><b>Schnell erfassen:</b> eine Zeile mit Kürzeln, z. B. <code>Heizung Termin vereinbaren @h #haus nächste woche !</code> · <code>@h @t @beide @ki</code> = zuständig · <code>#name</code> = Projekt oder Thema (Vorschlagsliste; unbekannt = neues Thema) · <code>!</code> / <code>!!</code> = hohe / höchste Priorität · Termin: heute, morgen, diese/nächste woche, in 3 wochen, kw52, 19.12., freitag, am fr, dringend, irgendwann · Wiederholung: wöchentlich, monatlich, vierteljährlich, halbjährlich, jährlich, alle 2 wochen, jeden monat – mit „nach erledigung“ zählt der Abstand ab dem Erledigen. Mit Projekt und Person landet die Aufgabe direkt im Backlog (Vorgabe: du, nächste Woche), sonst im Eingang. Umschalt+Enter öffnet die Details; ein erkanntes Etikett anklicken hebt die Erkennung auf; mehrere Zeilen einfügen = mehrere Einträge.</div>
+  <div><b>Irgendwann:</b> Aufgaben ohne Termin sind geparkt – sie erscheinen nicht in Start und Woche, sondern unten in der Woche unter „Irgendwann“ (↑ holt eine in die gewählte KW) und in der Wochenrunde beim Verteilen. In der Spalte „bis“ steht „irgendwann“ (bisher „–“, gilt weiter).</div>
+  <div><b>Wiederkehrend:</b> Im Bearbeiten-Fenster „Wiederholen“ wählen. Fester Rhythmus (z. B. Jahresabschluss) oder „ab Erledigung zählen“ (z. B. Wartung alle 12 Monate nach dem letzten Mal). Beim Abhaken entsteht die nächste Aufgabe automatisch; im Text steht dafür „(wiederkehrend: …)“, damit Claude es ebenso sieht. Aufgaben, die mit „Regeltermin“ beginnen, gelten wie bisher als jährlich.</div>
+  <div><b>Handy-App:</b> Einträge aus „HaTo Erfassen“ (<code>menges-family.github.io/apps/erfassen/</code>) landen direkt in <code>01_Eingang/Schnellerfassung.txt</code> im Repo und erscheinen hier im Eingang mit Datum und Namen.</div>
+  <div><b>Wochenrunde:</b> Auf der Startseite „Starten“: Rückblick, Überfälliges, Entscheidungen, Eingang, nächste Woche verteilen – jede Änderung wird sofort in die Backlogs geschrieben.</div>
+  <div><b>Kalender:</b> Im Bearbeiten-Fenster „In Kalender“ lädt eine .ics-Datei mit Erinnerung um 9 Uhr (bei Kalenderwochen am Montag der Woche).</div>
+  <div><b>Aufgabenzeile:</b> zeigt einen Kurztitel (Text bis zum „—“, ohne Klammern und ohne wiederholtes Thema). Ein Klick klappt den vollen Text, Termin, Zuständigkeit und die Aktionen auf. Im Backlog bleibt der volle Text. Tipp für neue Aufgaben: „Kurztitel — Details“. Priorität: dunkler Streifen = höchste, heller = hohe.</div>
+  <div><b>Tasten:</b> N = erfassen, / = suchen, Esc = schließen bzw. Aufgabe zuklappen.</div>
+  <div><b>Neue Teilprojekte, Archivieren, Konzepte, Meilensteine:</b> macht Claude (Projektvorlage, Prüfprogramm, Changelog). In der Kommandozentrale als Idee erfassen.</div>
+  <div><b>Daten:</b> Repo menges-family/hato-projekte (privat) · angemeldet mit deinem persönlichen Schlüssel auf diesem Gerät · <button type="button" class="btn sm" id="h-switch">Abmelden</button></div>
+  <div class="muted">Version ${VERSION} (Web) · läuft in jedem aktuellen Browser.</div></div>
+  <div class="dlg-f"><button type="button" class="btn pri" data-close>Schließen</button></div></form>`;
+  $('#h-switch').onclick=()=>{if(!confirm('Schlüssel von diesem Gerät löschen? Danach musst du ihn neu eingeben.'))return;LS.set('gh.token',null);dlg.close();FS.root=null;LOADED=false;showConnect(null)};
+  if($('#h-gh-save'))$('#h-gh-save').onclick=async()=>{const tk=$('#h-gh').value.trim();if(!tk){$('#h-gh-st').textContent='Bitte zuerst den Schlüssel einfügen.';return}$('#h-gh-st').textContent='prüfe …';const err=await GH.check(tk);if(err){$('#h-gh-st').textContent=err;return}LS.set('gh.token',tk);$('#h-gh').value='';dlg.close();await reload();toast('Mit der Handy-App verbunden')};
+  const ghOff=$('#h-gh-off');if(ghOff)ghOff.onclick=async()=>{LS.set('gh.token',null);dlg.close();await reload();toast('Verbindung zur Handy-App getrennt')};dlg.showModal()}
+
+/* ---------- Schnellerfassung mit Kürzeln (0.6.0) ----------
+   @h @t @beide @ki = zuständig · #name = Projekt oder Thema (unbekannt = neues Thema im Gesamtprojekt) · ! / !! = hohe / höchste Priorität
+   Termin: heute, morgen, übermorgen, diese/nächste/übernächste woche, in 3 wochen, kw52, 19.12., freitag, am fr, dringend, ohne termin
+   Mit Projekt und Person → direkt ins Backlog, sonst → 01_Eingang/Schnellerfassung.txt (Zeile bleibt mit Kürzeln, „Übernehmen“ liest sie) */
+const WDN={mo:1,montag:1,di:2,dienstag:2,mi:3,mittwoch:3,do:4,donnerstag:4,fr:5,freitag:5,sa:6,samstag:6,so:0,sonntag:0};
+const KINDL={who:'Person',proj:'Projekt',prio:'Priorität',due:'Termin',rec:'Wiederholung'};
+const norm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+const nextWd=wd=>{let d=today();while(d.getDay()!==wd)d=addDays(d,1);return d};
+let capIgnore=new Set();
+function projMatches(q){const n=norm(q);if(!n)return[];const num=n.replace(/^sub/,'');
+  const sc=p=>{const id=norm(p.id),nm=norm(p.name);if(p.kind==='sub'&&/^\d+$/.test(num)&&id==='sub'+num.padStart(2,'0'))return 0;if(nm===n)return 1;if(nm.startsWith(n))return 2;if(nm.includes(n))return 3;return 9};
+  return M.projects.filter(p=>p.kind!=='root').map(p=>({p,s:sc(p)})).filter(x=>x.s<9).sort((a,b)=>a.s-b.s||(a.p.kind==='sub'?-1:1)||a.p.name.localeCompare(b.p.name)).map(x=>x.p)}
+function parseQuick(raw,ctx={},ign=capIgnore){let s=' '+String(raw||'').replace(/\s+/g,' ').trim()+' ';const tok=[];const out={who:null,proj:null,newTheme:null,prio:3,due:null,rec:null};
+  const cut=m=>{s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)};
+  if(!ign.has('who')){const re=/\s@(hannah|tobias|beide|h|t|b|ki)(?=[\s,.;])/i;const w={};let m;while((m=re.exec(s))){const k=m[1].toLowerCase();if(k==='ki')w.KI=true;else if(k[0]==='h')w.H=true;else if(k[0]==='t')w.T=true;else{w.T=true;w.H=true}cut(m)}
+    if(Object.keys(w).length){out.who=w;const l=laneOf(w);tok.push({kind:'who',label:LANES[l]+(w.KI&&l!=='KI'?' + KI':'')})}}
+  if(!ign.has('proj')){const m=/\s#([^\s#@!,;]+)/.exec(s);if(m){const hit=projMatches(m[1])[0];let label;if(hit){out.proj=hit;label=hit.kind==='sub'?hit.id+' '+hit.name:hit.name}else{const b=m[1].replace(/[_]/g,' ');out.newTheme=b.charAt(0).toUpperCase()+b.slice(1);label='neues Thema „'+out.newTheme+'“'}tok.push({kind:'proj',label});cut(m)}}
+  if(!ign.has('prio')){const m=/\s(!!|!)(?=\s)/.exec(s);if(m){out.prio=m[1]==='!!'?1:2;tok.push({kind:'prio',label:out.prio===1?'höchste Priorität':'hohe Priorität'});cut(m)}}
+  if(!ign.has('rec')){const rres=[/\s(wöchentlich|woechentlich|monatlich|vierteljährlich|quartalsweise|halbjährlich|jährlich)((?:\s(?:nach|ab) erledigung)?)(?=\s)/i,/\s((?:jede[nrs]?|alle)\s(?:\d{1,2}\s)?(?:wochen?|monate?|jahre?))((?:\s(?:nach|ab) erledigung)?)(?=\s)/i];
+    for(const re of rres){const m=re.exec(s);if(!m)continue;const r=recWords(m[1]+(m[2]||''));if(!r)continue;out.rec=r;tok.push({kind:'rec',label:'↻ '+recLabel(r)});cut(m);break}}
+  const T=today(),ck=wkey(T);const day=d=>({mode:'day',day:d});
+  const dueRes=[
+    [/\s(dringend|asap)(?=\s)/i,()=>({mode:'urgent',label:'dringend'})],
+    [/\s(irgendwann|ohne termin)(?=\s)/i,()=>({mode:'none',label:'irgendwann'})],
+    [/\s(übermorgen|uebermorgen)(?=\s)/i,()=>day(addDays(T,2))],
+    [/\s(heute)(?=\s)/i,()=>day(T)],
+    [/\s(morgen)(?=\s)/i,()=>day(addDays(T,1))],
+    [/\s(übernächste|uebernaechste) woche(?=\s)/i,()=>({mode:'kw',k:addWeeks(ck,2)})],
+    [/\s(nächste|naechste|kommende) woche(?=\s)/i,()=>({mode:'kw',k:addWeeks(ck,1)})],
+    [/\s(diese) woche(?=\s)/i,()=>({mode:'kw',k:ck})],
+    [/\sin (\d{1,2}) wochen?(?=\s)/i,m=>({mode:'kw',k:addWeeks(ck,+m[1])})],
+    [/\skw ?(\d{1,2})(?:\s*\/\s*(\d{4}))?(?=\s)/i,m=>{const w=+m[1];if(w<1||w>53)return null;let y=m[2]?+m[2]:fromKey(ck).y;if(!m[2]&&y*100+w<ck)y++;return{mode:'kw',k:wkey(weekMonday(y,w))}}],
+    [/\s(\d{1,2})\.(\d{1,2})\.(\d{4})?(?=\s)/,m=>{const y=m[3]?+m[3]:T.getFullYear();let d=new Date(y,+m[2]-1,+m[1]);if(isNaN(d)||d.getMonth()!==+m[2]-1)return null;if(!m[3]&&d<T)d=new Date(y+1,+m[2]-1,+m[1]);return day(d)}],
+    [/\s(?:am )?(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)(?=\s)/i,m=>day(nextWd(WDN[m[1].toLowerCase()]))],
+    [/\sam (mo|di|mi|do|fr|sa|so)(?=\s)/i,m=>day(nextWd(WDN[m[1].toLowerCase()]))],
+    [/\s(mo|di|mi|do|fr|sa|so)\s*$/i,m=>day(nextWd(WDN[m[1].toLowerCase()]))]];
+  if(!ign.has('due'))for(const [re,fn] of dueRes){const m=re.exec(s);if(!m)continue;const r=fn(m);if(!r)continue;
+    if(r.mode==='kw')r.label=`KW ${fromKey(r.k).w}`+(r.k===ck?' (diese Woche)':r.k===addWeeks(ck,1)?' (nächste Woche)':'');
+    if(r.mode==='day')r.label=`${WD[r.day.getDay()]} ${fmt(r.day)}`;
+    out.due=r;tok.push({kind:'due',label:r.label});cut(m);break}
+  out.text=s.replace(/\s+([,.;:])/g,'$1').replace(/\s+/g,' ').replace(/^[\s,;:–-]+|[\s,;:–-]+$/g,'').trim();
+  if(!out.proj&&!out.newTheme&&ctx.proj){out.proj=ctx.proj;out.ctx=true}
+  out.tokens=tok;return out}
+function quickTarget(q){const me=LS.get('me','');const who=q.who||(me?{[me]:true}:null);let file=null,re=null,bereich='–',label='';
+  if(q.proj&&q.proj.kind==='sub'){file=q.proj.file;re=RE.taskSub;label=q.proj.id+' '+q.proj.name}
+  else if(q.proj&&q.proj.kind==='theme'){file='00_Steuerung/BACKLOG.md';re=ROOT_TASK_RE||RE.taskRoot;bereich=q.proj.name;label=q.proj.name}
+  else if(q.newTheme){file='00_Steuerung/BACKLOG.md';re=ROOT_TASK_RE||RE.taskRoot;bereich=q.newTheme;label='neues Thema '+q.newTheme}
+  let d=q.due||{mode:'kw',k:addWeeks(wkey(today()),1),label:'nächste Woche',dflt:true};
+  if(q.rec&&(d.mode==='none'||d.mode==='urgent'))d={mode:'kw',k:addWeeks(wkey(today()),1),label:'nächste Woche',dflt:true};
+  let dueCell='irgendwann';if(d.mode==='kw'){const {y,w}=fromKey(d.k);dueCell=fmt(weekSunday(y,w))}else if(d.mode==='day')dueCell=fmt(d.day);else if(d.mode==='urgent')dueCell='dringend';
+  return{file,re,bereich,label,who,dueCell,due:d,direct:!!(file&&who&&q.text)}}
+function presetFromQuick(q,t){const p={text:q.text,kind:'task',prio:q.prio,rec:q.rec};if(t.file){p.file=t.file;p.bereich=t.bereich==='–'?'':t.bereich}if(t.who)p.who={...t.who};
+  const d=q.due;if(d){if(d.mode==='kw'){p.weeksKey=d.k;p.dueMode='kw'}else if(d.mode==='day'){p.day=d.day;p.dueMode='day'}else p.dueMode=d.mode}return p}
+const capCtx=()=>({proj:M&&route.v==='p'?M.projects.find(p=>p.key===route.arg&&p.kind!=='root'):null});
+function capPreview(){const el=$('#capprev');if(!el)return;const v=$('#cap').value;if(!v.trim()||!M){if(!v.trim())capIgnore.clear();el.innerHTML='';el.hidden=true;return}
+  const q=parseQuick(v,capCtx());const tg=quickTarget(q);
+  const mt=/(?:^|\s)#([^\s#@!,;]*)$/.exec(v);let sug='';
+  if(mt){const list=(mt[1]?projMatches(mt[1]):M.projects.filter(p=>p.kind!=='root').sort((a,b)=>(a.kind==='sub'?0:1)-(b.kind==='sub'?0:1)||a.name.localeCompare(b.name))).slice(0,8);
+    if(list.length)sug=`<span class="sugrow"><span class="muted small">Projekt wählen:</span>${list.map(p=>`<button type="button" class="chip" data-sug="${esc(p.kind==='sub'?norm(p.id):norm(p.name).slice(0,16))}">${esc(p.kind==='sub'?p.id+' '+p.name:p.name)}</button>`).join('')}</span>`}
+  const chips=q.tokens.map(k=>`<button type="button" class="chip rec" data-ign="${k.kind}" title="Klicken: nicht als ${KINDL[k.kind]} erkennen">${esc(k.label)}</button>`).join('');
+  const ign=[...capIgnore].map(k=>`<button type="button" class="chip" data-unign="${k}" title="Wieder erkennen">${KINDL[k]}-Erkennung aus ↺</button>`).join('');
+  const dest=tg.direct?`<span class="dest ok">Enter → direkt in ${esc(tg.label)}${q.ctx?' (geöffnetes Projekt)':''} · ${esc(LANES[laneOf(tg.who)])} · ${esc(tg.due.label||'')}${q.prio<3?' · '+(q.prio===1?'höchste':'hohe')+' Priorität':''}${q.rec?' · ↻ '+esc(recLabel(q.rec)):''}</span>`
+    :`<span class="dest">Enter → Eingang${tg.file&&!tg.who?' (Person fehlt: @h oder @t)':''} · Umschalt+Enter → mit Details</span>`;
+  el.hidden=false;el.innerHTML=dest+chips+ign+sug}
+async function quickSave(lines){const steps=[];let direct=0,inbox=0;
+  for(const v of lines){const q=parseQuick(v,capCtx());const tg=quickTarget(q);
+    if(tg.direct){steps.push(op.add(tg.file,tg.re,[applyRec(applyPrio(q.text,q.prio),q.rec),tg.bereich,whoCell(tg.who),tg.dueCell]));direct++}else{steps.push(op.capture(v));inbox++}}
+  if(!LS.get('me','')&&inbox)toast('Tipp: oben Tobias oder Hannah wählen, dann steht dein Name am Eintrag.');
+  const label=lines.length===1?(direct?'Aufgabe angelegt':'Im Eingang erfasst'):`${lines.length} erfasst · ${direct} direkt, ${inbox} im Eingang`;
+  if(await run(label,steps)){$('#cap').value='';capIgnore.clear();capPreview()}}
+
+/* ---------- Kalendereintrag (.ics) ---------- */
+function icsFor(o){
+  const ymd=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}`;
+  const kw=o.due.getDay()===0&&!o.urgent;const start=kw?addDays(o.due,-6):o.due;  // KW-Termin: Erinnerung am Montag der Woche
+  const n=new Date();const stamp=`${n.getUTCFullYear()}${pad(n.getUTCMonth()+1)}${pad(n.getUTCDate())}T${pad(n.getUTCHours())}${pad(n.getUTCMinutes())}00Z`;
+  const t=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+  const p=M.projects.find(x=>x.key===o.pkey);const plain=o.text.replace(/\*\*|`/g,'');
+  const sum=(o.kind==='dec'?'Entscheidung: ':kw?'Diese Woche fällig: ':'Fällig: ')+plain;
+  const desc=`${p?(p.kind==='sub'?p.id+' '+p.name:p.name)+' · ':''}Zuständig: ${LANES[o.lane]} · Termin: ${o.dueRaw} · aus der HaTo Kommandozentrale`;
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HaTo//Kommandozentrale//DE','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    `UID:hato-${ymd(start)}-${Math.random().toString(36).slice(2,10)}@hato-projekte`,`DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${ymd(start)}`,`DTEND;VALUE=DATE:${ymd(addDays(start,1))}`,`SUMMARY:${t(sum)}`,`DESCRIPTION:${t(desc)}`,'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${t(sum)}`,'TRIGGER;RELATED=START:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
+function downloadIcs(o){const blob=new Blob([icsFor(o)+'\r\n'],{type:'text/calendar;charset=utf-8'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='HaTo_'+o.text.replace(/\*\*|`/g,'').replace(/[^\wÄÖÜäöüß -]+/g,'').trim().slice(0,40).replace(/\s+/g,'_')+'.ics';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  toast('Kalenderdatei geladen – öffnen, dann übernimmt Outlook oder der Kalender den Termin mit Erinnerung um 9 Uhr')}
+
+/* ---------- Wochenrunde (geführt) ---------- */
+let RSTEP=0;let RSOME=false;
+document.addEventListener('toggle',e=>{if(e.target.id==='rsome')RSOME=e.target.open;else if(e.target.id==='somebox')LS.set('someOpen',e.target.open)},true);
+const roundWeek=()=>[5,6,0].includes(new Date().getDay())?addWeeks(wkey(today()),1):wkey(today());  // ab Freitag wird die nächste Woche geplant
+const RSTEPS=['Rückblick','Überfälliges','Entscheidungen','Eingang','Woche verteilen','Fertig'];
+function openRound(){if(!M)return;RSTEP=0;renderRound();const d=$('#round');if(!d.open)d.showModal()}
+function renderRound(){const d=$('#round');if(!M)return;
+  const T=today();const pk=roundWeek();const pw=fromKey(pk).w;const all=[...M.tasks,...M.decisions];const d7=addDays(T,-7);
+  const item=(o,acts)=>{const id=reg(o);return `<div class="ritem"><div><div title="${esc(o.text.replace(/\*\*|`/g,''))}">${md(shortTitle(o.text)||o.text)}</div><div class="meta">${metaFor(o)}</div></div><div class="ra">${acts(id,o)}</div></div>`};
+  const list=(arr,f,empty)=>arr.length?`<div class="rlist">${arr.map(f).join('')}</div>`:`<div class="empty">${empty}</div>`;
+  let intro='',body='';
+  if(RSTEP===0){const dn=M.done.filter(x=>x.date&&x.date>=d7).sort((a,b)=>b.date-a.date);
+    intro=`In den letzten 7 Tagen erledigt: <b>${dn.length}</b>.`;
+    body=list(dn,x=>`<div class="ritem"><div><div>${md(stripPrio(x.text))}</div><div class="meta"><span class="chip due">${fmt(x.date)}</span>${x.result?`<span class="chip">${esc(x.result)}</span>`:''}</div></div></div>`,'Nichts als erledigt eingetragen.')}
+  else if(RSTEP===1){const ov=all.filter(isOver).sort(byDue);
+    intro=`Überfällig: <b>${ov.length}</b>. Je Punkt: erledigt, in KW ${pw} schieben, nach „Irgendwann“ parken oder verwerfen.`;
+    body=list(ov,o=>item(o,(id,o)=>`${o.kind==='dec'?`<button class="btn sm" data-ract="decide" data-o="${id}">Entscheiden …</button>`:`<button class="btn sm" data-ract="done" data-o="${id}">Erledigt</button>`}<button class="btn sm pri" data-ract="move" data-o="${id}">→ KW ${pw}</button>${o.kind==='task'&&!o.rec?`<button class="btn sm" data-ract="some" data-o="${id}" title="Ohne Termin parken">Irgendwann</button>`:''}<button class="btn sm warn" data-ract="drop" data-o="${id}">Verwerfen</button>`),'Nichts überfällig.')}
+  else if(RSTEP===2){const ds=M.decisions.filter(o=>!isOver(o)).sort(byDue);
+    intro=`Offene Entscheidungen: <b>${ds.length}</b>. Ergebnis eintragen oder um eine Woche vertagen.`;
+    body=list(ds,o=>item(o,(id,o)=>`<input data-rin="${id}" placeholder="Ergebnis …" aria-label="Ergebnis"><button class="btn sm pri" data-ract="decideNow" data-o="${id}">Entscheiden</button><button class="btn sm" data-ract="shift" data-o="${id}">+1 Woche</button>`),'Keine offenen Entscheidungen.')}
+  else if(RSTEP===3){const ls=M.inbox.filter(i=>i.type==='line'),fs=M.inbox.filter(i=>i.type==='file');
+    intro=`Im Eingang: <b>${M.inbox.length}</b>. „Übernehmen“ öffnet den Eintrag als Aufgabe zum Einplanen.`;
+    body=list(ls,it=>{const id=reg(it);return `<div class="ritem"><div><div>${md(it.text)}</div><div class="meta">${it.date?`<span class="chip due">${esc(it.date)}</span>`:''}${it.by?`<span class="chip">${esc(it.by)}</span>`:''}${it.handy?'<span class="chip due">vom Handy</span>':''}</div></div><div class="ra"><button class="btn sm pri" data-act="take" data-o="${id}">Übernehmen …</button><button class="btn sm" data-ract="dropin" data-o="${id}">Streichen</button></div></div>`},'Schnellerfassung leer.')
+      +(fs.length?`<p class="note">${fs.length} Datei${fs.length>1?'en':''} im Eingang – im Reiter „Eingang“ ansehen oder von Claude einordnen lassen.</p>`:'')}
+  else if(RSTEP===4){const wk=all.filter(o=>o.due&&wkey(o.due)===pk&&!isOver(o)).sort(byDue);const cnt=l=>wk.filter(o=>o.lane===l).length;
+    intro=`KW ${pw} (${kwLabel(pk).split(' · ')[1]}): <b>${wk.length}</b> Punkte – Tobias ${cnt('T')}, Hannah ${cnt('H')}, Gemeinsam ${cnt('TH')}. Zuständigkeit antippen zum Ändern.`;
+    body=list(wk,o=>item(o,(id,o)=>[['T','Tobias'],['H','Hannah'],['TH','Beide']].map(([k,l])=>`<button class="btn sm${o.lane===k?' pri':''}" data-ract="who" data-w="${k}" data-o="${id}" aria-pressed="${o.lane===k}">${l}</button>`).join('')+`<button class="btn sm ghost" data-ract="shift" data-o="${id}" title="Eine Woche später">+1 Woche</button>`),`In KW ${pw} ist noch nichts geplant.`)
+      +`<div class="row" style="margin-top:10px"><button class="btn sm" data-ract="new">+ Aufgabe für KW ${pw}</button></div>`
+      +(()=>{const sm=M.tasks.filter(isSome).sort((a,b)=>a.prio-b.prio||a.pkey.localeCompare(b.pkey));return sm.length?`<details id="rsome" style="margin-top:12px"${RSOME?' open':''}><summary>Aus „Irgendwann“ holen · ${sm.length}</summary>${list(sm,o=>item(o,(id)=>`<button class="btn sm" data-ract="move" data-o="${id}">→ KW ${pw}</button>`),'')}</details>`:''})()}
+  else{const wk=all.filter(o=>o.due&&wkey(o.due)===pk);
+    intro='Die Woche steht.';
+    body=`<div class="rlist"><div class="ritem"><div>KW ${pw}: <b>${wk.length}</b> Punkte geplant · Tobias ${wk.filter(o=>o.lane==='T').length} · Hannah ${wk.filter(o=>o.lane==='H').length} · Gemeinsam ${wk.filter(o=>o.lane==='TH').length}</div></div>
+      <div class="ritem"><div>Noch überfällig: <b>${all.filter(isOver).length}</b> · offene Entscheidungen: <b>${M.decisions.length}</b> · im Eingang: <b>${M.inbox.length}</b></div></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" data-ract="report">Wochenbericht kopieren</button></div>`}
+  d.innerHTML=`<div class="dlg-h"><h3>Wochenrunde · Planung KW ${pw}</h3><button type="button" class="iconbtn" data-rclose aria-label="Schließen">✕</button></div>
+  <div class="steps" aria-hidden="true">${RSTEPS.slice(0,5).map((s,i)=>`<span class="${i<=RSTEP?'on':''}" title="${s}"></span>`).join('')}</div>
+  <div class="dlg-b"><div class="step-t">${RSTEP<5?`Schritt ${RSTEP+1} von 5 · `:''}${RSTEPS[RSTEP]}</div><p style="margin:0">${intro}</p>${body}</div>
+  <div class="dlg-f">${RSTEP>0&&RSTEP<5?'<button type="button" class="btn" data-ract="back">Zurück</button>':''}<button type="button" class="btn pri" data-ract="${RSTEP<5?'next':'finish'}">${RSTEP<4?'Weiter':RSTEP===4?'Abschließen':'Fertig'}</button></div>`}
+$('#round').addEventListener('click',async e=>{
+  if(e.target.closest('[data-rclose]')){$('#round').close();return}
+  const b=e.target.closest('[data-ract]');if(!b)return;const a=b.dataset.ract;const o=b.dataset.o!=null?OBJ[+b.dataset.o]:null;const pk=roundWeek();
+  if(a==='next'){RSTEP=Math.min(5,RSTEP+1);renderRound()}
+  else if(a==='back'){RSTEP=Math.max(0,RSTEP-1);renderRound()}
+  else if(a==='finish'){$('#round').close();weekSel=pk;location.hash='woche';render()}
+  else if(a==='done')await completeTask(o,doneResult(''));
+  else if(a==='decide')openDecide(o);
+  else if(a==='some'){const c=[...o.cells];c[3]='irgendwann';await run('Nach „Irgendwann“ geparkt',[op.replace(o,c)])}
+  else if(a==='drop'){if(!confirm(dropMsg(o)))return;await run('Verworfen',[op.done(o,'verworfen'+(meName()?` (${meName()})`:''))])}
+  else if(a==='move'){const c=[...o.cells];const {y,w}=fromKey(pk);c[3]=fmt(weekSunday(y,w));await run('In KW '+w+' geschoben',[op.replace(o,c)])}
+  else if(a==='shift'){const c=[...o.cells];const base=o.due&&!isOver(o)?o.due:(()=>{const {y,w}=fromKey(pk);return weekSunday(y,w)})();const nd=addDays(base,7);c[3]=fmt(nd);await run('Auf KW '+isoWeek(nd).w+' verschoben',[op.replace(o,c)])}
+  else if(a==='decideNow'){const inp=$(`[data-rin="${b.dataset.o}"]`,$('#round'));const r=(inp&&inp.value||'').replace(/\s+/g,' ').trim();if(!r){if(inp)inp.focus();toast('Bitte das Ergebnis eintragen.');return}await run('Entscheidung eingetragen',[op.decide(o,r)])}
+  else if(a==='dropin')await run('Gestrichen',[op.inboxLine(o)]);
+  else if(a==='who'){const k=b.dataset.w;const c=[...o.cells];c[2]=whoCell({T:k==='T'||k==='TH',H:k==='H'||k==='TH'});if(c[2]===o.cells[2])return;await run('Zuständigkeit geändert',[op.replace(o,c)])}
+  else if(a==='new')openEdit(null,{kind:'task',weeksKey:pk});
+  else if(a==='report'){const t=weekReport();try{await navigator.clipboard.writeText(t);toast('Wochenbericht kopiert – z. B. in WhatsApp oder E-Mail einfügen')}catch(err){prompt('Wochenbericht (kopieren):',t)}}
+});
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',e=>{const tg=e.target.closest('[data-tog]');if(tg){const k=tg.dataset.tog;tg.classList.toggle('shut');if(tg.classList.contains('shut'))SHUT.add(k);else SHUT.delete(k);tg.setAttribute('aria-expanded',String(!SHUT.has(k)));LS.set('shut',[...SHUT]);return}
+  const li=e.target.closest('li.task[data-row]');if(!li||e.target.closest('button,a,input,select,textarea,.tdet'))return;toggleRow(li)});
+function toggleRow(li,force){const o=OBJ[+li.dataset.row];const open=force!=null?force:!li.classList.contains('open');
+  $$('li.task.open').forEach(x=>{if(x!==li){x.classList.remove('open');x.setAttribute('aria-expanded','false');const d=x.querySelector('.tdet');if(d)d.hidden=true}});
+  li.classList.toggle('open',open);li.setAttribute('aria-expanded',String(open));const d=li.querySelector('.tdet');if(d)d.hidden=!open;OPENK=open?okey(o):null}
+document.addEventListener('keydown',e=>{if($('#dlg').open||$('#round').open||e.target.closest('input,textarea,select'))return;
+  if(e.key==='Escape'){const li=$('li.task.open');if(li){e.preventDefault();toggleRow(li,false)}}
+  else if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-tog]')){e.preventDefault();e.target.click()}});
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;const o=a.dataset.o!=null?OBJ[+a.dataset.o]:null;
+  if(act==='done')await completeTask(o,doneResult(''));
+  else if(act==='some'){const c=[...o.cells];c[3]='irgendwann';await run('Nach „Irgendwann“ geparkt',[op.replace(o,c)])}
+  else if(act==='ics')downloadIcs(o);
+  else if(act==='pull'){const k=+a.dataset.k;const {y,w}=fromKey(k);const c=[...o.cells];c[3]=fmt(weekSunday(y,w));await run('In KW '+w+' geholt',[op.replace(o,c)])}
+  else if(act==='decide')openDecide(o);
+  else if(act==='edit')openEdit(o);
+  else if(act==='shift'){const c=[...o.cells];const base=o.due&&!isOver(o)?o.due:(()=>{const {y,w}=isoWeek(today());return weekSunday(y,w)})();c[3]=fmt(addDays(base,7));await run('Auf KW '+isoWeek(addDays(base,7)).w+' verschoben',[op.replace(o,c)])}
+  else if(act==='wk'){const n=+a.dataset.n;weekSel=n===0?wkey(today()):addWeeks(weekSel||wkey(today()),n);render()}
+  else if(act==='pf'){projFilter=a.dataset.f;LS.set('projFilter',projFilter);render()}
+  else if(act==='new'||act==='newdec'){const p=M.projects.find(x=>x.key===a.dataset.p);openEdit(null,{kind:act==='newdec'?'dec':'task',file:p&&p.kind==='sub'?p.file:'00_Steuerung/BACKLOG.md',bereich:p&&p.kind==='theme'?p.name:''})}
+  else if(act==='report'){const t=weekReport();try{await navigator.clipboard.writeText(t);toast('Wochenbericht kopiert – z. B. in WhatsApp oder E-Mail einfügen')}catch(err){prompt('Wochenbericht (kopieren):',t)}}
+  else if(act==='print')window.print();
+  else if(act==='copy'){try{await navigator.clipboard.writeText(a.dataset.text);toast('Kopiert')}catch(err){}}
+  else if(act==='take'){const raw=o.text.replace(/^(Idee|Projekt|Notiz|Aufgabe):\s*/i,'');const fm=/\(für (Tobias|Hannah|beide)\)\s*$/.exec(raw);const q=parseQuick(raw.replace(/\s*\(für (Tobias|Hannah|beide)\)\s*$/,''),{},new Set());const pr=presetFromQuick(q,quickTarget(q));
+    if(!q.who&&fm)pr.who=fm[1]==='Tobias'?{T:true}:fm[1]==='Hannah'?{H:true}:{T:true,H:true};openEdit(null,{...pr,source:`${o.date} · ${o.by}`,inboxItem:o})}
+  else if(act==='newwk')openEdit(null,{kind:'task',weeksKey:+a.dataset.k});
+  else if(act==='drop'){await run('Gestrichen',[op.inboxLine(o)])}
+  else if(act==='takefile'){let t='';try{t=(await fileText(o))||''}catch(err){}openEdit(null,{text:(t.split('\n').find(l=>l.trim())||o.name).slice(0,300),source:o.path,kind:'task'})}
+  else if(act==='open'){const f=await o.handle.getFile();const u=URL.createObjectURL(f);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  else if(act==='delfile'){if(!confirm(`${o.path} endgültig löschen?\n(Nur, wenn der Inhalt übernommen oder nicht mehr nötig ist.)`))return;try{await FS.remove(o.path);UNDO=null;await reload();toast('Datei gelöscht')}catch(err){toast('Löschen nicht möglich: '+err.message)}}
+  else if(act==='cell'){const p=M.projects.find(x=>x.key===a.dataset.k);location.hash='p/'+encodeURIComponent(p.key)}
+  else if(act==='clearq'){$('#q').value='';render()}
+  else if(act==='round')openRound();
+  else if(act==='pjf'){pjFilter=a.dataset.f;LS.set('pjFilter',pjFilter);render()}
+  else if(act==='wf'){wkFilter=a.dataset.f;LS.set('wkFilter',wkFilter);render()}
+});
+$('#dlg').addEventListener('click',e=>{if(e.target.closest('[data-close]'))$('#dlg').close()});
+$('#toast-undo').onclick=()=>{$('#toast').classList.remove('show');undoLast()};
+$('#me').onclick=e=>{const b=e.target.closest('button');if(!b)return;LS.set('me',LS.get('me','')===b.dataset.me?'':b.dataset.me);render()};
+$('#btn-reload').onclick=()=>reload(true);
+$('#btn-help').onclick=openHelp;
+/* Schnee (0.11): Leinwand hinter dem Inhalt; Wahl je Gerät in LS 'snow'; Standard an, außer bei „Bewegung reduzieren“ */
+(function(){
+  const cv=$('#snow'),cx=cv.getContext('2d'),btn=$('#btn-snow');
+  const rm=matchMedia('(prefers-reduced-motion: reduce)');
+  let on=LS.get('snow',!rm.matches),W=0,H=0,fl=[],run=false,col='#9cc3ea';
+  function size(){const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);cv.style.color='var(--flake)';col=getComputedStyle(cv).color||'#9cc3ea'}
+  function mk(y){return{x:Math.random()*W,y:y==null?Math.random()*H:y,r:1+Math.random()*2.4,v:.3+Math.random()*.9,d:Math.random()*6.28,a:.35+Math.random()*.5}}
+  function init(){size();fl=Array.from({length:Math.round(Math.min(90,W*H/14000))},()=>mk())}
+  function tick(){if(!run)return;cx.clearRect(0,0,W,H);cx.fillStyle=col;
+    for(const f of fl){f.y+=f.v;f.d+=.012;f.x+=Math.sin(f.d)*.35;if(f.y>H+4)Object.assign(f,mk(-4));cx.globalAlpha=f.a;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}
+    requestAnimationFrame(tick)}
+  function apply(){btn.setAttribute('aria-pressed',on?'true':'false');btn.title=on?'Schnee ausschalten':'Schnee einschalten';
+    const go=on&&!document.hidden;if(go&&!run){if(!fl.length)init();run=true;requestAnimationFrame(tick)}
+    if(!go){run=false;cx.clearRect(0,0,W,H)}cv.hidden=!on}
+  btn.onclick=()=>{on=!on;LS.set('snow',on);apply()};
+  addEventListener('resize',()=>{if(fl.length)init()});
+  document.addEventListener('visibilitychange',apply);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',size);
+  apply();
+})();
+let qT;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(render,150)});
+$('#capture').onsubmit=async e=>{e.preventDefault();const v=$('#cap').value.trim();if(!v)return;await quickSave([v])};
+$('#cap').addEventListener('input',capPreview);
+$('#cap').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.shiftKey){e.preventDefault();const v=$('#cap').value.trim();if(!v||!M)return;const q=parseQuick(v,capCtx());openEdit(null,presetFromQuick(q,quickTarget(q)));$('#cap').value='';capIgnore.clear();capPreview()}
+  else if(e.key==='Escape'){$('#cap').value='';capIgnore.clear();capPreview();$('#cap').blur()}});
+$('#cap').addEventListener('paste',e=>{const tx=(e.clipboardData||window.clipboardData).getData('text')||'';if(!/\n/.test(tx.trim()))return;e.preventDefault();const lines=tx.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(confirm(`${lines.length} Zeilen als ${lines.length} Einträge erfassen?`))quickSave(lines)});
+$('#capprev').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ign){capIgnore.add(b.dataset.ign)}else if(b.dataset.unign){capIgnore.delete(b.dataset.unign)}else if(b.dataset.sug){const c=$('#cap');c.value=c.value.replace(/#([^\s#@!,;]*)$/,'#'+b.dataset.sug+' ')}
+  capPreview();$('#cap').focus()});
+document.addEventListener('submit',async e=>{if(e.target.id!=='capture2')return;e.preventDefault();const art=($('#cap2-art [aria-pressed="true"]')||{}).dataset?.art||'Aufgabe';const fr=($('#cap2-for [aria-pressed="true"]')||{dataset:{}}).dataset.for;
+  const items=$('#cap2').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!items.length)return;
+  const steps=items.map(t=>op.capture(`${art!=='Aufgabe'?art+': ':''}${t}${fr?` (für ${fr})`:''}`));await run(items.length>1?items.length+' Einträge erfasst':'Erfasst',steps)});
+document.addEventListener('click',e=>{const b=e.target.closest('#cap2-art button,#cap2-for button');if(!b)return;const grp=b.parentElement;const was=b.getAttribute('aria-pressed')==='true';$$('button',grp).forEach(x=>x.setAttribute('aria-pressed','false'));if(grp.id==='cap2-art'||!was)b.setAttribute('aria-pressed','true')});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||$('#dlg').open||$('#round').open){if(e.key==='Escape'&&e.target.id==='q'){e.target.value='';render();e.target.blur()}return}
+  if(e.key==='n'||e.key==='N'){e.preventDefault();$('#cap').focus()}else if(e.key==='/'){e.preventDefault();$('#q').focus()}});
+window.addEventListener('hashchange',setRoute);
+window.addEventListener('focus',()=>{if(LOADED&&Date.now()-lastLoad>20000&&!busy())reload()});
+const busy=()=>$('#dlg').open||$('#round').open||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('main textarea,main input'))||!!($('#cap2')&&$('#cap2').value.trim());
+setInterval(()=>{if(LOADED&&document.visibilityState==='visible'&&!busy()&&Date.now()-lastLoad>120000)reload()},30000);
+
+/* ---------- Start und Verbindung ---------- */
+let lastLoad=0;
+async function reload(manual=false){if(!FS.root)return;try{M=await loadAll();LOADED=true;lastLoad=Date.now();render();if(manual)toast('Neu geladen')}catch(e){console.error(e);showConnect(null,e.message)}}
+const _render=render;render=function(){_render();if($('#cap')&&$('#cap').value.trim())capPreview();if(M&&route.v==='eingang'&&!$('#q').value.trim())fillPreviews();if(M&&$('#round').open)renderRound()};
+function showConnect(handle,err){$('#top').hidden=true;
+  $('#main').innerHTML=`<div class="connect"><div><h1>HaTo Kommandozentrale</h1><div class="muted">Projektmanagement für HaTo_Projekte – direkt auf den Dateien im privaten Repo menges-family/hato-projekte.</div></div>
+  <section class="box"><div class="box-b"><form id="c-form" autocomplete="off">
+  <ol><li>Wer arbeitet hier? <span class="seg" id="c-me"><button type="button" data-p="T" aria-pressed="${LS.get('me','')==='T'}">Tobias</button><button type="button" data-p="H" aria-pressed="${LS.get('me','')==='H'}">Hannah</button></span></li>
+  <li>Persönlichen GitHub-Schlüssel einfügen (einmal pro Gerät; derselbe wie in der Handy-App):<div class="row" style="margin-top:6px"><input id="c-tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="Persönlicher GitHub-Schlüssel" style="flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font-size:1rem"><button class="btn pri" id="c-go" type="submit">Anmelden</button></div></li></ol>
+  <details class="small muted"><summary>Wo bekomme ich den Schlüssel?</summary>GitHub → Profilbild → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token · Resource owner <b>menges-family</b> · Repository access: nur <b>hato-projekte</b> · Permissions → Contents: <b>Read and write</b> · Ablauf 1 Jahr. Im Passwort-Manager speichern.</details>
+  </form>
+  ${err?`<div class="err">${esc(err)}</div>`:''}
+  <p class="note">Hier liegen keine Projektdaten. Der Browser merkt sich nur deinen Schlüssel und wer am Gerät arbeitet. Abmelden: Hilfe (?) → Abmelden.</p>
+  </div></section></div>`;
+  $('#c-me').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;LS.set('me',b.dataset.p);$$('#c-me button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(typeof syncMe==='function')syncMe()};
+  $('#c-form').onsubmit=async e=>{e.preventDefault();const tk=$('#c-tok').value.trim();if(!LS.get('me','')){showConnect(null,'Bitte zuerst auswählen, wer hier arbeitet.');return}
+    if(!tk){showConnect(null,'Bitte den Schlüssel einfügen.');return}$('#c-go').disabled=true;$('#c-go').textContent='Prüfe …';const er=await FS.check(tk);
+    if(er){showConnect(null,er);return}LS.set('gh.token',tk);await connect()}}
+async function pickFolder(){showConnect(null)}
+async function connect(){FS.root={name:'menges-family/hato-projekte'};
+  try{M=await loadAll()}catch(e){FS.root=null;if(e.status===401)LS.set('gh.token',null);showConnect(null,e.message);return}
+  LOADED=true;lastLoad=Date.now();$('#top').hidden=false;if(typeof syncMe==='function')syncMe();setRoute()}
+async function boot(){if(FS.tok()&&LS.get('me','')){await connect();return}showConnect(null)}
+window.HaTo={connect,reload,get model(){return M}};
+if(!window.HATO_NO_BOOT)boot();
+</script>
+</body>
+</html>
