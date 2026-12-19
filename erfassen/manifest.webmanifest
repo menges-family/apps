@@ -1,13 +1,29 @@
 {
   "name": "HaTo Erfassen",
-  "short_name": "HaTo",
+  "short_name": "Erfassen",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#185FA5",
   "icons": [
-    {"src": "../shared/logos/erfassen-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "../shared/logos/erfassen-512.png", "sizes": "512x512", "type": "image/png"}
+    {
+      "src": "../shared/logos/erfassen-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../shared/logos/erfassen-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../shared/logos/erfassen-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

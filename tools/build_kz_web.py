@@ -122,7 +122,7 @@ rep('<style>', '<link rel="stylesheet" href="../shared/hato.css">\n<style>')
 # 8) Abstand zum Rand wie in allen HaTo Apps (mindestens 20 px, auf dem Handy mit Rand der Kamera-Aussparung)
 for sel in ['.wrap{max-width:1240px;margin:0 auto;padding:0 18px 48px}','.bar1{max-width:1240px;margin:0 auto;padding:10px 18px 8px;','.capture{max-width:1240px;margin:0 auto;padding:0 18px 10px;','nav.tabs{max-width:1240px;margin:0 auto;padding:0 18px;']:
     rep(sel, sel.replace(' 18px',' var(--sx)'))
-rep("<title>HaTo Kommandozentrale</title>", "<title>HaTo Kommandozentrale</title>\n<link rel=\"icon\" href=\"../shared/logos/kommandozentrale.svg\" type=\"image/svg+xml\">\n<link rel=\"apple-touch-icon\" href=\"../shared/logos/kommandozentrale-180.png\">")
+rep("<title>HaTo Kommandozentrale</title>", "<title>HaTo Kommandozentrale</title>\n<link rel=\"icon\" href=\"../shared/logos/kommandozentrale.svg?v=2\" type=\"image/svg+xml\">\n<link rel=\"apple-touch-icon\" href=\"../shared/logos/kommandozentrale-180.png?v=2\">\n<link rel=\"manifest\" href=\"manifest.webmanifest\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-title\" content=\"Kommando\">\n<meta name=\"theme-color\" content=\"#0C447C\">")
 rep('<div class="brand"><b>HaTo Kommandozentrale</b>', '<div class="brand"><img src="../shared/logos/kommandozentrale.svg" alt="" style="width:32px;height:32px;border-radius:8px;vertical-align:middle;margin-right:8px"><b>HaTo Kommandozentrale</b>')
 rep("const VERSION='", "const VERSION='web-")
 open(dst, 'w', encoding='utf-8').write(t)
