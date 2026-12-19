@@ -122,6 +122,13 @@ async function undo(step,message){const cur=await readDoc(step.path);
   if(step.before===null){await gh(`${repoPath()}/contents/${encPath(step.path)}`,{method:'DELETE',body:{message,sha:cur.sha,branch:await branch()}});return}
   await writeText(step.path,step.before,{sha:cur.sha,bom:step.bom,message})}
 
+/* Binärdateien (z. B. Fotos) */
+async function readBytes(path){let r;try{r=await gh(`${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(await branch())}`)}catch(e){if(e.status===404)return null;throw e}
+  if(!r.content&&r.sha){const bl=await gh(`${repoPath()}/git/blobs/${r.sha}`);return{bytes:b64ToBytes(bl.content),sha:r.sha}}return{bytes:b64ToBytes(r.content),sha:r.sha}}
+async function writeBytes(path,bytes,message){let sha=null;try{const r=await gh(`${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(await branch())}`);sha=r.sha}catch(e){if(e.status!==404)throw e}
+  const r=await gh(`${repoPath()}/contents/${encPath(path)}`,{method:'PUT',body:{message,content:bytesToB64(bytes),branch:await branch(),...(sha?{sha}:{})}});return r.content.sha}
+async function removeFile(path,message){const r=await gh(`${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(await branch())}`);await gh(`${repoPath()}/contents/${encPath(path)}`,{method:'DELETE',body:{message,sha:r.sha,branch:await branch()}})}
+
 /* ---------- Projektdaten laden ---------- */
 const SUB_BL=/^06_Teilprojekte\/(SUB-\d\d)[^/]*\/00_Steuerung\/BACKLOG\.md$/;
 async function loadTasks(){
@@ -175,6 +182,6 @@ function snow(canvas,btn){
   addEventListener('resize',()=>{if(fl.length)init()});document.addEventListener('visibilitychange',apply);
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',size);apply()}
 
-window.HATO={VERSION,CFG,PEOPLE,CAPTURE_FILE,LS,pad,today,fmt,fmtShort,WD,isoWeek,weekMonday,weekSunday,wkey,fromKey,addWeeks,addDays,
+window.HATO={splitRow,makeRow,findHeading,sectionEnd,findTable,tree,readBytes,writeBytes,removeFile,VERSION,CFG,PEOPLE,CAPTURE_FILE,LS,pad,today,fmt,fmtShort,WD,isoWeek,weekMonday,weekSunday,wkey,fromKey,addWeeks,addDays,
   LANES,recLabel,nextDue,dueLabel,isOver,headline,stripRec,stripPrio,GHError,Stale,checkToken,readDoc,mutate,undo,loadTasks,completeTask,parseCapture,capture,removeCapture,snow};
 })();

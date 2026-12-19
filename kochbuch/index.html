@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kochbuch">
+<meta name="theme-color" content="#B5583A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+<link rel="stylesheet" href="../shared/hato.css">
+<title>HaTo Kochbuch</title>
+<style>
+/* Thema „warm“ (Konzept SUB-13): gleiche Bausteine aus shared/hato.css, nur andere Farben */
+:root{--c-primary:#B5583A;--c-on-primary:#fff;--c-accent:light-dark(#A24E33,#E39A7E);--c-on-accent:light-dark(#fff,#2a140c);--c-accent-2:light-dark(#E2A58C,#B96A50);--c-strong:light-dark(#6E3320,#F2C8B6);--c-teal:light-dark(#5F7A52,#9DBB8E);
+  --c-soft:light-dark(#F3E3D8,#3A2620);--c-soft-ink:light-dark(#5A2A1A,#F3D9CC);--c-bg:light-dark(#FFFDF9,#1E1915);--c-surface:light-dark(#F6EFE6,#26201B);--c-surface-2:light-dark(#EFE5D8,#2E2620);--c-line:light-dark(#E7DDD0,#3D332B);
+  --c-ink:light-dark(#3A2E26,#F1E9E1);--c-ink-2:light-dark(#4d3f35,#e3d8cd);--c-muted:light-dark(#7A6A5D,#B7A898);--c-flake:light-dark(#d9c3ad,#ffffff);
+  --sage:light-dark(#5F7A52,#9DBB8E);--sage-soft:light-dark(#E4ECDD,#26301F);--sage-ink:light-dark(#3E5434,#d5e6c9);--no:light-dark(#A33C2A,#F09A86);
+  --page:linear-gradient(180deg,#F6E7D8 0%,#FBF4EC 45%,#FFFDF9 100%);--serif:"Fraunces",Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--page:linear-gradient(180deg,#2A1F18 0%,#221B16 50%,#1E1915 100%)}}
+html,body{height:100%}body{overflow:hidden}
+.app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+.h-title h1,.serif{font-family:var(--serif);font-weight:600}
+.view{flex:1;overflow-y:auto;padding:14px var(--sx) 24px}
+.sec{font-size:12px;color:var(--c-muted);margin:16px 2px 6px;display:flex;justify-content:space-between;align-items:center}
+.sec:first-child{margin-top:4px}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1}
+.mut{color:var(--c-muted);font-size:13px}
+.small{font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--c-line);background:var(--c-bg);border-radius:999px;padding:5px 11px;font-size:13px;min-height:34px}
+.chip[aria-pressed=true]{background:var(--c-primary);color:#fff;border-color:var(--c-primary)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.card{background:var(--c-bg);border:1px solid var(--c-line);border-radius:16px;padding:12px 14px}
+.empty{color:var(--c-muted);font-size:14px;text-align:center;padding:16px}
+/* Heute */
+.hero{display:block;width:100%;text-align:left;border:0;background:var(--c-primary);color:#fff;border-radius:20px;padding:16px 18px}
+.hero h2{font-family:var(--serif);font-size:22px;margin:0}
+.hero p{margin:2px 0 10px;font-size:13px;opacity:.92}
+.hero .chip{background:#fff;color:var(--c-primary);border:0;min-height:28px}
+.match{display:flex;gap:10px;align-items:center;background:var(--sage-soft);color:var(--sage-ink);border-radius:14px;padding:10px 12px;margin-top:10px;border:0;width:100%;text-align:left}
+.meal{display:flex;gap:10px;align-items:center}
+.meal .tt{font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.strip button{border:1px dashed var(--c-line);background:var(--c-bg);border-radius:10px;padding:6px 0;font-size:12px;min-height:44px}
+.strip button.f{border:0;background:var(--sage-soft);color:var(--sage-ink)}
+.strip button.t{border:0;background:var(--c-primary);color:#fff}
+/* Rezepte */
+.search{width:100%;min-height:46px;border-radius:999px;border:1.5px solid var(--c-line);padding:10px 16px;background:var(--c-bg);font-size:16px}
+.rlist .r{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:10px 12px;min-height:60px}
+.av{width:44px;height:44px;border-radius:12px;background:var(--c-soft);color:var(--c-soft-ink);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:20px;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.rlist .t{font-weight:600}
+.fab{position:fixed;right:max(18px,calc(50vw - 320px + 18px));bottom:calc(74px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--c-primary);color:#fff;font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:3}
+/* Seiten (Rezept, Bearbeiten, Swipen) */
+.page{position:fixed;inset:0;z-index:6;background:var(--c-bg);background-image:var(--page);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.page .inner{flex:1;overflow-y:auto;padding:0 var(--sx) 28px;max-width:640px;margin:0 auto;width:100%}
+.page .ph{display:flex;align-items:center;gap:8px;padding:10px var(--sx);max-width:640px;margin:0 auto;width:100%}
+.photo{width:100%;aspect-ratio:16/10;border-radius:18px;background:var(--c-soft);display:flex;align-items:center;justify-content:center;color:var(--c-soft-ink);overflow:hidden;margin-bottom:12px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.rt{font-family:var(--serif);font-size:26px;margin:0 0 4px;line-height:1.2}
+.facts{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--c-muted);font-size:13px;margin:6px 0 10px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--c-line);border-radius:999px;overflow:hidden;background:var(--c-bg)}
+.stepper button{width:44px;height:40px;border:0;background:none;font-size:20px}
+.stepper b{min-width:28px;text-align:center}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{padding:8px 0;border-top:1px solid var(--c-line);display:flex;gap:10px}
+.ing li:first-child{border-top:0}
+.ing .q{min-width:76px;font-weight:600;color:var(--c-strong)}
+.grp{font-family:var(--serif);font-size:15px;margin:12px 0 2px}
+.steps{margin:0;padding-left:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 36px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;background:var(--c-soft);color:var(--c-soft-ink);font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.stars button{border:0;background:none;font-size:24px;color:var(--c-accent-2);padding:2px;min-width:36px;min-height:40px}
+.stars button.on{color:var(--c-primary)}
+label.f{display:block;font-size:13px;color:var(--c-muted);margin:12px 0 4px}
+.page textarea,.page input[type=text],.page input[type=number],.sheet textarea,.sheet input[type=text]{width:100%;border:1.5px solid var(--c-line);border-radius:12px;padding:10px 12px;background:var(--c-bg);font-size:16px}
+.page textarea,.sheet textarea{min-height:110px;resize:vertical;font-family:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Kochmodus */
+.cook{background:#15110e;color:#f4ece4;background-image:none}
+.cook .inner{display:flex;flex-direction:column;justify-content:center}
+.cook .st{font-size:clamp(22px,6vw,32px);line-height:1.35;font-family:var(--serif)}
+.cook .cing{margin-top:16px;color:#d9c6b5;font-size:17px;line-height:1.6}
+.cook .nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px var(--sx) calc(14px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;width:100%}
+.cook .h-btn--quiet{background:#2a221c;color:#f4ece4;border-color:#3d332b}
+.timer{display:inline-flex;gap:6px;align-items:center;margin:14px 8px 0 0;border:1px solid #5c4a3d;border-radius:999px;padding:8px 14px;background:#2a221c;color:#f4ece4;font-size:16px}
+.timer.run{background:#B5583A;border-color:#B5583A}
+/* Swipe */
+.deck{position:relative;flex:1;margin:8px var(--sx) 0;max-width:600px;align-self:center;width:calc(100% - 2*var(--sx));min-height:340px}
+.sc{position:absolute;inset:0 0 6px;background:var(--c-bg);border:1px solid var(--c-line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;touch-action:none;user-select:none;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.sc.back{transform:scale(.95) translateY(10px);opacity:.85}
+.sc .img{flex:1;min-height:150px;background:var(--c-soft);display:flex;align-items:center;justify-content:center;color:var(--c-soft-ink);font-family:var(--serif);font-size:56px;position:relative;overflow:hidden}
+.sc .img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.sc .body{padding:14px 16px 16px}
+.sc h3{font-family:var(--serif);font-size:22px;margin:0 0 4px;line-height:1.2}
+.stamp{position:absolute;top:18px;padding:4px 12px;border:3px solid;border-radius:10px;font-weight:800;font-size:22px;letter-spacing:.05em;opacity:0;z-index:2;background:rgba(255,255,255,.85)}
+.stamp.yes{left:16px;color:var(--sage);border-color:var(--sage);transform:rotate(-12deg)}
+.stamp.no{right:16px;color:var(--no);border-color:var(--no);transform:rotate(12deg)}
+.sbtns{display:flex;justify-content:center;align-items:center;gap:22px;padding:14px 0 calc(16px + env(safe-area-inset-bottom))}
+.rb{width:64px;height:64px;border-radius:50%;border:2px solid var(--no);background:var(--c-bg);color:var(--no);font-size:26px;display:flex;align-items:center;justify-content:center}
+.rb.yes{background:var(--sage);border-color:var(--sage);color:#fff}
+.rb.undo{width:46px;height:46px;font-size:18px;border:1px solid var(--c-line);color:var(--c-muted)}
+.rb:disabled{opacity:.4}
+.mov{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+.mov .h-dialog{text-align:center}
+.mov .big{width:76px;height:76px;border-radius:50%;background:var(--sage-soft);color:var(--sage);display:flex;align-items:center;justify-content:center;font-size:36px;margin:4px auto 10px}
+/* Woche */
+.wkh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.wkh b{font-family:var(--serif);font-size:20px;flex:1;text-align:center}
+.day{margin-top:10px}
+.day h4{margin:0 0 4px;font-size:13px;color:var(--c-muted);font-weight:600}
+.day.today h4{color:var(--c-primary)}
+.slot{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--c-line);background:var(--c-bg);border-radius:12px;padding:8px 12px;min-height:48px;margin-top:4px}
+.slot.e{border-style:dashed;color:var(--c-muted)}
+.slot .m{font-size:11px;color:var(--c-muted);width:46px;flex:none}
+.slot .rest{font-size:11px;color:var(--sage)}
+/* Einkauf */
+.it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:10px 12px;min-height:48px}
+.it i{width:22px;height:22px;border-radius:50%;border:2px solid var(--c-accent);flex:none}
+.it.da{color:var(--c-muted);text-decoration:line-through}
+.it.da i{background:var(--c-accent);box-shadow:inset 0 0 0 3px var(--c-bg)}
+.it .src{font-size:11px;color:var(--c-muted);text-decoration:none}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow input{flex:1;min-height:44px;border:1.5px solid var(--c-line);border-radius:12px;padding:8px 12px;background:var(--c-bg);font-size:16px}
+.addrow button{min-width:48px}
+.x{border:0;background:none;color:var(--c-muted);font-size:18px;min-width:40px;min-height:40px}
+/* Auswahl unten */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--c-bg);border-radius:20px 20px 0 0;padding:14px var(--sx) calc(18px + env(safe-area-inset-bottom));max-height:86dvh;overflow-y:auto;max-width:640px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.sheet h3{font-family:var(--serif);margin:2px 0 10px;font-size:19px}
+.shade{position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.35)}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--c-line);background:var(--c-bg);border-radius:12px;padding:10px 12px;min-height:48px;margin-top:6px}
+.opt .t{font-weight:600}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="app">
+<header class="h-header">
+  <div class="h-logo" aria-hidden="true">H</div>
+  <div class="h-title"><h1 id="h1">HaTo Kochbuch</h1><p id="sub"></p></div>
+  <button class="h-icon" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
+  <button class="h-pill" id="me">Wer?</button>
+</header>
+<main class="view" id="view" aria-live="polite"><p class="empty">Lädt …</p></main>
+<nav class="h-tabs" role="tablist" id="tabs">
+  <button role="tab" data-t="heute" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Heute</button>
+  <button role="tab" data-t="rezepte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5 2.5 2.5 0 0 0 6.5 24"/><path d="M8 7h7M8 11h5"/></svg>Rezepte</button>
+  <button role="tab" data-t="woche" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Woche</button>
+  <button role="tab" data-t="einkauf" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6.2"/></svg>Einkauf</button>
+</nav>
+</div>
+<div class="h-toast" id="toast" hidden role="status"><span id="toast-t"></span><button id="toast-u" hidden>Rückgängig</button></div>
+<div id="layer"></div>
+
+<div class="h-overlay" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lg-h">
+  <div class="h-dialog">
+    <div id="lg-1"><h2 id="lg-h">Wer nutzt dieses Gerät?</h2><p style="text-align:center">Wird hier gemerkt.</p><div class="two"><button class="h-btn h-btn--block" data-p="H">Hannah</button><button class="h-btn h-btn--block" data-p="T">Tobias</button></div></div>
+    <form id="lg-2" hidden autocomplete="off"><h2>Schlüssel eingeben</h2><p>Einmal pro Gerät: dein persönlicher GitHub-Schlüssel für das Repo hato-projekte (derselbe wie in den anderen HaTo Apps).</p>
+      <input class="h-input" id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Persönlicher GitHub-Schlüssel" style="margin-bottom:10px">
+      <p id="tok-err" role="alert" style="color:var(--c-err);font-size:13px;min-height:18px;margin:0 0 8px"></p>
+      <button class="h-btn h-btn--block" id="tok-go" type="submit">Prüfen und speichern</button></form>
+  </div>
+</div>
+
+<script src="../shared/hato.js"></script>
+<script src="rezept.js"></script>
+<script>
+(function(){
+'use strict';
+const H=window.HATO,R=window.REZEPT,$=i=>document.getElementById(i);
+const NAME={H:'Hannah',T:'Tobias'};const DIR='Kochbuch/';
+const F={plan:DIR+'Wochenplan.md',swipes:DIR+'Swipes.md',einkauf:DIR+'Einkauf.md',vorrat:DIR+'Vorrat.md'};
+let ME=H.LS.get('me',null);if(!NAME[ME])ME=null;
+const S={recipes:new Map(),ideas:new Map(),plan:[],swipes:[],shop:{},vorrat:[],grund:[],stamm:[],loaded:false};
+let TAB=H.LS.get('kb.tab','heute'),UNDO=null,toastT=null,WEEK=null,SHOPWEEK=null,QUERY='',TAGF='',SHOPSEG='einkauf';
+const IMG=new Map();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=H.pad,fmt=H.fmt,today=H.today;
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const deDate=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4})/.exec(s||'');return m?new Date(+m[3],+m[2]-1,+m[1]):null};
+const WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const planWeek=()=>{const t=today();const k=H.wkey(t);return [0,6].includes(t.getDay())?H.addWeeks(k,1):k};
+const wkLabel=k=>`KW ${H.fromKey(k).w}`;const wkId=k=>`${H.fromKey(k).y}-KW${pad(H.fromKey(k).w)}`;
+const weekDays=k=>{const {y,w}=H.fromKey(k);const m=H.weekMonday(y,w);return [0,1,2,3,4,5,6].map(i=>H.addDays(m,i))};
+
+/* ---------- Hinweise ---------- */
+function toast(msg,undo){clearTimeout(toastT);$('toast-t').textContent=msg;UNDO=undo||null;$('toast-u').hidden=!undo;$('toast').hidden=false;toastT=setTimeout(()=>{$('toast').hidden=true;UNDO=null},undo?7000:3200)}
+$('toast-u').onclick=async()=>{const u=UNDO;UNDO=null;$('toast').hidden=true;if(u)try{await u()}catch(e){toast(err(e))}};
+const err=e=>e&&e.stale?'Inzwischen woanders geändert – neu geladen, bitte nochmal.':(e&&e.status===401?'Schlüssel ungültig – bitte neu eingeben.':((e&&e.message)||'Fehler'));
+async function guard(fn){try{return await fn()}catch(e){console.error(e);if(e&&e.status===401){H.LS.set('gh.token',null);showLogin(2)}else{toast(err(e));if(e&&e.stale)await load()}}}
+
+/* ---------- Anmeldung ---------- */
+function showLogin(step){$('login').hidden=false;$('lg-1').hidden=step!==1;$('lg-2').hidden=step!==2}
+$('lg-1').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;ME=b.dataset.p;H.LS.set('me',ME);$('me').textContent=NAME[ME];if(H.LS.get('gh.token','')){$('login').hidden=true;load()}else showLogin(2)};
+$('lg-2').onsubmit=async e=>{e.preventDefault();const t=$('tok').value.trim();$('tok-err').textContent='';if(!/^(github_pat_|ghp_)\w{20,}$/.test(t)){$('tok-err').textContent='Das sieht nicht wie ein GitHub-Schlüssel aus.';return}
+  $('tok-go').disabled=true;const r=await H.checkToken(t);$('tok-go').disabled=false;if(!r.ok){$('tok-err').textContent=r.msg;return}H.LS.set('gh.token',t);$('tok').value='';$('login').hidden=true;load()};
+$('me').onclick=()=>sheet(`<h3>Einstellungen</h3><button class="opt" data-a="who"><span class="t">Person wechseln</span><span class="mut grow" style="text-align:right">${esc(NAME[ME]||'')}</span></button><button class="opt" data-a="reload"><span class="t">Neu laden</span></button><button class="opt" data-a="out"><span class="t">Abmelden</span><span class="mut">Schlüssel vom Gerät löschen</span></button><p class="mut small" style="text-align:center;margin-top:12px">HaTo Kochbuch 1.0 · Daten im Repo hato-projekte, Ordner Kochbuch</p>`,{
+  who:()=>{closeSheet();showLogin(1)},reload:()=>{closeSheet();load()},out:()=>{if(confirm('Schlüssel von diesem Gerät löschen?')){H.LS.set('gh.token',null);closeSheet();showLogin(2)}}});
+
+/* ---------- Laden ---------- */
+const tableRows=(doc,re)=>{if(!doc)return[];const t=H.findTable(doc.lines,re);return t?t.rows.map(r=>r.cells):[]};
+const linkSlug=s=>{const m=/\]\(Rezepte\/([^)]+)\.md\)/.exec(s||'');return m?m[1]:null};
+async function load(){if(!ME){showLogin(1);return}if(!H.LS.get('gh.token','')){showLogin(2);return}
+  try{const paths=await H.tree();const rp=paths.filter(p=>/^Kochbuch\/Rezepte\/[^/]+\.md$/.test(p)),ip=paths.filter(p=>/^Kochbuch\/Ideen\/[^/]+\.md$/.test(p));
+    const [plan,sw,ek,vr]=await Promise.all([F.plan,F.swipes,F.einkauf,F.vorrat].map(p=>H.readDoc(p).catch(()=>null)));
+    const docs=[];const all=[...rp.map(p=>['r',p]),...ip.map(p=>['i',p])];for(let i=0;i<all.length;i+=10)docs.push(...await Promise.all(all.slice(i,i+10).map(([k,p])=>H.readDoc(p).then(d=>[k,p,d]).catch(()=>[k,p,null]))));
+    S.recipes=new Map();S.ideas=new Map();
+    for(const [k,p,d] of docs){if(!d)continue;const slug=p.split('/').pop().replace(/\.md$/,'');const r=R.parse(d.text);r.slug=slug;r.path=p;r.idea=k==='i';(k==='r'?S.recipes:S.ideas).set(slug,r)}
+    S.plan=tableRows(plan,/^## Einträge/).filter(c=>c[0]).map(c=>({date:deDate(c[0]),meal:c[1]||'Abend',entry:c[2]||'',slug:linkSlug(c[2]),portions:+c[3]||2,note:c[4]||'',raw:c}));
+    S.swipes=tableRows(sw,/^## Einträge/).filter(c=>c[0]).map(c=>({week:c[0],who:c[1],slug:c[2],ans:c[3]}));
+    S.shop={};if(ek)ek.lines.forEach((l,i)=>{const m=/^## (\d{4}-KW\d\d)/.exec(l);if(m)S.shop[m[1]]=tableRows(ek,new RegExp('^## '+m[1])).map(c=>({art:c[0],menge:c[1]||'',src:c[2]||'',status:c[3]||''}))});
+    S.vorrat=tableRows(vr,/^## Vorrat/).filter(c=>c[0]).map(c=>({name:c[0],menge:c[1]||''}));S.grund=tableRows(vr,/^## Grundzutaten/).map(c=>c[0]).filter(Boolean);S.stamm=tableRows(vr,/^## Stammartikel/).map(c=>c[0]).filter(Boolean);
+    S.loaded=true;render()}catch(e){console.error(e);if(e.status===401){H.LS.set('gh.token',null);showLogin(2)}else $('view').innerHTML=`<p class="empty">Konnte nicht laden: ${esc(err(e))}</p><p style="text-align:center"><button class="h-btn" onclick="location.reload()">Nochmal</button></p>`}}
+
+/* ---------- Schreiben ---------- */
+const who=()=>NAME[ME]||'?';
+async function editTable(path,re,fn,msg,create){return H.mutate(path,doc=>{let t=H.findTable(doc.lines,re);if(!t){if(!create)throw new Error('Tabelle fehlt in '+path);create(doc);t=H.findTable(doc.lines,re)}return fn(doc,t)},{create:!!create,message:`${msg} (${who()}, Kochbuch)`})}
+const standLine=doc=>{const i=doc.lines.findIndex(l=>/^\*\*Stand:\*\*/.test(l));if(i>=0)doc.lines[i]=`**Stand:** ${fmt(today())}`};
+const recLink=r=>`[${r.title.replace(/[\[\]|]/g,'')}](Rezepte/${r.slug}.md)`;
+async function saveRecipe(r,msg){r.path=(r.idea?DIR+'Ideen/':DIR+'Rezepte/')+r.slug+'.md';const text=R.serialize(r);return H.mutate(r.path,doc=>{const L=text.split('\n');doc.lines=L;if(!doc.sha)doc.eol='\n'},{create:true,message:`${msg}: ${r.title} (${who()}, Kochbuch)`})}
+function uniqueSlug(title){let s=R.slugify(title),n=2;while(S.recipes.has(s)||S.ideas.has(s))s=R.slugify(title)+'-'+(n++);return s}
+
+/* ---------- Ansichten ---------- */
+function render(){if(!S.loaded)return;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===TAB)));
+  const v=$('view');const fn={heute:vHeute,rezepte:vRezepte,woche:vWoche,einkauf:vEinkauf}[TAB]||vHeute;v.innerHTML=fn();bind(v);loadImgs(v);
+  $('sub').textContent={heute:WDL[new Date().getDay()]+', '+H.fmtShort(new Date()),rezepte:S.recipes.size+' Rezepte',woche:'Mittag und Abend',einkauf:'aus dem Wochenplan'}[TAB]}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;H.LS.set('kb.tab',TAB);$('view').scrollTop=0;render()};
+const recipeOf=e=>e&&e.slug?S.recipes.get(e.slug):null;
+const entryTitle=e=>{const r=recipeOf(e);return r?r.title:String(e.entry||'').replace(/\[([^\]]+)\]\([^)]*\)/,'$1')};
+const planOn=(d,meal)=>S.plan.find(e=>e.date&&iso(e.date)===iso(d)&&e.meal===meal);
+const timeTxt=r=>r.total?r.total+' min':(r.active?r.active+' min':'');
+function av(r){const ph=r&&r.photo;return `<span class="av"${ph?` data-img="${esc(DIR+ph)}"`:''}>${esc((r&&r.title||'?').charAt(0))}</span>`}
+function matches(k){const w=wkId(k);const yes={};S.swipes.filter(s=>s.week===w&&s.ans==='ja').forEach(s=>{(yes[s.slug]=yes[s.slug]||new Set()).add(s.who)});
+  const planned=new Set(S.plan.filter(e=>e.date&&H.wkey(e.date)===k).map(e=>e.slug));return Object.keys(yes).filter(s=>yes[s].size>=2&&S.recipes.has(s)&&!planned.has(s))}
+function lastCookedOf(r){const ds=S.plan.filter(e=>e.slug===r.slug&&e.date&&e.date<=today()).map(e=>e.date);const lc=deDate(r.lastCooked);if(lc)ds.push(lc);return ds.length?new Date(Math.max(...ds)):null}
+
+function vHeute(){const t=today();const k=planWeek();const mt=matches(k);const deckR=deckRecipes().length,deckI=deckIdeas().length;
+  const meals=['Mittag','Abend'].map(m=>{const e=planOn(t,m);if(!e)return `<button class="slot e" data-a="plan" data-d="${iso(t)}" data-m="${m}"><span class="m">${m}</span>+ einplanen</button>`;
+    const r=recipeOf(e);return `<div class="card meal" style="margin-top:6px">${av(r)}<div class="grow"><div class="mut small">${m}</div><div class="tt">${esc(entryTitle(e))}</div>${r?`<div class="mut small">${esc(timeTxt(r))}${e.note?' · '+esc(e.note):''}</div>`:''}</div>${r?`<button class="h-btn" style="min-height:40px;padding:0 14px" data-a="cook" data-s="${r.slug}" data-p="${e.portions}">Kochen</button>`:''}</div>`}).join('');
+  const days=weekDays(H.wkey(t)).map(d=>{const f=['Mittag','Abend'].some(m=>planOn(d,m));const isT=iso(d)===iso(t);return `<button class="${isT?'t':f?'f':''}" data-a="gowk" aria-label="${WDL[d.getDay()]}${f?', geplant':''}">${H.WD[d.getDay()]}</button>`}).join('');
+  const lang=[...S.recipes.values()].map(r=>({r,lc:lastCookedOf(r)})).sort((a,b)=>(a.lc?a.lc.getTime():0)-(b.lc?b.lc.getTime():0)).slice(0,3);
+  return `<button class="hero" data-a="swipe"><h2>Was essen wir?</h2><p>Swipen und gemeinsam entscheiden · ${wkLabel(k)}</p><span class="chips"><span class="chip">Eure Rezepte · ${deckR}</span><span class="chip">Neue Ideen · ${deckI}</span></span></button>
+  ${mt.length?`<button class="match" data-a="matches"><span style="font-size:22px" aria-hidden="true">♥</span><span class="grow"><b>${mt.length} ${mt.length===1?'Match':'Matches'}</b><br><span class="small">${esc(mt.map(s=>S.recipes.get(s).title).join(', '))}</span></span><span aria-hidden="true">›</span></button>`:''}
+  <p class="sec">Heute</p>${meals}
+  <p class="sec">Diese Woche</p><div class="strip">${days}</div>
+  <p class="sec">Lange nicht gekocht</p><div class="h-list rlist">${lang.map(({r,lc})=>`<li><button class="r" data-a="open" data-s="${r.slug}">${av(r)}<span class="grow"><span class="t">${esc(r.title)}</span><br><span class="mut small">${lc?'zuletzt '+H.fmtShort(lc):'noch nie gekocht'}${timeTxt(r)?' · '+timeTxt(r):''}</span></span></button></li>`).join('')||'<li class="empty">Noch keine Rezepte.</li>'}</div>`}
+
+function allTags(){const c={};S.recipes.forEach(r=>r.tags.forEach(t=>c[t]=(c[t]||0)+1));return Object.keys(c).sort((a,b)=>c[b]-c[a])}
+function vRezepte(){const q=QUERY.toLowerCase();const list=[...S.recipes.values()].filter(r=>{if(TAGF==='≤ 30 min'&&!(r.total&&r.total<=30||r.active&&r.active<=30))return false;if(TAGF&&TAGF!=='≤ 30 min'&&!r.tags.includes(TAGF))return false;
+    if(!q)return true;return r.title.toLowerCase().includes(q)||r.tags.some(t=>t.toLowerCase().includes(q))||r.groups.some(g=>g.items.some(i=>i.name.toLowerCase().includes(q)))}).sort((a,b)=>a.title.localeCompare(b.title,'de'));
+  const tags=['≤ 30 min',...allTags()];
+  return `<input class="search" id="q" type="search" placeholder="Suchen: Titel, Zutat, Tag …" value="${esc(QUERY)}" aria-label="Rezepte suchen">
+  <div class="chips" style="margin:10px 0">${tags.map(t=>`<button class="chip" data-a="tag" data-v="${esc(t)}" aria-pressed="${TAGF===t}">${esc(t)}</button>`).join('')}</div>
+  <ul class="h-list rlist">${list.map(r=>`<li><button class="r" data-a="open" data-s="${r.slug}">${av(r)}<span class="grow"><span class="t">${esc(r.title)}</span><br><span class="mut small">${esc([timeTxt(r),...r.tags.slice(0,3)].filter(Boolean).join(' · '))}</span></span></button></li>`).join('')||'<li class="empty">Nichts gefunden.</li>'}</ul>
+  ${S.ideas.size?`<p class="sec">Neue Ideen im Swipe-Stapel · ${S.ideas.size}</p>`:''}
+  <button class="fab" data-a="add" aria-label="Rezept hinzufügen">+</button>`}
+
+function vWoche(){if(WEEK==null)WEEK=planWeek();const days=weekDays(WEEK);const t=iso(today());const mt=matches(WEEK);
+  return `<div class="wkh"><button class="h-icon" data-a="wk" data-d="-1" aria-label="Woche zurück">‹</button><b>${wkLabel(WEEK)} · ${H.fmtShort(days[0])}–${H.fmtShort(days[6])}</b><button class="h-icon" data-a="wk" data-d="1" aria-label="Woche vor">›</button></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="chip" data-a="fill">Woche füllen</button><button class="chip" data-a="copyprev">Vorwoche kopieren</button>${mt.length?`<button class="chip" data-a="matches" style="background:var(--sage-soft);color:var(--sage-ink);border:0">♥ ${mt.length} ${mt.length===1?'Match':'Matches'}</button>`:''}</div>
+  ${days.map(d=>`<div class="day${iso(d)===t?' today':''}"><h4>${WDL[d.getDay()]}, ${H.fmtShort(d)}</h4>${['Mittag','Abend'].map(m=>{const e=planOn(d,m);
+    return e?`<button class="slot" data-a="entry" data-d="${iso(d)}" data-m="${m}"><span class="m">${m}</span><span class="grow">${esc(entryTitle(e))}${e.note?`<br><span class="rest">${esc(e.note)}</span>`:''}</span><span class="mut small">${e.portions} P.</span></button>`
+    :`<button class="slot e" data-a="plan" data-d="${iso(d)}" data-m="${m}"><span class="m">${m}</span>+</button>`}).join('')}</div>`).join('')}`}
+
+/* Einkaufsliste der Woche */
+function shopFor(k){const id=wkId(k);const entries=[];S.plan.filter(e=>e.date&&H.wkey(e.date)===k&&!/^Rest/i.test(e.note)).forEach(e=>{const r=recipeOf(e);if(!r)return;const f=(e.portions||2)/(r.servings||2);r.groups.forEach(g=>g.items.forEach(it=>entries.push({item:it,factor:f,from:r.title})))});
+  const grund=new Set(S.grund.map(R.keyOf));const vor=new Set(S.vorrat.map(v=>R.keyOf(v.name)));const marks=S.shop[id]||[];const st=n=>(marks.find(m=>m.art===n&&m.src!=='Hand')||{}).status||'';
+  const agg=R.aggregate(entries);const items=agg.filter(a=>!grund.has(a.key)).map(a=>({name:a.name,label:a.label,from:a.from,da:st(a.name)==='da'||(!st(a.name)&&vor.has(a.key)),inVorrat:vor.has(a.key),auto:true}));
+  const own=marks.filter(m=>m.src==='Hand').map(m=>({name:m.art,label:[m.menge,m.art].filter(Boolean).join(' '),from:['eigener Artikel'],da:m.status==='da',own:true}));
+  return{items:[...items,...own],grund:agg.filter(a=>grund.has(a.key))}}
+function vEinkauf(){if(SHOPWEEK==null)SHOPWEEK=planWeek();
+  const seg=`<div class="h-seg" role="group" aria-label="Einkauf oder Vorrat" style="margin-bottom:12px"><button data-a="seg" data-v="einkauf" aria-pressed="${SHOPSEG==='einkauf'}">Einkauf</button><button data-a="seg" data-v="vorrat" aria-pressed="${SHOPSEG==='vorrat'}">Vorrat</button></div>`;
+  if(SHOPSEG==='vorrat')return seg+`<p class="sec">Im Haus · ${S.vorrat.length}</p><ul class="h-list">${S.vorrat.map(v=>`<li class="row" style="padding:4px 4px 4px 14px"><span class="grow">${esc(v.name)}${v.menge?` <span class="mut">· ${esc(v.menge)}</span>`:''}</span><button class="x" data-a="vdel" data-v="${esc(v.name)}" aria-label="${esc(v.name)} entfernen">×</button></li>`).join('')||'<li class="empty">Leer.</li>'}</ul>
+    <div class="addrow"><input id="vadd" placeholder="z. B. Reis, 2 Dosen Tomaten" aria-label="Vorrat hinzufügen"><button class="h-btn" data-a="vadd">+</button></div>
+    <p class="sec">Grundzutaten <span>stehen nie auf der Liste</span></p><div class="chips">${S.grund.map(g=>`<button class="chip" data-a="gdel" data-v="${esc(g)}">${esc(g)} ×</button>`).join('')}</div>
+    <div class="addrow"><input id="gadd" placeholder="Grundzutat hinzufügen" aria-label="Grundzutat hinzufügen"><button class="h-btn" data-a="gadd">+</button></div>
+    <p class="sec">Stammartikel <span>ein Tipp in der Einkaufsliste</span></p><div class="chips">${S.stamm.map(g=>`<button class="chip" data-a="sdel" data-v="${esc(g)}">${esc(g)} ×</button>`).join('')}</div>
+    <div class="addrow"><input id="sadd" placeholder="Stammartikel hinzufügen" aria-label="Stammartikel hinzufügen"><button class="h-btn" data-a="sadd">+</button></div>`;
+  const {items,grund}=shopFor(SHOPWEEK);const open=items.filter(i=>!i.da);
+  return seg+`<div class="wkh"><button class="h-icon" data-a="sw" data-d="-1" aria-label="Woche zurück">‹</button><b>Einkauf ${wkLabel(SHOPWEEK)}</b><button class="h-icon" data-a="sw" data-d="1" aria-label="Woche vor">›</button></div>
+  <div class="two" style="margin-bottom:6px;grid-template-columns:1.6fr 1fr"><button class="h-btn" data-a="bring" ${open.length?'':'disabled'}>Für Bring! kopieren</button><button class="h-btn h-btn--quiet" data-a="share" ${open.length?'':'disabled'}>Teilen …</button></div>
+  <p class="mut small" style="margin:0 2px">${open.length} offen · Tippen = „hab ich da“ (wird nicht kopiert)</p>
+  <ul class="h-list" style="margin-top:8px">${items.map(i=>`<li><button class="it${i.da?' da':''}" data-a="${i.own?'odel':'mark'}" data-v="${esc(i.name)}"><i aria-hidden="true"></i><span class="grow">${esc(i.label)}<br><span class="src">${esc(i.from.join(', '))}${i.inVorrat&&!i.own?' · im Vorrat':''}</span></span>${i.own?'<span class="mut small">×</span>':''}</button></li>`).join('')||'<li class="empty">Für diese Woche ist noch nichts geplant.</li>'}</ul>
+  <div class="addrow"><input id="oadd" placeholder="Eigener Artikel, z. B. Spülmittel" aria-label="Eigenen Artikel hinzufügen"><button class="h-btn" data-a="oadd">+</button></div>
+  ${S.stamm.length?`<div class="chips" style="margin-top:8px">${S.stamm.map(s=>`<button class="chip" data-a="stamm" data-v="${esc(s)}">+ ${esc(s)}</button>`).join('')}</div>`:''}
+  ${grund.length?`<p class="sec">Grundzutaten – vorhanden? <span>nicht auf der Liste</span></p><p class="mut small" style="margin:0 2px">${esc(grund.map(g=>g.label).join(' · '))}</p>`:''}`}
+
+/* ---------- Aktionen ---------- */
+function bind(v){const q=v.querySelector('#q');if(q){q.oninput=()=>{QUERY=q.value;const pos=q.selectionStart;render();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}}
+  ['vadd','gadd','sadd','oadd'].forEach(id=>{const el=v.querySelector('#'+id);if(el)el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();act(id,null,v.querySelector(`[data-a="${id}"]`))}}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.closest('.sheet,.page,.mov'))return;act(b.dataset.a,b.dataset,b)});
+async function act(a,d,b){d=d||{};
+  if(a==='swipe')return openSwipe();if(a==='matches')return openMatches();if(a==='gowk'){TAB='woche';WEEK=H.wkey(today());return render()}
+  if(a==='open')return openRecipe(d.s);if(a==='cook')return cook(S.recipes.get(d.s),+d.p||null);
+  if(a==='tag'){TAGF=TAGF===d.v?'':d.v;return render()}
+  if(a==='add')return addSheet();
+  if(a==='wk'){WEEK=H.addWeeks(WEEK,+d.d);return render()}if(a==='sw'){SHOPWEEK=H.addWeeks(SHOPWEEK,+d.d);return render()}
+  if(a==='plan')return pickSheet(new Date(d.d+'T00:00'),d.m);if(a==='entry')return entrySheet(planOn(new Date(d.d+'T00:00'),d.m));
+  if(a==='fill')return fillWeek();if(a==='copyprev')return copyPrev();
+  if(a==='seg'){SHOPSEG=d.v;return render()}
+  if(a==='bring'||a==='share'){const txt=shopFor(SHOPWEEK).items.filter(i=>!i.da).map(i=>i.label).join('\n');
+    if(a==='share'&&navigator.share){try{await navigator.share({title:'Einkauf '+wkLabel(SHOPWEEK),text:txt})}catch(e){}return}
+    try{await navigator.clipboard.writeText(txt);toast('Kopiert – in Bring! einfügen')}catch(e){sheet(`<h3>Liste kopieren</h3><textarea readonly>${esc(txt)}</textarea>`)}return}
+  if(a==='mark')return guard(async()=>{const id=wkId(SHOPWEEK);const it=shopFor(SHOPWEEK).items.find(i=>i.name===d.v);const next=it&&it.da?'offen':'da';
+    await shopEdit(id,(rows)=>{const r=rows.find(x=>x.art===d.v&&x.src!=='Hand');if(r)r.status=next;else rows.push({art:d.v,menge:'',src:'Rezept',status:next})},`Einkauf ${d.v}: ${next==='da'?'hab ich da':'offen'}`);render()});
+  if(a==='oadd'||a==='stamm')return guard(async()=>{const val=a==='stamm'?d.v:$('oadd').value.trim();if(!val)return;const p=R.parseIng(val);const menge=[p.qty!=null?R.fmtNum(p.qty):'',p.unit].filter(Boolean).join(' ');
+    await shopEdit(wkId(SHOPWEEK),rows=>rows.push({art:p.name||val,menge,src:'Hand',status:''}),'Einkauf: '+val);render();const el=$('oadd');if(el&&a==='oadd')el.focus()});
+  if(a==='odel')return guard(async()=>{const id=wkId(SHOPWEEK);const it=(S.shop[id]||[]).find(x=>x.art===d.v&&x.src==='Hand');if(!it)return;
+    if(it.status!=='da'){await shopEdit(id,rows=>{const r=rows.find(x=>x.art===d.v&&x.src==='Hand');if(r)r.status='da'},'Einkauf erledigt: '+d.v)}else await shopEdit(id,rows=>{const i=rows.findIndex(x=>x.art===d.v&&x.src==='Hand');if(i>=0)rows.splice(i,1)},'Einkauf entfernt: '+d.v);render()});
+  if(a==='vadd'||a==='gadd'||a==='sadd')return guard(async()=>{const el=$(a);const val=el.value.trim();if(!val)return;
+    if(a==='vadd'){const p=R.parseIng(val);await vorratEdit('Vorrat',3,rows=>rows.push([p.name||val,[p.qty!=null?R.fmtNum(p.qty):'',p.unit].filter(Boolean).join(' '),fmt(today())]),'Vorrat: '+val)}
+    else await vorratEdit(a==='gadd'?'Grundzutaten':'Stammartikel',1,rows=>rows.push([val]),(a==='gadd'?'Grundzutat: ':'Stammartikel: ')+val);render();$(a)&&$(a).focus()});
+  if(a==='vdel'||a==='gdel'||a==='sdel')return guard(async()=>{const sec=a==='vdel'?'Vorrat':a==='gdel'?'Grundzutaten':'Stammartikel';await vorratEdit(sec,a==='vdel'?3:1,rows=>{const i=rows.findIndex(r=>r[0]===d.v);if(i>=0)rows.splice(i,1)},sec+' entfernt: '+d.v);render()})}
+async function shopEdit(id,fn,msg){const re=new RegExp('^## '+id);await editTable(F.einkauf,re,(doc,t)=>{const rows=t.rows.map(r=>({art:r.cells[0],menge:r.cells[1]||'',src:r.cells[2]||'',status:r.cells[3]||''}));fn(rows);
+    doc.lines.splice(t.sep+1,t.rows.length,...rows.map(r=>H.makeRow([r.art,r.menge,r.src,r.status==='offen'?'':r.status])));standLine(doc)},msg,
+  doc=>{while(doc.lines.length&&!doc.lines[doc.lines.length-1].trim())doc.lines.pop();doc.lines.push('',`## ${id}`,'','| Artikel | Menge | Quelle | Status |','|---|---|---|---|','')});
+  const ek=await H.readDoc(F.einkauf);S.shop[id]=tableRows(ek,re).map(c=>({art:c[0],menge:c[1]||'',src:c[2]||'',status:c[3]||''}))}
+async function vorratEdit(sec,ncol,fn,msg){const re=new RegExp('^## '+sec);await editTable(F.vorrat,re,(doc,t)=>{const rows=t.rows.map(r=>r.cells.slice(0,ncol));fn(rows);doc.lines.splice(t.sep+1,t.rows.length,...rows.map(H.makeRow));standLine(doc)},msg);
+  const vr=await H.readDoc(F.vorrat);S.vorrat=tableRows(vr,/^## Vorrat/).filter(c=>c[0]).map(c=>({name:c[0],menge:c[1]||''}));S.grund=tableRows(vr,/^## Grundzutaten/).map(c=>c[0]).filter(Boolean);S.stamm=tableRows(vr,/^## Stammartikel/).map(c=>c[0]).filter(Boolean)}
+
+/* Wochenplan schreiben */
+async function planEdit(fn,msg){const step=await editTable(F.plan,/^## Einträge/,(doc,t)=>{const rows=t.rows.map(r=>r.cells.slice(0,5));fn(rows);
+    rows.sort((a,b)=>{const da=deDate(a[0]),db=deDate(b[0]);return (da-db)||(a[1]==='Mittag'?-1:1)-(b[1]==='Mittag'?-1:1)});doc.lines.splice(t.sep+1,t.rows.length,...rows.map(H.makeRow));standLine(doc)},msg);
+  const pd=await H.readDoc(F.plan);S.plan=tableRows(pd,/^## Einträge/).filter(c=>c[0]).map(c=>({date:deDate(c[0]),meal:c[1]||'Abend',entry:c[2]||'',slug:linkSlug(c[2]),portions:+c[3]||2,note:c[4]||'',raw:c}));return step}
+async function planSet(date,meal,r,text,portions,rest){const ds=fmt(date);const entry=r?recLink(r):text;
+  const step=await planEdit(rows=>{const i=rows.findIndex(x=>x[0]===ds&&x[1]===meal);const row=[ds,meal,entry,String(portions||2),''];if(i>=0)rows[i]=row;else rows.push(row);
+    if(rest&&r){const n=fmt(H.addDays(date,1));const j=rows.findIndex(x=>x[0]===n&&x[1]==='Mittag');const rr=[n,'Mittag',entry,String(Math.max(1,(portions||4)-2)),'Rest von '+H.WD[date.getDay()]];if(j<0)rows.push(rr)}},
+    `Geplant ${H.WD[date.getDay()]} ${meal}: ${r?r.title:text}`);
+  render();toast(`${r?r.title:text} · ${H.WD[date.getDay()]} ${meal}`,step?async()=>{await H.undo(step,`Rückgängig (${who()}, Kochbuch)`);await load()}:null)}
+async function fillWeek(){return guard(async()=>{const days=weekDays(WEEK);const free=days.filter(d=>d>=today()&&!planOn(d,'Abend'));if(!free.length){toast('Alle Abende sind schon geplant.');return}
+  const used=new Set(S.plan.filter(e=>e.date&&H.wkey(e.date)===WEEK).map(e=>e.slug));const pool=[...matches(WEEK),...[...S.recipes.values()].map(r=>({r,lc:lastCookedOf(r)})).sort((a,b)=>(a.lc?a.lc.getTime():0)-(b.lc?b.lc.getTime():0)).map(x=>x.r.slug)].filter((s,i,a)=>a.indexOf(s)===i&&!used.has(s));
+  const picks=free.slice(0,pool.length).map((d,i)=>[d,S.recipes.get(pool[i])]);if(!picks.length){toast('Keine passenden Rezepte gefunden.');return}
+  const step=await planEdit(rows=>picks.forEach(([d,r])=>rows.push([fmt(d),'Abend',recLink(r),'2',''])),`Woche gefüllt ${wkLabel(WEEK)}`);render();toast(`${picks.length} Abende gefüllt`,step?async()=>{await H.undo(step,`Rückgängig (${who()}, Kochbuch)`);await load()}:null)})}
+async function copyPrev(){return guard(async()=>{const prev=S.plan.filter(e=>e.date&&H.wkey(e.date)===H.addWeeks(WEEK,-1));if(!prev.length){toast('Die Vorwoche ist leer.');return}
+  const step=await planEdit(rows=>prev.forEach(e=>{const ds=fmt(H.addDays(e.date,7));if(!rows.some(x=>x[0]===ds&&x[1]===e.meal))rows.push([ds,e.meal,e.entry,String(e.portions),e.note])}),`Vorwoche kopiert nach ${wkLabel(WEEK)}`);render();toast('Vorwoche kopiert',step?async()=>{await H.undo(step,`Rückgängig (${who()}, Kochbuch)`);await load()}:null)})}
+
+/* ---------- Auswahl unten (Sheets) ---------- */
+let SHEETH=null;
+function sheet(html,handlers){closeSheet();const L=$('layer');L.insertAdjacentHTML('beforeend',`<div class="shade" id="shade"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true">${html}</div>`);
+  $('shade').onclick=closeSheet;SHEETH=handlers||{};$('sheet').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&SHEETH[b.dataset.a])SHEETH[b.dataset.a](b.dataset,b)};const f=$('sheet').querySelector('input,textarea');if(f&&f.dataset.focus)setTimeout(()=>f.focus(),60);return $('sheet')}
+function closeSheet(){const s=$('sheet'),sh=$('shade');if(s)s.remove();if(sh)sh.remove();SHEETH=null}
+function pickSheet(date,meal,preset){let portions=2;const mt=matches(H.wkey(date));
+  const list=q=>{q=(q||'').toLowerCase();const rs=[...S.recipes.values()].filter(r=>!q||r.title.toLowerCase().includes(q)||r.groups.some(g=>g.items.some(i=>i.name.toLowerCase().includes(q)))).sort((a,b)=>(mt.includes(b.slug)-mt.includes(a.slug))||a.title.localeCompare(b.title,'de'));
+    return rs.map(r=>`<button class="opt" data-a="pick" data-s="${r.slug}">${av(r)}<span class="grow"><span class="t">${esc(r.title)}</span><br><span class="mut small">${mt.includes(r.slug)?'♥ Match · ':''}${esc(timeTxt(r))}</span></span></button>`).join('')||'<p class="empty">Kein Rezept gefunden – unten als freien Eintrag speichern.</p>'};
+  const s=sheet(`<h3>${WDL[date.getDay()]}, ${meal}</h3>
+    <div class="row" style="margin-bottom:8px"><span class="mut grow">Portionen</span><span class="stepper"><button data-a="pm" aria-label="weniger">−</button><b id="pp">2</b><button data-a="pp" aria-label="mehr">+</button></span></div>
+    <label class="row small mut" style="margin-bottom:8px"><input type="checkbox" id="rest"> Rest morgen Mittag einplanen</label>
+    <input type="text" id="pq" placeholder="Suchen oder freier Eintrag (z. B. Essen bei Klaus)" data-focus="1" value="${esc(preset||'')}">
+    <div id="plist">${list(preset)}</div><button class="h-btn h-btn--block h-btn--quiet" data-a="free" style="margin-top:10px">Als freien Eintrag speichern</button>`,{
+      pm:()=>{portions=Math.max(1,portions-1);upd()},pp:()=>{portions=Math.min(12,portions+1);upd()},
+      free:()=>{const t=$('pq').value.trim();if(!t){$('pq').focus();return}closeSheet();guard(()=>planSet(date,meal,null,t,portions,false))}});
+  let REST=false;const upd=()=>{$('pp').textContent=portions;const rb=$('rest');if(rb){rb.checked=portions>=4;REST=rb.checked}};$('rest').onchange=e=>REST=e.target.checked;
+  s.querySelector('#pq').oninput=e=>{$('plist').innerHTML=list(e.target.value)};
+  SHEETH.pick=d=>guard(async()=>{const r=S.recipes.get(d.s);closeSheet();await planSet(date,meal,r,'',portions,REST)})}
+function entrySheet(e){if(!e)return;const r=recipeOf(e);let portions=e.portions;
+  sheet(`<h3>${WDL[e.date.getDay()]}, ${e.meal}</h3><p style="margin:0 0 10px"><b>${esc(entryTitle(e))}</b>${e.note?`<br><span class="mut small">${esc(e.note)}</span>`:''}</p>
+  <div class="row" style="margin-bottom:10px"><span class="mut grow">Portionen</span><span class="stepper"><button data-a="pm" aria-label="weniger">−</button><b id="pp">${portions}</b><button data-a="pp" aria-label="mehr">+</button></span></div>
+  ${r?`<button class="opt" data-a="open"><span class="t">Rezept öffnen</span></button><button class="opt" data-a="cook"><span class="t">Kochen starten</span></button>`:''}
+  <button class="opt" data-a="swap"><span class="t">Anderes Gericht wählen</span></button><button class="opt" data-a="del"><span class="t" style="color:var(--no)">Entfernen</span></button>`,{
+    pm:()=>{portions=Math.max(1,portions-1);$('pp').textContent=portions;savePortions()},pp:()=>{portions=Math.min(12,portions+1);$('pp').textContent=portions;savePortions()},
+    open:()=>{closeSheet();openRecipe(r.slug,portions)},cook:()=>{closeSheet();cook(r,portions)},swap:()=>{closeSheet();pickSheet(e.date,e.meal)},
+    del:()=>{closeSheet();guard(async()=>{const ds=fmt(e.date);const step=await planEdit(rows=>{const i=rows.findIndex(x=>x[0]===ds&&x[1]===e.meal);if(i>=0)rows.splice(i,1)},`Entfernt ${H.WD[e.date.getDay()]} ${e.meal}: ${entryTitle(e)}`);render();toast('Entfernt',step?async()=>{await H.undo(step,`Rückgängig (${who()}, Kochbuch)`);await load()}:null)})}});
+  let pt=null;function savePortions(){clearTimeout(pt);pt=setTimeout(()=>guard(async()=>{const ds=fmt(e.date);await planEdit(rows=>{const x=rows.find(x=>x[0]===ds&&x[1]===e.meal);if(x)x[3]=String(portions)},`Portionen ${entryTitle(e)}: ${portions}`);render()}),700)}}
+function addSheet(){sheet(`<h3>Rezept hinzufügen</h3>
+  <button class="opt" data-a="paste"><span class="grow"><span class="t">Text einfügen</span><br><span class="mut small">Rezept von Claude, aus Notizen oder einer Webseite</span></span></button>
+  <button class="opt" data-a="hand"><span class="grow"><span class="t">Von Hand</span><br><span class="mut small">Formular mit Zutaten und Schritten</span></span></button>
+  <button class="opt" data-a="prompt"><span class="grow"><span class="t">Anleitung für Claude kopieren</span><br><span class="mut small">In Claude einfügen, dazu Foto oder Link schicken – Antwort hier einfügen</span></span></button>`,{
+    paste:()=>pasteSheet(),hand:()=>{closeSheet();editRecipe(Object.assign(R.blank(),{slug:null}))},
+    prompt:async()=>{try{await navigator.clipboard.writeText(R.CLAUDE_PROMPT);toast('Anleitung kopiert – in Claude einfügen')}catch(e){sheet(`<h3>Anleitung für Claude</h3><textarea readonly style="min-height:260px">${esc(R.CLAUDE_PROMPT)}</textarea>`)}}})}
+function pasteSheet(){sheet(`<h3>Text einfügen</h3><p class="mut small" style="margin:0 0 8px">Ein oder mehrere Rezepte (getrennt durch eine Zeile ---). Die App erkennt Titel, Portionen, Zutaten und Schritte.</p>
+  <textarea id="pt" data-focus="1" placeholder="# Titel&#10;&#10;- **Portionen:** 2&#10;&#10;## Zutaten&#10;- 200 g …&#10;&#10;## Zubereitung&#10;1. …" style="min-height:220px"></textarea>
+  <div class="two" style="margin-top:10px"><button class="h-btn h-btn--quiet" data-a="idea">Als Idee (Swipen)</button><button class="h-btn" data-a="go">Prüfen</button></div>`,{
+    go:()=>doPaste(false),idea:()=>doPaste(true)});
+  async function doPaste(asIdea){const rs=R.parseMany($('pt').value);if(!rs.length){toast('Kein Rezept erkannt – Titel, Zutaten oder Schritte fehlen.');return}
+    if(rs.length===1&&!asIdea){closeSheet();const r=rs[0];r.slug=null;return editRecipe(r)}
+    closeSheet();guard(async()=>{for(const r of rs){r.idea=asIdea;r.slug=uniqueSlug(r.title);await saveRecipe(r,asIdea?'Idee':'Rezept');(asIdea?S.ideas:S.recipes).set(r.slug,r)}render();toast(`${rs.length} ${asIdea?'Ideen':'Rezepte'} gespeichert`)})}}
+
+/* ---------- Rezept-Seite ---------- */
+function page(html,cls){const L=$('layer');const p=document.createElement('div');p.className='page'+(cls?' '+cls:'');p.innerHTML=html;L.appendChild(p);return p}
+function closePage(p){p.remove();render()}
+function openRecipe(slug,portions){const r=S.recipes.get(slug)||S.ideas.get(slug);if(!r)return;let n=portions||r.servings||2;
+  const p=page(`<div class="ph"><button class="h-icon" data-x="back" aria-label="Zurück">‹</button><span class="grow"></span><button class="h-icon" data-x="edit" aria-label="Bearbeiten">✎</button></div><div class="inner" id="rin"></div>`);
+  const draw=()=>{const f=n/(r.servings||2);const lc=lastCookedOf(r);
+    p.querySelector('#rin').innerHTML=`<div class="photo"${r.photo?` data-img="${esc(DIR+r.photo)}"`:''}>${r.photo?'':`<button class="chip" data-x="photo">＋ Foto</button>`}</div>
+    <h2 class="rt">${esc(r.title)}</h2>${r.desc?`<p class="mut" style="margin:0">${esc(r.desc)}</p>`:''}
+    <div class="facts">${r.active?`<span>${r.active} min aktiv</span>`:''}${r.total?`<span>${r.total} min gesamt</span>`:''}${r.tags.map(t=>`<span>${esc(t)}</span>`).join('')}${lc?`<span>zuletzt ${H.fmtShort(lc)}</span>`:''}${r.rating?`<span>${'★'.repeat(r.rating)}</span>`:''}</div>
+    <div class="acts"><button class="h-btn h-btn--quiet" data-x="plan">Einplanen</button><button class="h-btn" data-x="cook">Kochen</button></div>
+    <div class="row"><h3 class="grp grow" style="margin:6px 0">Zutaten</h3><span class="stepper"><button data-x="m" aria-label="weniger Portionen">−</button><b>${n}</b><button data-x="p" aria-label="mehr Portionen">+</button></span></div>
+    <p class="mut small" style="margin:0 0 4px">für ${n} ${n===1?'Portion':'Portionen'}${n!==r.servings?` (Rezept: ${r.servings})`:''}</p>
+    ${r.groups.map(g=>`${g.name?`<p class="grp">${esc(g.name)}</p>`:''}<ul class="ing">${g.items.map(it=>{const q=R.fmtIng(Object.assign({},it,{name:''}),f).trim();return `<li><span class="q">${esc(q)}</span><span>${esc(it.name)}</span></li>`}).join('')}</ul>`).join('')}
+    ${r.steps.length?`<h3 class="grp" style="margin-top:16px">Zubereitung</h3><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+    ${r.tips.length?`<h3 class="grp">Tipps</h3><ul>${r.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+    ${r.notes?`<h3 class="grp">Notizen</h3><p style="white-space:pre-wrap">${esc(r.notes)}</p>`:''}
+    ${r.source?`<p class="mut small">Quelle: ${/https?:\/\//.test(r.source)?r.source.replace(/(https?:\/\/\S+)/,m=>`<a href="${esc(m)}" target="_blank" rel="noopener">${esc(m.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a>`):esc(r.source)}</p>`:''}`;loadImgs(p)};
+  p.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+    if(x==='back')return closePage(p);if(x==='edit'){p.remove();return editRecipe(r)}if(x==='m'){n=Math.max(1,n-1);return draw()}if(x==='p'){n=Math.min(24,n+1);return draw()}
+    if(x==='cook')return cook(r,n);if(x==='photo')return pickPhoto(r,()=>draw());
+    if(x==='plan')return planDaySheet(r,n)};draw()}
+function planDaySheet(r,n){const k=planWeek();const days=[...weekDays(H.wkey(today())),...weekDays(H.addWeeks(H.wkey(today()),1))].filter(d=>d>=today()).slice(0,10);
+  sheet(`<h3>${esc(r.title)} einplanen</h3><div class="h-seg" id="mseg" role="group" aria-label="Mahlzeit" style="margin-bottom:10px"><button data-a="ms" data-v="Mittag" aria-pressed="false">Mittag</button><button data-a="ms" data-v="Abend" aria-pressed="true">Abend</button></div>
+  ${days.map(d=>{const busy=planOn(d,'Abend');return `<button class="opt" data-a="day" data-d="${iso(d)}"><span class="t" style="width:110px">${H.WD[d.getDay()]} ${H.fmtShort(d)}</span><span class="mut small grow">${busy?'Abend: '+esc(entryTitle(busy)):''}</span></button>`}).join('')}`,{
+    ms:(d,b)=>{document.querySelectorAll('#mseg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))},
+    day:d=>{const meal=document.querySelector('#mseg [aria-pressed=true]').dataset.v;closeSheet();guard(()=>planSet(new Date(d.d+'T00:00'),meal,r,'',n,n>=4))}})}
+
+/* ---------- Bearbeiten ---------- */
+function editRecipe(r){const isNew=!r.slug;const ingTxt=r.groups.map(g=>(g.name?'### '+g.name+'\n':'')+g.items.map(it=>R.fmtIng(it)).join('\n')).join('\n');
+  const p=page(`<div class="ph"><button class="h-icon" data-x="back" aria-label="Abbrechen">✕</button><b class="grow serif" style="font-size:18px">${isNew?'Neues Rezept':'Rezept bearbeiten'}</b><button class="h-btn" data-x="save" style="min-height:40px">Speichern</button></div>
+  <div class="inner"><label class="f" for="e-t">Titel</label><input type="text" id="e-t" value="${esc(r.title)}">
+  <label class="f" for="e-d">Ein Satz Beschreibung</label><input type="text" id="e-d" value="${esc(r.desc)}">
+  <div class="two"><div><label class="f" for="e-p">Portionen</label><input type="number" id="e-p" min="1" max="24" value="${r.servings||2}"></div><div><label class="f" for="e-z">Zeit gesamt (min)</label><input type="number" id="e-z" min="0" value="${r.total||''}"></div></div>
+  <div class="two"><div><label class="f" for="e-a">davon aktiv (min)</label><input type="number" id="e-a" min="0" value="${r.active||''}"></div><div><label class="f" for="e-g">Tags (Komma)</label><input type="text" id="e-g" value="${esc(r.tags.join(', '))}"></div></div>
+  <label class="f" for="e-i">Zutaten – je Zeile „400 g Tomaten, stückig“; Gruppe mit „### Für die Soße“</label><textarea id="e-i" style="min-height:180px">${esc(ingTxt)}</textarea>
+  <label class="f" for="e-s">Zubereitung – je Zeile ein Schritt</label><textarea id="e-s" style="min-height:180px">${esc(r.steps.join('\n'))}</textarea>
+  <label class="f" for="e-tp">Tipps – je Zeile einer</label><textarea id="e-tp">${esc(r.tips.join('\n'))}</textarea>
+  <label class="f" for="e-n">Eure Notizen</label><textarea id="e-n">${esc(r.notes)}</textarea>
+  <label class="f" for="e-q">Quelle</label><input type="text" id="e-q" value="${esc(r.source)}">
+  <label class="f">Bewertung</label><div class="stars" id="e-r">${[1,2,3,4,5].map(i=>`<button data-x="star" data-v="${i}" class="${i<=r.rating?'on':''}" aria-label="${i} von 5">★</button>`).join('')}</div>
+  ${isNew?'':`<button class="h-btn h-btn--block h-btn--quiet" data-x="del" style="margin-top:24px;color:var(--no)">Rezept löschen</button>`}</div>`);
+  let rating=r.rating||0;
+  p.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+    if(x==='back'){if(confirm('Änderungen verwerfen?'))closePage(p);return}
+    if(x==='star'){rating=+b.dataset.v===rating?0:+b.dataset.v;p.querySelectorAll('#e-r button').forEach(s=>s.classList.toggle('on',+s.dataset.v<=rating));return}
+    if(x==='del'){if(!confirm(`„${r.title}“ löschen?`))return;guard(async()=>{await H.removeFile(r.path,`Rezept gelöscht: ${r.title} (${who()}, Kochbuch)`);(r.idea?S.ideas:S.recipes).delete(r.slug);closePage(p);toast('Gelöscht')});return}
+    if(x==='save')guard(async()=>{const v=id=>p.querySelector('#'+id).value;const t=v('e-t').trim();if(!t){toast('Bitte einen Titel eingeben.');return}
+      const n=R.parse(`# ${t}\n\n## Zutaten\n${v('e-i')}\n\n## Zubereitung\n${v('e-s')}`);
+      Object.assign(r,{title:t,desc:v('e-d').trim(),servings:+v('e-p')||2,total:+v('e-z')||null,active:+v('e-a')||null,tags:v('e-g').split(',').map(s=>s.trim()).filter(Boolean),groups:n.groups,steps:n.steps,tips:v('e-tp').split('\n').map(s=>s.trim()).filter(Boolean),notes:v('e-n').trim(),source:v('e-q').trim(),rating});
+      if(isNew){r.slug=uniqueSlug(t);r.idea=false}
+      b.disabled=true;await saveRecipe(r,isNew?'Neues Rezept':'Rezept geändert');S.recipes.set(r.slug,r);p.remove();TAB='rezepte';render();openRecipe(r.slug);toast('Gespeichert')}).finally(()=>b.disabled=false)}}
+
+/* ---------- Fotos ---------- */
+function pickPhoto(r,done){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;guard(async()=>{toast('Foto wird gespeichert …');
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});const sc=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.82));const bytes=new Uint8Array(await blob.arrayBuffer());const path=`Bilder/${r.slug}.jpg`;
+  await H.writeBytes(DIR+path,bytes,`Foto: ${r.title} (${who()}, Kochbuch)`);IMG.set(DIR+path,URL.createObjectURL(blob));r.photo=path;await saveRecipe(r,'Foto hinzugefügt');toast('Foto gespeichert');done&&done()})};inp.click()}
+async function loadImgs(root){for(const el of root.querySelectorAll('[data-img]')){const p=el.dataset.img;if(el.querySelector('img'))continue;
+  try{let u=IMG.get(p);if(!u){const x=await H.readBytes(p);if(!x)continue;u=URL.createObjectURL(new Blob([x.bytes],{type:'image/jpeg'}));IMG.set(p,u)}el.innerHTML=`<img src="${u}" alt="">`}catch(e){}}}
+
+/* ---------- Kochmodus ---------- */
+let WAKE=null;
+async function cook(r,n){if(!r)return;n=n||r.servings||2;const f=n/(r.servings||2);const steps=r.steps.length?r.steps:['Keine Schritte hinterlegt – Zutaten siehe Rezept.'];let i=0;const timers=new Map();
+  try{WAKE=await navigator.wakeLock?.request('screen')}catch(e){}
+  const all=r.groups.flatMap(g=>g.items);
+  const p=page(`<div class="ph"><button class="h-icon" data-x="back" aria-label="Kochmodus beenden" style="background:#2a221c;color:#f4ece4;border-color:#3d332b">✕</button><span class="grow" style="color:#b9a99a;font-size:14px" id="cpos"></span></div><div class="inner" id="cin"></div>
+    <div class="nav"><button class="h-btn h-btn--quiet" data-x="prev">Zurück</button><button class="h-btn" data-x="next" id="cnext">Weiter</button></div>`,'cook');
+  const draw=()=>{const s=steps[i];const used=all.filter(it=>{const k=R.baseName(it.name).toLowerCase().split(' ')[0].slice(0,5);return k.length>=3&&s.toLowerCase().includes(k)});
+    p.querySelector('#cpos').textContent=`${r.title} · Schritt ${i+1} von ${steps.length}`;p.querySelector('#cnext').textContent=i===steps.length-1?'Fertig':'Weiter';
+    p.querySelector('#cin').innerHTML=`<div class="st">${esc(s)}</div>${used.length?`<div class="cing">${used.map(it=>esc(R.fmtIng(it,f))).join('<br>')}</div>`:''}<div>${R.timers(s).map((t,j)=>{const key=i+':'+j;const run=timers.get(key);return `<button class="timer${run?' run':''}" data-x="timer" data-k="${key}" data-s="${t.sec}">⏱ ${run?'<span data-left="'+key+'"></span>':esc(t.label)}</button>`}).join('')}</div>`;tick()};
+  const tick=()=>{timers.forEach((end,key)=>{const el=p.querySelector(`[data-left="${key}"]`);const left=Math.max(0,Math.round((end-Date.now())/1000));if(el)el.textContent=`${Math.floor(left/60)}:${pad(left%60)}`;
+    if(left===0&&!timers.get(key+'!')){timers.set(key+'!',1);try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}beep();toast('⏱ Zeit ist um!')}})};
+  const iv=setInterval(tick,500);
+  p.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+    if(x==='back'){clearInterval(iv);try{WAKE&&WAKE.release()}catch(e){}p.remove();return}
+    if(x==='prev'&&i>0){i--;draw()}
+    if(x==='next'){if(i<steps.length-1){i++;draw()}else{clearInterval(iv);try{WAKE&&WAKE.release()}catch(e){}p.remove();
+      if(confirm(`Guten Appetit! „${r.title}“ als heute gekocht merken?`))guard(async()=>{r.lastCooked=fmt(today());await saveRecipe(r,'Gekocht');render();toast('Gemerkt: heute gekocht')})}}
+    if(x==='timer'){const k=b.dataset.k;if(timers.has(k)){timers.delete(k);timers.delete(k+'!')}else timers.set(k,Date.now()+(+b.dataset.s)*1000);draw()}};draw()}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.2)})}catch(e){}}
+
+/* ---------- Was essen wir? (Swipe) ---------- */
+const mySwiped=(k,slug)=>S.swipes.some(s=>s.week===wkId(k)&&s.who===who()&&s.slug===slug);
+const ideaDone=slug=>S.swipes.some(s=>s.slug===slug&&s.who===who()&&s.week.startsWith('Idee'));
+function deckRecipes(){const k=planWeek();const planned=new Set(S.plan.filter(e=>e.date&&H.wkey(e.date)===k).map(e=>e.slug));
+  return [...S.recipes.values()].filter(r=>!planned.has(r.slug)&&!mySwiped(k,r.slug)).map(r=>({r,lc:lastCookedOf(r)})).sort((a,b)=>(a.lc?a.lc.getTime():0)-(b.lc?b.lc.getTime():0)).map(x=>x.r)}
+function deckIdeas(){return [...S.ideas.values()].filter(r=>!ideaDone(r.slug))}
+let PENDING=[];
+async function flushSwipes(keepLast){const rows=keepLast?PENDING.slice(0,-1):PENDING.slice();if(!rows.length)return;PENDING=keepLast?PENDING.slice(-1):[];
+  try{await editTable(F.swipes,/^## Einträge/,(doc,t)=>{doc.lines.splice(t.end,0,...rows.flatMap(x=>[H.makeRow([x.week,x.who,x.slug,x.ans,fmt(today())]),...(x.extra?[H.makeRow([x.extra,x.who,x.slug,x.ans,fmt(today())])]:[])]));standLine(doc)},`Swipes (${rows.length})`);
+    for(const x of rows.filter(x=>x.idea&&x.ans==='ja')){const r=S.ideas.get(x.slug);if(!r)continue;const old=r.path;r.idea=false;await saveRecipe(r,'Idee übernommen');try{await H.removeFile(old,`Idee übernommen: ${r.title} (${who()}, Kochbuch)`)}catch(e){}S.ideas.delete(r.slug);S.recipes.set(r.slug,r)}
+  }catch(e){PENDING=rows.concat(PENDING);throw e}}
+async function openSwipe(){try{const sw=await H.readDoc(F.swipes);S.swipes=tableRows(sw,/^## Einträge/).filter(c=>c[0]).map(c=>({week:c[0],who:c[1],slug:c[2],ans:c[3]})).concat(PENDING)}catch(e){}
+  let mode=H.LS.get('kb.deck','rezepte');if(mode==='ideen'&&!deckIdeas().length)mode='rezepte';const k=planWeek();let deck=[],hist=[];
+  const p=page(`<div class="ph"><button class="h-icon" data-x="back" aria-label="Schließen">‹</button><b class="grow serif" style="font-size:18px">Was essen wir? <span class="mut" style="font-family:var(--font);font-size:13px;font-weight:400">· ${wkLabel(k)}</span></b><span class="mut small" id="cnt"></span></div>
+    <div class="h-seg" role="group" aria-label="Stapel" style="margin:0 var(--sx);max-width:600px;align-self:center;width:calc(100% - 2*var(--sx))"><button data-x="mode" data-v="rezepte">Eure Rezepte</button><button data-x="mode" data-v="ideen">Neue Ideen</button></div>
+    <div class="deck" id="deck"></div>
+    <div class="sbtns"><button class="rb" data-x="no" aria-label="Nein">✕</button><button class="rb undo" data-x="undo" aria-label="Rückgängig" disabled>↶</button><button class="rb yes" data-x="yes" aria-label="Ja">♥</button></div>`);
+  const build=()=>{deck=mode==='ideen'?deckIdeas():deckRecipes();p.querySelectorAll('[data-x=mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===mode)));draw()};
+  const card=(r,back)=>{const main=r.groups.flatMap(g=>g.items).filter(it=>!S.grund.map(R.keyOf).includes(R.keyOf(it.name))).slice(0,3).map(it=>R.baseName(it.name));
+    return `<div class="sc${back?' back':''}" ${back?'aria-hidden="true"':''}><div class="img"${r.photo?` data-img="${esc(DIR+r.photo)}"`:''}>${esc(r.title.charAt(0))}<span class="stamp yes">JA</span><span class="stamp no">NEIN</span></div>
+      <div class="body"><h3>${esc(r.title)}</h3><div class="mut">${esc([timeTxt(r),...r.tags.slice(0,3)].filter(Boolean).join(' · '))}</div>${main.length?`<div style="margin-top:6px;font-size:14px">${esc(main.join(' · '))}</div>`:''}${r.desc?`<div class="mut small" style="margin-top:6px">${esc(r.desc)}</div>`:''}</div></div>`};
+  const draw=()=>{const el=p.querySelector('#deck');p.querySelector('#cnt').textContent=deck.length?`${deck.length} übrig`:'';p.querySelector('[data-x=undo]').disabled=!hist.length;
+    p.querySelectorAll('.rb:not(.undo)').forEach(b=>b.disabled=!deck.length);
+    if(!deck.length){el.innerHTML=`<div class="sc" style="align-items:center;justify-content:center;text-align:center;padding:24px"><div class="serif" style="font-size:22px">Alles gesehen</div><p class="mut">${mode==='ideen'?'Neue Ideen schreibt Claude: Rezepte → + → „Anleitung für Claude kopieren“, Antwort als Idee einfügen.':'Für diese Woche habt ihr alle Rezepte bewertet.'}</p>${matches(k).length?`<button class="h-btn" data-x="tomatch">♥ Matches ansehen</button>`:''}</div>`;return}
+    el.innerHTML=(deck[1]?card(deck[1],true):'')+card(deck[0]);loadImgs(el);drag(el.querySelector('.sc:not(.back)'))};
+  const decide=(ans)=>{const r=deck[0];if(!r)return;const top=p.querySelector('.sc:not(.back)');const dx=ans==='ja'?1:-1;
+    if(top){top.style.transition='transform .28s ease-out, opacity .28s';top.style.transform=`translateX(${dx*innerWidth}px) rotate(${dx*24}deg)`;top.style.opacity='0'}
+    const week=mode==='ideen'?'Idee':wkId(k);const row={week,who:who(),slug:r.slug,ans,idea:mode==='ideen'};PENDING.push(row);S.swipes.push(row);hist.push({r,row});
+    const other=Object.values(NAME).find(n=>n!==who());const isMatch=ans==='ja'&&mode==='rezepte'&&S.swipes.some(s=>s.week===week&&s.who===other&&s.slug===r.slug&&s.ans==='ja');
+    if(mode==='ideen'&&ans==='ja'){/* zählt auch als Ja für diese Woche (Match) */row.extra=wkId(k);S.swipes.push({week:wkId(k),who:who(),slug:r.slug,ans:'ja'})}
+    setTimeout(()=>{deck.shift();draw();if(isMatch)showMatch(r,k)},230);
+    flushSwipes(true).catch(e=>toast(err(e)))};
+  const undo=()=>{const h=hist.pop();if(!h)return;const rm=x=>{const i=S.swipes.lastIndexOf(x);if(i>=0)S.swipes.splice(i,1)};
+    if(PENDING.length&&PENDING[PENDING.length-1]===h.row){rm(h.row);if(h.row.extra){const i=S.swipes.findIndex(s=>s.week===h.row.extra&&s.who===h.row.who&&s.slug===h.row.slug);if(i>=0)S.swipes.splice(i,1)}PENDING.pop();deck.unshift(h.r);draw()}
+    else{toast('Nur die letzte Karte lässt sich zurückholen.')}};
+  function drag(c){if(!c)return;let x0=0,y0=0,dx=0,on=false;const yes=c.querySelector('.stamp.yes'),no=c.querySelector('.stamp.no');
+    c.onpointerdown=e=>{on=true;x0=e.clientX;y0=e.clientY;dx=0;c.setPointerCapture(e.pointerId);c.style.transition='none'};
+    c.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;const dy=(e.clientY-y0)*.2;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;yes.style.opacity=Math.max(0,Math.min(1,dx/90));no.style.opacity=Math.max(0,Math.min(1,-dx/90))};
+    c.onpointerup=c.onpointercancel=e=>{if(!on)return;on=false;if(Math.abs(dx)>100)decide(dx>0?'ja':'nein');else if(Math.abs(dx)<6&&e.type==='pointerup'){c.style.transform='';openRecipe(deck[0].slug)}else{c.style.transition='transform .2s';c.style.transform='';yes.style.opacity=0;no.style.opacity=0}}}
+  const keys=e=>{if(e.key==='ArrowRight')decide('ja');if(e.key==='ArrowLeft')decide('nein');if(e.key==='Escape')close()};document.addEventListener('keydown',keys);
+  const close=()=>{document.removeEventListener('keydown',keys);p.remove();flushSwipes(false).then(()=>render()).catch(e=>toast(err(e)));render()};
+  p.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;if(x==='back')return close();if(x==='mode'){mode=b.dataset.v;H.LS.set('kb.deck',mode);hist=[];return build()}
+    if(x==='yes')return decide('ja');if(x==='no')return decide('nein');if(x==='undo')return undo();if(x==='tomatch'){close();openMatches()}};
+  build()}
+function showMatch(r,k){const L=$('layer');L.insertAdjacentHTML('beforeend',`<div class="mov" id="mov"><div class="h-dialog"><div class="big" aria-hidden="true">♥</div><h2 class="serif">Ihr wollt beide</h2><p style="font-size:17px;color:var(--c-ink);margin:0 0 4px">${esc(r.title)}</p><p>Hannah und Tobias haben Ja gesagt.</p>
+  <button class="h-btn h-btn--block" id="mov-plan">Einplanen</button><button class="h-btn h-btn--block h-btn--quiet" id="mov-later" style="margin-top:8px">Später · bleibt unter Matches</button></div></div>`);
+  $('mov-later').onclick=()=>$('mov').remove();$('mov-plan').onclick=()=>{$('mov').remove();planDaySheet(r,2)}}
+function openMatches(){const k=TAB==='woche'&&WEEK?WEEK:planWeek();const mt=matches(k);if(!mt.length){toast('Noch keine Matches für '+wkLabel(k));return}
+  sheet(`<h3>♥ Matches ${wkLabel(k)}</h3><p class="mut small" style="margin:0 0 6px">Beide haben Ja gesagt. Antippen zum Einplanen.</p>${mt.map(s=>{const r=S.recipes.get(s);return `<button class="opt" data-a="m" data-s="${s}">${av(r)}<span class="grow"><span class="t">${esc(r.title)}</span><br><span class="mut small">${esc(timeTxt(r))}</span></span><span>›</span></button>`}).join('')}`,{m:d=>{closeSheet();planDaySheet(S.recipes.get(d.s),2)}})}
+
+/* ---------- Start ---------- */
+H.snow($('snow'),$('btn-snow'));if(ME)$('me').textContent=NAME[ME];
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&PENDING.length)flushSwipes(false).catch(()=>{})});
+load();
+})();
+</script>
+</body>
+</html>

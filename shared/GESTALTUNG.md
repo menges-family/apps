@@ -69,6 +69,10 @@ Neue App = neuer Ordner in `apps/` und eine neue Kachel (`h-tile`) auf der Start
 | `h-overlay`, `h-dialog` | Dialog |
 | `h-tiles`, `h-tile`, `h-tag` | Kacheln der Startseite |
 
+## Eigene Farben (Thema)
+
+Eine App darf ein eigenes Farbthema haben, wenn es festgelegt ist (z. B. HaTo Kochbuch: warm, Terrakotta und Salbeigrün). Dafür überschreibt sie in ihrem `<style>` nur die Variablen `--c-…` und `--page`; Bausteine, Abstände, Bedienung und Schnee bleiben gleich.
+
 ## Kommandozentrale
 
 Die Web-Kommandozentrale nimmt ihre Farben ebenfalls aus `shared/hato.css` (Zuordnung im Bauskript `tools/build_kz_web.py`). Die Datei `HaTo_Kommandozentrale.html` im OneDrive-Ordner hat dieselben Farben fest eingebaut, bis sie mit der Umstellung entfällt.
