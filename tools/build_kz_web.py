@@ -119,6 +119,9 @@ rep_re(r"/\* HaTo Kommandozentrale \(„Cockpit“\) – Farben seit 0\.11.*?col
 @media (prefers-color-scheme:dark){:root{--shadow:none}}
 """)
 rep('<style>', '<link rel="stylesheet" href="../shared/hato.css">\n<style>')
+# 8) Abstand zum Rand wie in allen HaTo Apps (mindestens 20 px, auf dem Handy mit Rand der Kamera-Aussparung)
+for sel in ['.wrap{max-width:1240px;margin:0 auto;padding:0 18px 48px}','.bar1{max-width:1240px;margin:0 auto;padding:10px 18px 8px;','.capture{max-width:1240px;margin:0 auto;padding:0 18px 10px;','nav.tabs{max-width:1240px;margin:0 auto;padding:0 18px;']:
+    rep(sel, sel.replace(' 18px',' var(--sx)'))
 rep("<title>HaTo Kommandozentrale</title>", "<title>HaTo Kommandozentrale</title>\n<link rel=\"icon\" href=\"../shared/icon-180.png\">\n<link rel=\"apple-touch-icon\" href=\"../shared/icon-180.png\">")
 rep("const VERSION='", "const VERSION='web-")
 open(dst, 'w', encoding='utf-8').write(t)

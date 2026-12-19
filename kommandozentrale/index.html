@@ -29,11 +29,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px}
 code{font-family:Consolas,ui-monospace,monospace;font-size:.86em;background:var(--surface-2);padding:0 4px;border-radius:4px;word-break:break-all}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px 48px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--sx) 48px}
 
 /* Kopf */
 header.top{position:sticky;top:0;z-index:20;background:var(--head);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.bar1{max-width:1240px;margin:0 auto;padding:10px 18px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.bar1{max-width:1240px;margin:0 auto;padding:10px var(--sx) 8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .brand{display:flex;align-items:baseline;gap:8px;margin-right:auto}
 .brand b{font-size:1.35rem;color:var(--green-dark);letter-spacing:.01em}
 .brand .draft{font-size:.72rem;color:var(--muted);border:1px solid currentColor;border-radius:999px;padding:0 7px}
@@ -44,7 +44,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--head);-webkit-backd
 .search{width:200px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 .iconbtn{border:1px solid var(--line);background:var(--bg);border-radius:999px;width:32px;height:32px;display:inline-grid;place-items:center;color:var(--muted)}
 .iconbtn:hover{color:var(--fg);border-color:var(--green)}
-.capture{max-width:1240px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px}
+.capture{max-width:1240px;margin:0 auto;padding:0 var(--sx) 10px;display:flex;gap:8px}
 .capture input{flex:1;min-width:0;padding:9px 14px;border:2px solid var(--green-2);border-radius:10px;background:var(--bg);font-size:1rem}
 .capture input:focus{border-color:var(--green);outline:none}
 .btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;font-weight:600;color:var(--fg-2)}
@@ -55,7 +55,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--head);-webkit-backd
 .btn.ghost{border-color:transparent;background:none;color:var(--muted)}
 .btn.ghost:hover{color:var(--fg)}
 .btn.warn{color:var(--warn)}
-nav.tabs{max-width:1240px;margin:0 auto;padding:0 18px;display:flex;gap:2px;overflow-x:auto}
+nav.tabs{max-width:1240px;margin:0 auto;padding:0 var(--sx);display:flex;gap:2px;overflow-x:auto}
 nav.tabs a{padding:7px 14px;border-radius:8px 8px 0 0;color:var(--muted);text-decoration:none;font-weight:700;white-space:nowrap;border-bottom:3px solid transparent}
 nav.tabs a:hover{color:var(--fg)}
 nav.tabs a[aria-current="page"]{color:var(--green-dark);border-bottom-color:var(--green)}
