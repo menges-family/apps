@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Kochbuch">
 <meta name="theme-color" content="#B5583A">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="../shared/logos/kochbuch-180.png">
+<link rel="icon" href="../shared/logos/kochbuch.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
 <link rel="stylesheet" href="../shared/hato.css">
@@ -146,7 +146,7 @@ label.f{display:block;font-size:13px;color:var(--c-muted);margin:12px 0 4px}
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="app">
 <header class="h-header">
-  <div class="h-logo" aria-hidden="true">H</div>
+  <img class="h-logo" src="../shared/logos/kochbuch.svg" alt="">
   <div class="h-title"><h1 id="h1">HaTo Kochbuch</h1><p id="sub"></p></div>
   <button class="h-icon" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
   <button class="h-pill" id="me">Wer?</button>
@@ -250,7 +250,7 @@ function vHeute(){const t=today();const k=planWeek();const mt=matches(k);const d
   const days=weekDays(H.wkey(t)).map(d=>{const f=['Mittag','Abend'].some(m=>planOn(d,m));const isT=iso(d)===iso(t);return `<button class="${isT?'t':f?'f':''}" data-a="gowk" aria-label="${WDL[d.getDay()]}${f?', geplant':''}">${H.WD[d.getDay()]}</button>`}).join('');
   const lang=[...S.recipes.values()].map(r=>({r,lc:lastCookedOf(r)})).sort((a,b)=>(a.lc?a.lc.getTime():0)-(b.lc?b.lc.getTime():0)).slice(0,3);
   return `<button class="hero" data-a="swipe"><h2>Was essen wir?</h2><p>Swipen und gemeinsam entscheiden · ${wkLabel(k)}</p><span class="chips"><span class="chip">Eure Rezepte · ${deckR}</span><span class="chip">Neue Ideen · ${deckI}</span></span></button>
-  ${mt.length?`<button class="match" data-a="matches"><span style="font-size:22px" aria-hidden="true">♥</span><span class="grow"><b>${mt.length} ${mt.length===1?'Match':'Matches'}</b><br><span class="small">${esc(mt.map(s=>S.recipes.get(s).title).join(', '))}</span></span><span aria-hidden="true">›</span></button>`:''}
+  ${mt.length||weekSwipes(k).length?`<button class="match" data-a="matches"><span style="font-size:22px" aria-hidden="true">♥</span><span class="grow"><b>${mt.length?mt.length+' '+(mt.length===1?'Match':'Matches'):'Noch kein Match'}</b><br><span class="small">${mt.length?esc(mt.map(s=>S.recipes.get(s).title).join(', '))+' · ':''}Eure Swipes ansehen</span></span><span aria-hidden="true">›</span></button>`:''}
   <p class="sec">Heute</p>${meals}
   <p class="sec">Diese Woche</p><div class="strip">${days}</div>
   <p class="sec">Lange nicht gekocht</p><div class="h-list rlist">${lang.map(({r,lc})=>`<li><button class="r" data-a="open" data-s="${r.slug}">${av(r)}<span class="grow"><span class="t">${esc(r.title)}</span><br><span class="mut small">${lc?'zuletzt '+H.fmtShort(lc):'noch nie gekocht'}${timeTxt(r)?' · '+timeTxt(r):''}</span></span></button></li>`).join('')||'<li class="empty">Noch keine Rezepte.</li>'}</div>`}
@@ -267,7 +267,7 @@ function vRezepte(){const q=QUERY.toLowerCase();const list=[...S.recipes.values(
 
 function vWoche(){if(WEEK==null)WEEK=planWeek();const days=weekDays(WEEK);const t=iso(today());const mt=matches(WEEK);
   return `<div class="wkh"><button class="h-icon" data-a="wk" data-d="-1" aria-label="Woche zurück">‹</button><b>${wkLabel(WEEK)} · ${H.fmtShort(days[0])}–${H.fmtShort(days[6])}</b><button class="h-icon" data-a="wk" data-d="1" aria-label="Woche vor">›</button></div>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="chip" data-a="fill">Woche füllen</button><button class="chip" data-a="copyprev">Vorwoche kopieren</button>${mt.length?`<button class="chip" data-a="matches" style="background:var(--sage-soft);color:var(--sage-ink);border:0">♥ ${mt.length} ${mt.length===1?'Match':'Matches'}</button>`:''}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="chip" data-a="fill">Woche füllen</button><button class="chip" data-a="copyprev">Vorwoche kopieren</button>${mt.length||weekSwipes(WEEK).length?`<button class="chip" data-a="matches" style="background:var(--sage-soft);color:var(--sage-ink);border:0">♥ ${mt.length?mt.length+' '+(mt.length===1?'Match':'Matches'):'Swipes'}</button>`:''}</div>
   ${days.map(d=>`<div class="day${iso(d)===t?' today':''}"><h4>${WDL[d.getDay()]}, ${H.fmtShort(d)}</h4>${['Mittag','Abend'].map(m=>{const e=planOn(d,m);
     return e?`<button class="slot" data-a="entry" data-d="${iso(d)}" data-m="${m}"><span class="m">${m}</span><span class="grow">${esc(entryTitle(e))}${e.note?`<br><span class="rest">${esc(e.note)}</span>`:''}</span><span class="mut small">${e.portions} P.</span></button>`
     :`<button class="slot e" data-a="plan" data-d="${iso(d)}" data-m="${m}"><span class="m">${m}</span>+</button>`}).join('')}</div>`).join('')}`}
@@ -490,7 +490,7 @@ async function openSwipe(){try{const sw=await H.readDoc(F.swipes);S.swipes=table
       <div class="body"><h3>${esc(r.title)}</h3><div class="mut">${esc([timeTxt(r),...r.tags.slice(0,3)].filter(Boolean).join(' · '))}</div>${main.length?`<div style="margin-top:6px;font-size:14px">${esc(main.join(' · '))}</div>`:''}${r.desc?`<div class="mut small" style="margin-top:6px">${esc(r.desc)}</div>`:''}</div></div>`};
   const draw=()=>{const el=p.querySelector('#deck');p.querySelector('#cnt').textContent=deck.length?`${deck.length} übrig`:'';p.querySelector('[data-x=undo]').disabled=!hist.length;
     p.querySelectorAll('.rb:not(.undo)').forEach(b=>b.disabled=!deck.length);
-    if(!deck.length){el.innerHTML=`<div class="sc" style="align-items:center;justify-content:center;text-align:center;padding:24px"><div class="serif" style="font-size:22px">Alles gesehen</div><p class="mut">${mode==='ideen'?'Neue Ideen schreibt Claude: Rezepte → + → „Anleitung für Claude kopieren“, Antwort als Idee einfügen.':'Für diese Woche habt ihr alle Rezepte bewertet.'}</p>${matches(k).length?`<button class="h-btn" data-x="tomatch">♥ Matches ansehen</button>`:''}</div>`;return}
+    if(!deck.length){el.innerHTML=`<div class="sc" style="align-items:center;justify-content:center;text-align:center;padding:24px"><div class="serif" style="font-size:22px">Alles gesehen</div><p class="mut">${mode==='ideen'?'Neue Ideen schreibt Claude: Rezepte → + → „Anleitung für Claude kopieren“, Antwort als Idee einfügen.':'Für diese Woche habt ihr alle Rezepte bewertet.'}</p><button class="h-btn" data-x="tomatch">♥ Eure Swipes ansehen</button></div>`;return}
     el.innerHTML=(deck[1]?card(deck[1],true):'')+card(deck[0]);loadImgs(el);drag(el.querySelector('.sc:not(.back)'))};
   const decide=(ans)=>{const r=deck[0];if(!r)return;const top=p.querySelector('.sc:not(.back)');const dx=ans==='ja'?1:-1;
     if(top){top.style.transition='transform .28s ease-out, opacity .28s';top.style.transform=`translateX(${dx*innerWidth}px) rotate(${dx*24}deg)`;top.style.opacity='0'}
@@ -514,8 +514,36 @@ async function openSwipe(){try{const sw=await H.readDoc(F.swipes);S.swipes=table
 function showMatch(r,k){const L=$('layer');L.insertAdjacentHTML('beforeend',`<div class="mov" id="mov"><div class="h-dialog"><div class="big" aria-hidden="true">♥</div><h2 class="serif">Ihr wollt beide</h2><p style="font-size:17px;color:var(--c-ink);margin:0 0 4px">${esc(r.title)}</p><p>Hannah und Tobias haben Ja gesagt.</p>
   <button class="h-btn h-btn--block" id="mov-plan">Einplanen</button><button class="h-btn h-btn--block h-btn--quiet" id="mov-later" style="margin-top:8px">Später · bleibt unter Matches</button></div></div>`);
   $('mov-later').onclick=()=>$('mov').remove();$('mov-plan').onclick=()=>{$('mov').remove();planDaySheet(r,2)}}
-function openMatches(){const k=TAB==='woche'&&WEEK?WEEK:planWeek();const mt=matches(k);if(!mt.length){toast('Noch keine Matches für '+wkLabel(k));return}
+function openMatchesSheet(){const k=TAB==='woche'&&WEEK?WEEK:planWeek();const mt=matches(k);if(!mt.length){toast('Noch keine Matches für '+wkLabel(k));return}
   sheet(`<h3>♥ Matches ${wkLabel(k)}</h3><p class="mut small" style="margin:0 0 6px">Beide haben Ja gesagt. Antippen zum Einplanen.</p>${mt.map(s=>{const r=S.recipes.get(s);return `<button class="opt" data-a="m" data-s="${s}">${av(r)}<span class="grow"><span class="t">${esc(r.title)}</span><br><span class="mut small">${esc(timeTxt(r))}</span></span><span>›</span></button>`}).join('')}`,{m:d=>{closeSheet();planDaySheet(S.recipes.get(d.s),2)}})}
+
+/* ---------- Eure Swipes (Übersicht je Planungswoche) ---------- */
+const OTHER=()=>Object.values(NAME).find(n=>n!==who());
+function weekSwipes(k){const w=wkId(k);const last={};S.swipes.filter(s=>s.week===w).forEach(s=>{(last[s.slug]=last[s.slug]||{})[s.who]=s.ans});return Object.entries(last).map(([slug,a])=>({slug,a})).filter(x=>S.recipes.has(x.slug))}
+async function swipeSet(k,slug,ans){const w=wkId(k);const me=who();
+  await editTable(F.swipes,/^## Einträge/,(doc,t)=>{const rows=t.rows.filter(r=>r.cells[0]===w&&r.cells[1]===me&&r.cells[2]===slug);
+    if(rows.length){const r=rows[rows.length-1];doc.lines[r.idx]=H.makeRow([w,me,slug,ans,fmt(today())])}else doc.lines.splice(t.end,0,H.makeRow([w,me,slug,ans,fmt(today())]));standLine(doc)},`Swipe ${ans}: ${S.recipes.get(slug).title}`);
+  const sw=await H.readDoc(F.swipes);S.swipes=tableRows(sw,/^## Einträge/).filter(c=>c[0]).map(c=>({week:c[0],who:c[1],slug:c[2],ans:c[3]}))}
+async function openMatches(){const k=TAB==='woche'&&WEEK?WEEK:planWeek();
+  try{if(PENDING.length)await flushSwipes(false);const sw=await H.readDoc(F.swipes);S.swipes=tableRows(sw,/^## Einträge/).filter(c=>c[0]).map(c=>({week:c[0],who:c[1],slug:c[2],ans:c[3]}))}catch(e){}
+  const p=page(`<div class="ph"><button class="h-icon" data-x="back" aria-label="Zurück">‹</button><b class="grow serif" style="font-size:18px">Eure Swipes <span class="mut" style="font-family:var(--font);font-size:13px;font-weight:400">· ${wkLabel(k)}</span></b></div><div class="inner" id="swin"></div>`);
+  const me=who(),ot=OTHER();
+  const cell=(slug,name,ans,mine)=>{const sym=ans==='ja'?'✓':ans==='nein'?'✕':'–';const col=ans==='ja'?'var(--sage)':ans==='nein'?'var(--no)':'var(--c-muted)';
+    if(mine)return ans?`<button class="chip" data-x="flip" data-s="${slug}" data-v="${ans==='ja'?'nein':'ja'}" title="Antwort ändern" aria-label="${name}: ${ans}, antippen zum Ändern" style="color:${col};min-width:84px;justify-content:center">${esc(name)} ${sym}</button>`
+      :`<span class="row" style="gap:4px"><span class="mut small">${esc(name)}?</span><button class="chip" data-x="flip" data-s="${slug}" data-v="ja" aria-label="${name}: ja" style="color:var(--sage)">✓</button><button class="chip" data-x="flip" data-s="${slug}" data-v="nein" aria-label="${name}: nein" style="color:var(--no)">✕</button></span>`;
+    return `<span class="chip" style="color:${col};min-width:84px;justify-content:center;border-style:dashed" aria-label="${name}: ${ans||'noch offen'}">${esc(name)} ${sym}</span>`};
+  const draw=()=>{const list=weekSwipes(k);const planned=new Set(S.plan.filter(e=>e.date&&H.wkey(e.date)===k).map(e=>e.slug));
+    const g={m:[],one:[],no:[]};list.forEach(x=>{const y=Object.values(x.a).filter(v=>v==='ja').length;(y>=2?g.m:y===1?g.one:g.no).push(x)});
+    const row=x=>{const r=S.recipes.get(x.slug);const both=x.a[me]==='ja'&&x.a[ot]==='ja';return `<li style="padding:10px 12px"><div class="row">${av(r)}<button class="grow" data-x="open" data-s="${x.slug}" style="border:0;background:none;text-align:left;padding:0"><b>${esc(r.title)}</b><br><span class="mut small">${esc(timeTxt(r))}${planned.has(x.slug)?' · geplant':''}</span></button></div>
+      <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${cell(x.slug,me,x.a[me],true)}${cell(x.slug,ot,x.a[ot],false)}<span class="grow"></span>${both&&!planned.has(x.slug)?`<button class="h-btn" data-x="plan" data-s="${x.slug}" style="min-height:38px;padding:0 14px">Einplanen</button>`:''}</div></li>`};
+    const sec=(title,arr,hint)=>arr.length?`<p class="sec">${title} · ${arr.length}${hint?`<span>${hint}</span>`:''}</p><ul class="h-list">${arr.map(row).join('')}</ul>`:'';
+    p.querySelector('#swin').innerHTML=list.length?sec('♥ Matches',g.m)+sec('Nur einer will',g.one,'der andere kann hier nachziehen')+sec('Nein',g.no):`<p class="empty">Für ${wkLabel(k)} wurde noch nicht geswipt.</p><p style="text-align:center"><button class="h-btn" data-x="swipe">Jetzt swipen</button></p>`;
+    p.querySelector('#swin').insertAdjacentHTML('beforeend','<p class="mut small" style="text-align:center;margin-top:14px">Dein ✓ oder ✕ antippen ändert deine Antwort.</p>')};
+  p.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+    if(x==='back')return closePage(p);if(x==='open')return openRecipe(b.dataset.s);if(x==='plan')return planDaySheet(S.recipes.get(b.dataset.s),2);
+    if(x==='swipe'){p.remove();return openSwipe()}
+    if(x==='flip')guard(async()=>{b.disabled=true;await swipeSet(k,b.dataset.s,b.dataset.v);draw();const r=S.recipes.get(b.dataset.s);if(b.dataset.v==='ja'&&weekSwipes(k).find(y=>y.slug===b.dataset.s&&y.a[ot]==='ja'))showMatch(r,k);else toast(`${r.title}: ${b.dataset.v}`)})};
+  draw()}
 
 /* ---------- Start ---------- */
 H.snow($('snow'),$('btn-snow'));if(ME)$('me').textContent=NAME[ME];

@@ -6,7 +6,7 @@ Alle HaTo Apps sehen gleich aus und bedienen sich gleich. Grundlage ist das geme
 |---|---|
 | `shared/hato.css` | Farben, Maße und Bausteine (Kopfleiste, Knöpfe, Segmente, Listen, Reiter, Dialog, Hinweis, Kacheln) |
 | `shared/hato.js` | Anmeldung mit persönlichem Schlüssel, Dateizugriff auf das private Repo, Auswertung der Backlogs, Schnee |
-| `shared/icon-*.png` | App-Symbol (blaues Quadrat mit weißem H) |
+| `shared/logos/<app>.svg`, `<app>-180/192/512.png` | Logo je App (SVG für Kopfleiste und Browser, PNG ohne Rundung für den Home-Bildschirm) |
 
 Stand: 19.12.2026 · Version 1.0
 
@@ -19,7 +19,7 @@ Stand: 19.12.2026 · Version 1.0
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#185FA5">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="apple-touch-icon" href="../shared/logos/<app>-180.png">
 <link rel="stylesheet" href="../shared/hato.css">
 <title>HaTo …</title>
 <style>/* nur Besonderheiten dieser App, Farben immer über var(--c-…) */</style>
@@ -27,7 +27,7 @@ Stand: 19.12.2026 · Version 1.0
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <header class="h-header">
-  <div class="h-logo" aria-hidden="true">H</div>
+  <img class="h-logo" src="../shared/logos/<app>.svg" alt="">
   <div class="h-title"><h1>HaTo …</h1><p>Unterzeile</p></div>
   <button class="h-icon" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
 </header>
@@ -68,6 +68,19 @@ Neue App = neuer Ordner in `apps/` und eine neue Kachel (`h-tile`) auf der Start
 | `h-toast` | Hinweis unten mit „Rückgängig“ |
 | `h-overlay`, `h-dialog` | Dialog |
 | `h-tiles`, `h-tile`, `h-tag` | Kacheln der Startseite |
+
+## Logos
+
+Gleiche Form und Strichstärke für alle Apps: abgerundetes Quadrat (Radius 112 von 512), weißes Motiv mit einem hellen Akzent, Hintergrund in der Hauptfarbe der App.
+
+| App | Motiv | Farbe |
+|---|---|---|
+| HaTo Apps (Startseite) | zwei Ringe mit Herz – Hannah und Tobias | Blau #185FA5 |
+| Erfassen | Notizzettel mit Plus | Blau #185FA5 |
+| Kommandozentrale | Kompass | Dunkelblau #0C447C |
+| HaTo Kochbuch | dampfender Topf mit Blatt | Terrakotta #B5583A |
+
+Neue App = neues Logo im gleichen Stil; in der Kopfleiste `<img class="h-logo" src="../shared/logos/<app>.svg" alt="">`, als `apple-touch-icon` die PNG-Datei mit 180 px.
 
 ## Eigene Farben (Thema)
 
