@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,6 +58,24 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .err{color:var(--c-err);font-size:13px;min-height:16px;margin:6px 0 0!important}
 .lbl{font-size:12px;color:var(--c-muted);margin:4px 0 4px 2px!important}
 .ver{font-size:12px;color:var(--c-muted);text-align:center;margin-top:12px!important}
+.quick{flex:none;padding:10px var(--sx) calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--c-line);background:color-mix(in srgb,var(--c-bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.quick .row{display:flex;gap:8px}
+.quick .h-input{flex:1;min-width:0}
+.quick .send{flex:none;width:48px;min-height:48px;padding:0;display:flex;align-items:center;justify-content:center;font-size:22px}
+.quick .urg{display:none;margin-bottom:8px}
+.quick.open .urg{display:grid}
+.quick .urg button{font-size:13px;line-height:1.15}
+.quick .urg small{display:block;font-size:11px;opacity:.8;font-weight:400}
+.slot.one .k{color:var(--c-primary)}
+.slot.one .m .late{color:var(--c-warn);font-weight:600}
+.acts .h-btn--quiet{flex:0 0 auto;padding:0 16px}
+.soon{margin:6px 0 14px}
+.soon h3{font-size:13px;font-weight:600;color:var(--c-muted);margin:0 4px 6px}
+.soon li{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 14px}
+.soon li span{flex:1;min-width:0}
+.soon li small{display:block;color:var(--c-muted);font-size:12px}
+.soon li button{border:0;background:none;color:var(--c-primary);font-size:13px;min-height:var(--tap);padding:0 8px}
+.soon li button.x{color:var(--c-muted);font-size:18px}
 details{font-size:13px;color:var(--c-muted)}details ol{padding-left:18px;margin:6px 0}
 @keyframes pop{0%{transform:scale(.98)}60%{transform:scale(1.01)}100%{transform:none}}
 .slot.just{animation:pop .3s ease-out}
@@ -72,6 +91,15 @@ details{font-size:13px;color:var(--c-muted)}details ol{padding-left:18px;margin:
   <button class="h-pill" id="me">Wer?</button>
 </header>
 <main class="main" id="main" aria-live="polite"><p class="empty" id="loading">Lädt …</p></main>
+<form class="quick" id="quick" autocomplete="off">
+  <div class="h-seg urg" role="group" aria-label="Wie dringend?" id="urg">
+    <button type="button" data-u="heute">Heute<small>noch heute</small></button>
+    <button type="button" data-u="bald">Bald<small>1–3 Tage</small></button>
+    <button type="button" data-u="woche">Woche<small>bis 7 Tage</small></button>
+    <button type="button" data-u="irgendwann">Irgendwann<small>bis 4 Wochen</small></button>
+  </div>
+  <div class="row"><input class="h-input" id="q" enterkeyhint="send" placeholder="Was mal wieder machen?" aria-label="Neue Haushaltsaufgabe"><button class="h-btn send" id="q-go" type="submit" aria-label="Einplanen">＋</button></div>
+</form>
 </div>
 
 <div class="h-toast" id="toast" hidden role="status"><span id="toast-t"></span><button id="toast-u" hidden>Rückgängig</button></div>
@@ -109,7 +137,7 @@ details{font-size:13px;color:var(--c-muted)}details ol{padding-left:18px;margin:
 (function(){
 'use strict';
 const H=window.HATO,$=i=>document.getElementById(i);
-const APPV='0.1.0';
+const APPV='0.2.0';
 const NAME={H:'Hannah',T:'Tobias'};
 const F={list:'Haushalt/Aufgaben.md',log:'Haushalt/Verlauf.md'};
 /* Die drei Bereiche wie bei Schrittweise Haushalt */
@@ -171,8 +199,8 @@ $('mn-out').addEventListener('click',()=>{if(!confirm('Schlüssel von diesem Ger
 /* ---------- Hinweise ---------- */
 function toast(msg,undo){clearTimeout(toastT);$('toast-t').textContent=msg;UNDO=undo||null;$('toast-u').hidden=!undo;$('toast').hidden=false;toastT=setTimeout(()=>{$('toast').hidden=true;UNDO=null},undo?7000:3500)}
 $('toast-u').addEventListener('click',async()=>{const u=UNDO;UNDO=null;$('toast').hidden=true;if(!u)return;
-  try{await H.undo(u,`Haushalt: rückgängig (${NAME[ME]})`);await reloadLog();render();toast('Rückgängig gemacht')}catch(e){toast(errText(e))}});
-const bottomToast=()=>{$('toast').style.bottom='calc(20px + env(safe-area-inset-bottom))'};bottomToast();
+  try{await H.undo(u,`Haushalt: rückgängig (${NAME[ME]})`);await reloadList();await reloadLog();render();toast('Rückgängig gemacht')}catch(e){toast(errText(e))}});
+const bottomToast=()=>{$('toast').style.bottom='calc(88px + env(safe-area-inset-bottom))'};bottomToast();
 function errText(e){if(e&&e.stale)return 'Inzwischen woanders geändert – bitte nochmal antippen.';if(e&&e.status===401)return 'Schlüssel ungültig oder abgelaufen – bitte neu eingeben.';return (e&&e.message)||'Unbekannter Fehler'}
 function authFail(e){if(e&&e.status===401){H.LS.set('gh.token',null);showLogin(2);return true}return false}
 
@@ -212,6 +240,54 @@ const byTitle=s=>TASKS.find(t=>t.title===s);
 const doneToday=title=>LOG.some(e=>e.title===title&&+e.date===+H.today());
 function since(t){const l=lastDone(t);if(!l)return 'noch nie';const d=Math.round((H.today()-l)/864e5);return d===1?'zuletzt gestern':`zuletzt vor ${d} Tagen`}
 
+/* ---------- Einmalige Aufgaben aus der Schnelleingabe ----------
+   Abschnitt „## Einmalig“ in Haushalt/Aufgaben.md: | Aufgabe | Dringlichkeit | Geplant | Bis | Von | Erledigt |
+   Die App plant den Tag im Zeitraum der Dringlichkeit, an dem am wenigsten eingeplant ist.
+   Anders als die festen Aufgaben bleiben diese stehen, bis sie erledigt oder gelöscht sind. */
+const URG={heute:{name:'Heute',from:0,to:0},bald:{name:'Bald',from:1,to:3},woche:{name:'Diese Woche',from:1,to:7},irgendwann:{name:'Irgendwann',from:4,to:28}};
+const parseDE=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4})/.exec(s||'');return m?new Date(+m[3],+m[2]-1,+m[1]):null};
+const ONE_RE=/^## Einmalig/;
+const ONE_HEAD=['## Einmalig','','Aus der Schnelleingabe der App. **Geplant** = Tag, an dem die App sie vorschlägt; **Bis** = spätestens; **Erledigt** = Datum und Person.','','| Aufgabe | Dringlichkeit | Geplant | Bis | Von | Erledigt |','|---|---|---|---|---|---|'];
+let ONES=[];
+function parseOnes(doc){ONES=tableOf(doc,ONE_RE).map(c=>({title:(c[0]||'').trim(),urg:(c[1]||'').trim(),plan:parseDE(c[2]),planS:(c[2]||'').trim(),until:parseDE(c[3]),by:(c[4]||'').trim(),done:(c[5]||'').trim(),doneD:parseDE(c[5])})).filter(o=>o.title&&o.plan)}
+const openOnes=()=>ONES.filter(o=>!o.done);
+function planDay(u){const T=H.today();const w=URG[u];let best=null,bestN=1e9;
+  for(let i=w.from;i<=w.to;i++){const d=H.addDays(T,i);const n=openOnes().filter(o=>+o.plan===+d).length;if(n<bestN){best=d;bestN=n}}
+  return{plan:best,until:H.addDays(T,w.to)}}
+const oneKey=o=>o.title+'|'+o.planS;
+function oneRowEdit(o,fn){return doc=>{const tb=H.findTable(doc.lines,ONE_RE);if(!tb)return false;const r=tb.rows.find(r=>(r.cells[0]||'').trim()===o.title&&(r.cells[2]||'').trim()===o.planS);if(!r)return false;return fn(doc,r)}}
+const todayOnes=()=>{const T=H.today();return ONES.filter(o=>(!o.done&&o.plan<=T)||(o.doneD&&+o.doneD===+T&&o.plan<=T))};
+const soonOnes=()=>{const T=H.today();return openOnes().filter(o=>o.plan>T).sort((a,b)=>a.plan-b.plan)};
+const dayName=d=>{const T=H.today();const n=Math.round((d-T)/864e5);return n===0?'heute':n===1?'morgen':n===2?'übermorgen':`${H.WD[d.getDay()]}, ${H.fmtShort(d)}`};
+
+let URGSEL=H.LS.get('hh.urg','bald');if(!URG[URGSEL])URGSEL='bald';
+function setUrg(){document.querySelectorAll('#urg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.u===URGSEL)))}
+setUrg();
+$('q').addEventListener('focus',()=>$('quick').classList.add('open'));
+$('q').addEventListener('input',()=>{if($('q').value)$('quick').classList.add('open')});
+$('urg').addEventListener('mousedown',e=>e.preventDefault());
+$('urg').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;URGSEL=b.dataset.u;H.LS.set('hh.urg',URGSEL);setUrg();$('q').focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('#quick')&&!$('q').value)$('quick').classList.remove('open')});
+$('quick').addEventListener('submit',async e=>{e.preventDefault();const title=$('q').value.replace(/\s+/g,' ').trim();if(!title||busy)return;
+  if(!loaded){toast('Bitte warten, bis die App geladen hat.');return}
+  busy=true;$('q-go').disabled=true;const u=URGSEL;
+  const run=()=>{const {plan,until}=planDay(u);const row=H.makeRow([title,URG[u].name,H.fmt(plan),H.fmt(until),NAME[ME],'']);
+    return H.mutate(F.list,doc=>{let tb=H.findTable(doc.lines,ONE_RE);if(!tb){while(doc.lines.length&&!doc.lines[doc.lines.length-1].trim())doc.lines.pop();doc.lines.push('',...ONE_HEAD);tb=H.findTable(doc.lines,ONE_RE)}doc.lines.splice(tb.end,0,row)},{message:`Haushalt: „${title}“ eingeplant (${NAME[ME]})`}).then(step=>({step,plan}))};
+  try{let r;try{r=await run()}catch(err){if(err&&err.stale){await reloadList();r=await run()}else throw err}
+    $('q').value='';$('quick').classList.remove('open');$('q').blur();await reloadList();render();
+    toast(`Eingeplant für ${dayName(r.plan)}`,r.step)}
+  catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false;$('q-go').disabled=false}});
+async function reloadList(){const doc=await H.readDoc(F.list);TASKS=parseList(doc);parseOnes(doc)}
+async function oneAct(o,what){if(busy)return;busy=true;
+  const T=H.today();let msg,fn,note;
+  if(what==='done'){fn=(doc,r)=>{const c=r.cells.slice();while(c.length<6)c.push('');c[5]=`${todayStr()} ${NAME[ME]}`;doc.lines[r.idx]=H.makeRow(c)};msg=`erledigt`;note=`${o.title} ✓`}
+  if(what==='undo'){fn=(doc,r)=>{const c=r.cells.slice();while(c.length<6)c.push('');c[5]='';doc.lines[r.idx]=H.makeRow(c)};msg='doch nicht erledigt'}
+  if(what==='later'){const d=H.addDays(T,1);fn=(doc,r)=>{const c=r.cells.slice();c[2]=H.fmt(d);doc.lines[r.idx]=H.makeRow(c)};msg='auf morgen verschoben';note='Auf morgen verschoben'}
+  if(what==='now'){fn=(doc,r)=>{const c=r.cells.slice();c[2]=todayStr();doc.lines[r.idx]=H.makeRow(c)};msg='auf heute geholt';note='Für heute eingeplant'}
+  if(what==='del'){fn=(doc,r)=>{doc.lines.splice(r.idx,1)};msg='gelöscht';note='Gelöscht'}
+  try{const step=await H.mutate(F.list,oneRowEdit(o,fn),{message:`Haushalt: „${o.title}“ ${msg} (${NAME[ME]})`});await reloadList();render(what==='done'?'one':null);if(note)toast(note,step)}
+  catch(err){if(err&&err.stale){await reloadList();render();toast('Inzwischen woanders geändert – bitte nochmal antippen.')}else if(!authFail(err))toast(errText(err))}finally{busy=false}}
+
 /* ---------- Anzeige ---------- */
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const SWAP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
@@ -219,6 +295,15 @@ function render(just){const main=$('main');const d=H.today();
   if(!PLAN){main.innerHTML='<p class="empty">Lädt …</p>';return}
   let html=`<div class="day"><b>${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}</b><span>${H.fmtShort(d)} · ca. <span id="sum"></span></span></div>`;
   let total=0,doneN=0,needed=0;
+  for(const [i,o] of todayOnes().entries()){const T=H.today();const done=!!o.done;needed++;if(done)doneN++;
+    const late=!done&&o.until&&o.until<T;const d=Math.round((T-o.plan)/864e5);
+    html+=`<section class="h-card slot one${done?' done':''}${just==='one'&&done?' just':''}" data-one="${i}" aria-label="Eingeplant">
+      <div class="k"><i aria-hidden="true">📌</i>Eingeplant<em>${esc(o.urg)}</em></div>
+      <h2>${esc(o.title)}</h2>
+      <div class="m"><span>von ${esc(o.by)}</span>${late?`<span class="late">war bis ${H.fmtShort(o.until)} gedacht</span>`:d>0?`<span>seit ${d===1?'gestern':d+' Tagen'} dran</span>`:o.until&&+o.until>+T?`<span>spätestens ${dayName(o.until)}</span>`:''}</div>
+      <div class="acts"><button class="h-btn" data-one-do="done">${CHECK}Erledigt</button><button class="h-btn h-btn--quiet" data-one-do="later">Morgen</button></div>
+      <div class="ok">${CHECK}Erledigt – schön!<button data-one-do="undo">Doch nicht</button></div>
+    </section>`}
   for(const k of KINDS){const list=PLAN[k.id]||[];if(!list.length)continue;
     const done=list.find(doneToday);const cur=byTitle(done||list[0]);if(!cur)continue;const alt=done?null:byTitle(list[1]);
     if(!k.opt){total+=cur.min;needed++;if(done)doneN++}
@@ -232,10 +317,14 @@ function render(just){const main=$('main');const d=H.today();
       <div class="ok">${CHECK}Erledigt – schön!<button data-do="undo">Doch nicht</button></div>
     </section>`}
   if(needed&&doneN===needed)html=`<div class="h-card fin"><b>Für heute geschafft 🎉</b><p>Mehr muss nicht. Die Zusatzaufgabe ist freiwillig.</p></div>`+html;
-  html+=`<p class="foot">Liegengebliebenes wird nicht nachgeholt – es kommt wieder, wenn es dran ist.</p>`;
+  const so=soonOnes();
+  if(so.length)html+=`<div class="soon"><h3>Demnächst eingeplant · ${so.length}</h3><ul class="h-list">${so.map((o,i)=>`<li data-soon="${i}"><span>${esc(o.title)}<small>${dayName(o.plan)} · ${esc(o.urg)}</small></span><button data-soon-do="now">Heute</button><button class="x" data-soon-do="del" aria-label="„${esc(o.title)}“ löschen">✕</button></li>`).join('')}</ul></div>`;
+  html+=`<p class="foot">Liegengebliebenes wird nicht nachgeholt – es kommt wieder, wenn es dran ist. Eigene Einträge bleiben stehen, bis sie erledigt sind.</p>`;
   main.innerHTML=html;$('sum').textContent=`${total} Min`;
   $('sub').textContent=needed?`${doneN} von ${needed} erledigt · Ziel ${PLAN.budget} Min`:'Heute drei kleine Schritte'}
 
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-one-do]');if(b){const o=todayOnes()[+b.closest('[data-one]').dataset.one];if(o)oneAct(o,b.dataset.oneDo);return}
+  const s=e.target.closest('[data-soon-do]');if(s){const o=soonOnes()[+s.closest('[data-soon]').dataset.soon];if(!o)return;if(s.dataset.soonDo==='del'&&!confirm(`„${o.title}“ löschen?`))return;oneAct(o,s.dataset.soonDo)}});
 $('main').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||busy)return;const sec=b.closest('.slot');const k=sec.dataset.k;const list=PLAN[k];
   if(b.dataset.do==='swap'){PLAN[k]=[list[1],list[0]];H.LS.set('hh.plan',PLAN);render(k);return}
   if(b.dataset.do==='done'){await markDone(k,list[0]);return}
@@ -256,7 +345,7 @@ function sec_busy(k,on){const s=document.querySelector(`.slot[data-k="${k}"] [da
 /* ---------- Laden ---------- */
 async function load(){if(!ME){showLogin(1);return}if(!H.LS.get('gh.token','')){showLogin(2);return}
   $('main').innerHTML='<p class="empty">Lädt …</p>';
-  try{const doc=await ensureList();TASKS=parseList(doc);await reloadLog();
+  try{const doc=await ensureList();TASKS=parseList(doc);parseOnes(doc);await reloadLog();
     if(!TASKS.length){$('main').innerHTML='<p class="empty">Die Aufgabenliste ist leer. Über ⚙ → „Aufgabenliste bei GitHub bearbeiten“ Aufgaben eintragen.</p>';return}
     PLAN=planFor();loaded=true;render()}
   catch(e){if(authFail(e))return;$('main').innerHTML=`<p class="empty">${esc(errText(e))}<br><br><button class="h-btn" id="retry">Nochmal versuchen</button></p>`;$('retry').onclick=load}}

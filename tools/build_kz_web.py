@@ -29,7 +29,7 @@ GHFS = r'''/* ---------- Dateizugriff über GitHub (Web-Kommandozentrale, CPT-00
    Beim Laden holt die Kommandozentrale den Dateibaum und die benötigten Textdateien parallel; jedes Schreiben nennt
    die gelesene Fassung (sha) – hat sich die Datei inzwischen geändert, bricht GitHub ab und die Kommandozentrale lädt neu. */
 const WEB=true;
-const TESTPHASE=true;  // bis zur Umstellung (CPT-003, Stufe 5): Repo ist Testkopie, OneDrive maßgeblich
+const TESTPHASE=false;  // seit 20.12.2026 umgestellt (CPT-003, Stufe 5): Repo maßgeblich
 const FS={root:null,tree:[],cache:new Map(),msg:'',repo:'/repos/menges-family/hato-projekte',api:'https://api.github.com',
   tok:()=>LS.get('gh.token',''),
   async req(path,{method='GET',body,tok}={}){let r;try{r=await fetch(this.api+path,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+(tok||this.tok()),'X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}catch(e){const x=new Error('Keine Verbindung zu GitHub – Internet prüfen.');x.status=0;throw x}
@@ -122,7 +122,7 @@ rep('<style>', '<link rel="stylesheet" href="../shared/hato.css">\n<style>')
 # 8) Abstand zum Rand wie in allen HaTo Apps (mindestens 20 px, auf dem Handy mit Rand der Kamera-Aussparung)
 for sel in ['.wrap{max-width:1240px;margin:0 auto;padding:0 18px 48px}','.bar1{max-width:1240px;margin:0 auto;padding:10px 18px 8px;','.capture{max-width:1240px;margin:0 auto;padding:0 18px 10px;','nav.tabs{max-width:1240px;margin:0 auto;padding:0 18px;']:
     rep(sel, sel.replace(' 18px',' var(--sx)'))
-rep("<title>HaTo Kommandozentrale</title>", "<title>HaTo Kommandozentrale</title>\n<link rel=\"icon\" href=\"../shared/logos/kommandozentrale.svg?v=2\" type=\"image/svg+xml\">\n<link rel=\"apple-touch-icon\" href=\"../shared/logos/kommandozentrale-180.png?v=2\">\n<link rel=\"manifest\" href=\"manifest.webmanifest\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-title\" content=\"Kommando\">\n<meta name=\"theme-color\" content=\"#0C447C\">")
+rep("<title>HaTo Kommandozentrale</title>", "<title>HaTo Kommandozentrale</title>\n<link rel=\"icon\" href=\"../shared/logos/kommandozentrale.svg?v=2\" type=\"image/svg+xml\">\n<link rel=\"apple-touch-icon\" href=\"../shared/logos/kommandozentrale-180.png?v=2\">\n<link rel=\"manifest\" href=\"manifest.webmanifest\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-title\" content=\"Kommando\">\n<meta name=\"theme-color\" content=\"#0C447C\">\n<meta name=\"robots\" content=\"noindex, nofollow, noarchive\">")
 rep('<div class="brand"><b>HaTo Kommandozentrale</b>', '<div class="brand"><img src="../shared/logos/kommandozentrale.svg" alt="" style="width:32px;height:32px;border-radius:8px;vertical-align:middle;margin-right:8px"><b>HaTo Kommandozentrale</b>')
 rep("const VERSION='", "const VERSION='web-")
 open(dst, 'w', encoding='utf-8').write(t)

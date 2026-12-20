@@ -17,6 +17,7 @@ Stand: 19.12.2026 · Version 1.0
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#185FA5">
 <link rel="apple-touch-icon" href="../shared/logos/<app>-180.png">
@@ -50,6 +51,7 @@ Neue App = neuer Ordner in `apps/` und eine neue Kachel (`h-tile`) auf der Start
 - **Schrift:** Systemschrift, Text 15–16 px, Nebentext 12–13 px in `--c-muted`.
 - **Sprache:** Deutsch, kurze Sätze, Verben auf Knöpfen („Erfassen“, „Erledigt“, „Rückgängig“).
 - **Rückmeldung:** Nach jeder Änderung ein Hinweis unten (`h-toast`), wenn möglich mit „Rückgängig“. Fehler in einfachen Worten mit dem, was zu tun ist.
+- **Nicht in Suchmaschinen:** jede Seite hat `<meta name="robots" content="noindex, nofollow, noarchive">` im Kopf.
 - **Keine Daten im Repo `apps`:** keine Schlüssel, keine Aufgaben, keine Namen außer im Code. Daten nur im privaten Repo `hato-projekte`.
 
 ## Bausteine

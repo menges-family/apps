@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kommando">
 <meta name="theme-color" content="#0C447C">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="stylesheet" href="../shared/hato.css">
 <style>
 /* Farben aus dem gemeinsamen Paket ../shared/hato.css – hier nur Zuordnung auf die Namen der Kommandozentrale */
@@ -399,7 +400,7 @@ const IDB={db:null,
    Beim Laden holt die Kommandozentrale den Dateibaum und die benötigten Textdateien parallel; jedes Schreiben nennt
    die gelesene Fassung (sha) – hat sich die Datei inzwischen geändert, bricht GitHub ab und die Kommandozentrale lädt neu. */
 const WEB=true;
-const TESTPHASE=true;  // bis zur Umstellung (CPT-003, Stufe 5): Repo ist Testkopie, OneDrive maßgeblich
+const TESTPHASE=false;  // seit 20.12.2026 umgestellt (CPT-003, Stufe 5): Repo maßgeblich
 const FS={root:null,tree:[],cache:new Map(),msg:'',repo:'/repos/menges-family/hato-projekte',api:'https://api.github.com',
   tok:()=>LS.get('gh.token',''),
   async req(path,{method='GET',body,tok}={}){let r;try{r=await fetch(this.api+path,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+(tok||this.tok()),'X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}catch(e){const x=new Error('Keine Verbindung zu GitHub – Internet prüfen.');x.status=0;throw x}
