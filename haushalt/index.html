@@ -63,6 +63,12 @@ details.more[open] summary::after{content:"▴"}
 .rt .mn{font-size:12px;color:var(--c-muted);padding-right:4px}
 .none{color:var(--c-muted);font-size:14px;margin:8px 0 0}
 .later{font-size:12px;color:var(--c-muted);margin:8px 0 0}
+/* Erinnerungen */
+.rem form{margin-top:10px}
+.rem .row{display:flex;gap:8px;margin-top:8px}
+.rem .row .h-input{flex:1}
+.rem .h-seg{margin-top:8px}.rem .h-seg button{font-size:14px;padding:4px 2px}
+.rem .h-btn{flex:none;padding:0 14px;min-height:48px}
 /* Zusätzlich erledigt */
 .extra form{display:flex;gap:8px;margin-top:10px}
 .extra .h-btn{flex:none;padding:0 14px;min-height:48px}
@@ -133,9 +139,9 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
 (function(){
 'use strict';
 const H=window.HATO,$=i=>document.getElementById(i);
-const APPV='0.3.0';
+const APPV='0.4.0';
 const NAME={H:'Hannah',T:'Tobias'};
-const F={list:'Haushalt/Aufgaben.md',log:'Haushalt/Verlauf.md'};
+const F={list:'Haushalt/Aufgaben.md',log:'Haushalt/Verlauf.md',rem:'Haushalt/Erinnerungen.md'};
 /* Bausteine wie bei Schrittweise Haushalt */
 const KINDS=[
   {id:'R',name:'Routine',head:'## Routinen',sec:/^## Routinen/,icon:'🔁'},
@@ -182,7 +188,7 @@ $('mn-out').addEventListener('click',()=>{if(!confirm('Schlüssel von diesem Ger
 /* ---------- Hinweise ---------- */
 function toast(msg,undo){clearTimeout(toastT);$('toast-t').textContent=msg;UNDO=undo||null;$('toast-u').hidden=!undo;$('toast').hidden=false;toastT=setTimeout(()=>{$('toast').hidden=true;UNDO=null},undo?7000:3500)}
 $('toast-u').addEventListener('click',async()=>{const u=UNDO;UNDO=null;$('toast').hidden=true;if(!u)return;
-  try{await H.undo(u,`Haushalt: rückgängig (${NAME[ME]})`);await reloadLog();render();toast('Rückgängig gemacht')}catch(e){toast(errText(e))}});
+  try{if(typeof u==='function')await u();else await H.undo(u,`Haushalt: rückgängig (${NAME[ME]})`);await reloadLog();await reloadRem();render();toast('Rückgängig gemacht')}catch(e){toast(errText(e))}});
 function errText(e){if(e&&e.stale)return 'Inzwischen woanders geändert – bitte nochmal antippen.';if(e&&e.status===401)return 'Schlüssel ungültig oder abgelaufen – bitte neu eingeben.';return (e&&e.message)||'Unbekannter Fehler'}
 function authFail(e){if(e&&e.status===401){H.LS.set('gh.token',null);showLogin(2);return true}return false}
 /* Einmal nachfassen, wenn die Datei zwischendurch woanders geändert wurde */
@@ -216,6 +222,19 @@ async function addLog(kindName,title){const row=H.makeRow([todayStr(),kindName,t
     doc.lines.splice(tb.end,0,row)},{create:true,message:`Haushalt: ${title} erledigt (${NAME[ME]})`}))}
 async function removeLog(title){return retry(()=>H.mutate(F.log,doc=>{const tb=H.findTable(doc.lines,/^## Einträge/);if(!tb)return false;
   const r=[...tb.rows].reverse().find(r=>r.cells[0]===todayStr()&&(r.cells[2]||'').trim()===title);if(!r)return false;doc.lines.splice(r.idx,1)},{message:`Haushalt: ${title} doch nicht erledigt (${NAME[ME]})`}))}
+
+/* ---------- Erinnerungen (einmalig, ab einem Tag) ---------- */
+let REM=[];
+const parseDate=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4})/.exec(s||'');return m?new Date(+m[3],+m[2]-1,+m[1]):null};
+async function reloadRem(){const doc=await H.readDoc(F.rem);const t=doc&&H.findTable(doc.lines,/^## Einträge/);
+  REM=(t?t.rows.map(r=>r.cells):[]).map(c=>({date:parseDate(c[0]),title:(c[1]||'').trim(),who:c[2]||''})).filter(r=>r.date&&r.title)}
+function remHead(){return['# Haushalt – Erinnerungen','','Einmalige Erinnerungen aus der App HaTo Haushalt: erscheinen ab dem Datum in der App; erledigte stehen danach im Verlauf.','','## Einträge','','| Fällig ab | Aufgabe | Von |','|---|---|---|']}
+async function addRem(title,date){return retry(()=>H.mutate(F.rem,doc=>{if(!doc.lines.length){doc.lines=remHead();doc.eol='\n'}let tb=H.findTable(doc.lines,/^## Einträge/);
+  if(!tb){doc.lines.push('','## Einträge','','| Fällig ab | Aufgabe | Von |','|---|---|---|');tb=H.findTable(doc.lines,/^## Einträge/)}
+  doc.lines.splice(tb.end,0,H.makeRow([H.fmt(date),title,NAME[ME]]))},{create:true,message:`Haushalt: Erinnerung ${title} ab ${H.fmt(date)} (${NAME[ME]})`}))}
+async function delRem(title){return retry(()=>H.mutate(F.rem,doc=>{const tb=H.findTable(doc.lines,/^## Einträge/);if(!tb)return false;
+  const r=tb.rows.find(r=>(r.cells[1]||'').trim()===title);if(!r)return false;doc.lines.splice(r.idx,1)},{message:`Haushalt: Erinnerung ${title} entfernt (${NAME[ME]})`}))}
+const remWhen=()=>{const v=H.LS.get('hh.remw','7');return ['1','7','30','d'].includes(v)?v:'7'};
 
 /* ---------- Fälligkeit ---------- */
 /* Fälligkeit = Tage seit dem letzten Erledigen ÷ Rhythmus. Heutige Einträge zählen nicht, damit der Vorschlag den Tag über stehen bleibt.
@@ -261,6 +280,14 @@ function routinesHtml(){const due=routinesToday();const all=TASKS.filter(t=>t.ki
     ${due.length?`<ul class="rt">${due.map(t=>{const d=doneToday(t.title);return `<li class="${d?'d':''}"><button class="c" data-do="${d?'undo':'done'}" data-t="${esc(t.title)}" aria-label="${esc(t.title)} ${d?'nicht erledigt':'erledigt'}"><i></i></button><span class="t">${esc(t.title)}${t.inc?`<small>${esc(t.inc)}</small>`:''}</span><span class="mn">${t.min} Min</span></li>`}).join('')}</ul>`:'<p class="none">Heute ist keine Routine fällig.</p>'}
     ${next.length?`<p class="later">Als Nächstes: ${next.slice(0,3).map(x=>`${esc(x.t.title)} ${x.in<=1?'morgen':'in '+x.in+' Tagen'}`).join(' · ')}</p>`:''}
   </section>`}
+function remHtml(){const T=H.today();const due=REM.filter(r=>r.date<=T);const later=REM.filter(r=>r.date>T).sort((a,b)=>a.date-b.date);const w=remWhen();
+  return `<section class="h-card card rem" aria-label="Erinnerungen"><div class="k"><i aria-hidden="true">🔔</i>Erinnerungen${due.length?`<em>${due.length} fällig</em>`:''}</div>
+    ${due.length?`<ul class="rt">${due.map(r=>`<li><button class="c" data-do="rdone" data-t="${esc(r.title)}" aria-label="${esc(r.title)} erledigt"><i></i></button><span class="t">${esc(r.title)}<small>seit ${H.fmtShort(r.date)}${r.who&&r.who!==NAME[ME]?' · von '+esc(r.who):''}</small></span><button class="c" data-do="rdel" data-t="${esc(r.title)}" aria-label="${esc(r.title)} löschen" style="color:var(--c-muted);font-size:18px">×</button></li>`).join('')}</ul>`:''}
+    <form id="remf" autocomplete="off"><div class="row"><input class="h-input" id="remt" placeholder="Was muss mal wieder gemacht werden?" aria-label="Woran erinnern?" enterkeyhint="done"><button class="h-btn" type="submit">Merken</button></div>
+      <div class="h-seg" role="group" aria-label="Ab wann" id="remw">${[['1','Morgen'],['7','In 1 Woche'],['30','In 1 Monat'],['d','Datum']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${w===v}">${l}</button>`).join('')}</div>
+      ${w==='d'?`<div class="row"><input class="h-input" id="remd" type="date" aria-label="Datum" min="${(t=>`${t.getFullYear()}-${H.pad(t.getMonth()+1)}-${H.pad(t.getDate())}`)(H.today())}"></div>`:''}</form>
+    ${later.length?`<ul class="ex">${later.map(r=>`<li><span>${esc(r.title)} <small>· ab ${H.WD[r.date.getDay()]} ${H.fmtShort(r.date)}</small></span><button data-do="rdel" data-t="${esc(r.title)}" aria-label="${esc(r.title)} löschen">×</button></li>`).join('')}</ul>`:''}
+  </section>`}
 function extraHtml(){const ex=LOG.filter(e=>+e.date===+H.today()&&!isPlanned(e.title));
   return `<section class="h-card card extra" aria-label="Zusätzlich erledigt"><div class="k"><i aria-hidden="true">➕</i>Zusätzlich erledigt</div>
     <form id="exf" autocomplete="off"><input class="h-input" id="ext" list="exl" placeholder="Was hast du noch gemacht?" aria-label="Was hast du zusätzlich gemacht?" enterkeyhint="done"><button class="h-btn" type="submit">Eintragen</button></form>
@@ -271,25 +298,41 @@ function extraHtml(){const ex=LOG.filter(e=>+e.date===+H.today()&&!isPlanned(e.t
 function isPlanned(title){if(routinesToday().some(t=>t.title===title))return true;for(const k of ['P','O','Z'])if((PLAN[k]||[]).includes(title)&&((PLAN[k]||[]).find(doneToday)||PLAN[k][0])===title)return true;return false}
 
 function render(){const main=$('main');const d=H.today();if(!PLAN){main.innerHTML='<p class="empty">Lädt …</p>';return}
-  const active=document.activeElement&&document.activeElement.id==='ext'?$('ext').value:null;
+  const keep=['ext','remt','remd'].map(i=>[i,$(i)?$(i).value:'']);const foc=document.activeElement&&document.activeElement.id;
   const cur=k=>{const l=PLAN[k]||[];return byTitle(l.find(doneToday)||l[0])};
   const planned=['P','O'].map(cur).filter(Boolean);const doneN=planned.filter(t=>doneToday(t.title)).length;
   const rt=routinesToday();const rtLeft=rt.filter(t=>!doneToday(t.title)).length;
   const total=planned.reduce((s,t)=>s+t.min,0)+rt.reduce((s,t)=>s+t.min,0);
   let html=`<div class="day"><b>${DAYS[d.getDay()]}</b><span>${H.fmtShort(d)} · ca. ${total} Min</span></div>`;
   if(planned.length&&doneN===planned.length&&!rtLeft)html+=`<div class="h-card fin"><b>Für heute geschafft 🎉</b><p>Mehr muss nicht. Die Zusatzaufgabe ist freiwillig.</p></div>`;
-  html+=routinesHtml()+slotHtml(KIND.P)+slotHtml(KIND.O)+slotHtml(KIND.Z)+extraHtml();
+  html+=routinesHtml()+slotHtml(KIND.P)+slotHtml(KIND.O)+slotHtml(KIND.Z)+remHtml()+extraHtml();
   html+=`<p class="foot">Liegengebliebenes wird nicht nachgeholt – es kommt wieder, wenn es dran ist.</p>`;
   main.innerHTML=html;
   $('sub').textContent=`${doneN}/${planned.length} Aufgaben · ${rt.length-rtLeft}/${rt.length} Routinen`;
-  if(active!==null){$('ext').value=active;$('ext').focus()}}
+  for(const [i,v] of keep)if($(i)&&v)$(i).value=v;if(foc&&$(foc))$(foc).focus()}
 
 $('main').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||busy)return;const sec=b.closest('.slot');const k=sec&&sec.dataset.k;
   const act=b.dataset.do,title=b.dataset.t;
   if(act==='swap'){const l=PLAN[k];const i=+b.dataset.i;[l[0],l[i]]=[l[i],l[0]];H.LS.set('hh.plan',PLAN);render();return}
   if(act==='done'){await markDone(title,b);return}
   if(act==='undo'){await unmark(title);return}
-  if(act==='fb'){await feedback(title,b.dataset.v)}});
+  if(act==='fb'){await feedback(title,b.dataset.v);return}
+  if(act==='rdone'){await remDone(title);return}
+  if(act==='rdel'){await remDelete(title)}});
+$('main').addEventListener('click',e=>{const b=e.target.closest('#remw button');if(!b)return;H.LS.set('hh.remw',b.dataset.v);render();if(b.dataset.v==='d'&&$('remd'))$('remd').focus()});
+async function remDone(title){const r=REM.find(x=>x.title===title);if(!r)return;busy=true;
+  try{await addLog('Erinnerung',title);await delRem(title);LOG.push({date:H.today(),kind:'Erinnerung',title,who:NAME[ME]});REM=REM.filter(x=>x!==r);render();
+    toast(`${title} ✓`,async()=>{await removeLog(title);await addRem(title,r.date)})}
+  catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
+async function remDelete(title){const r=REM.find(x=>x.title===title);if(!r)return;busy=true;
+  try{await delRem(title);REM=REM.filter(x=>x!==r);render();toast('Erinnerung gelöscht',async()=>{await addRem(title,r.date)})}
+  catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
+$('main').addEventListener('submit',async e=>{if(e.target.id!=='remf')return;e.preventDefault();if(busy)return;
+  const v=$('remt').value.replace(/\s+/g,' ').trim().slice(0,120);if(!v){$('remt').focus();return}
+  if(REM.some(r=>r.title.toLowerCase()===v.toLowerCase())){toast('Diese Erinnerung gibt es schon.');return}
+  const w=remWhen();let d;if(w==='d'){const x=$('remd')&&$('remd').value;if(!x){toast('Bitte ein Datum wählen.');$('remd')&&$('remd').focus();return}const [y,m,dd]=x.split('-').map(Number);d=new Date(y,m-1,dd)}else d=H.addDays(H.today(),+w);
+  busy=true;try{const step=await addRem(v,d);REM.push({date:d,title:v,who:NAME[ME]});$('remt').value='';if($('remd'))$('remd').value='';$('remt').blur();render();toast(`Erinnere dich ab ${H.WD[d.getDay()]} ${H.fmtShort(d)}`,step)}
+  catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}});
 $('main').addEventListener('submit',async e=>{if(e.target.id!=='exf')return;e.preventDefault();if(busy)return;const v=$('ext').value.replace(/\s+/g,' ').trim();if(!v){$('ext').focus();return}
   const t=TASKS.find(x=>x.title.toLowerCase()===v.toLowerCase());const title=t?t.title:v.slice(0,120);
   if(doneToday(title)){toast('Steht heute schon drin.');return}
@@ -317,7 +360,7 @@ async function feedback(title,v){const prev=H.LS.get(fbKey(title),null);if(prev=
 /* ---------- Laden ---------- */
 async function load(){if(!ME){showLogin(1);return}if(!H.LS.get('gh.token','')){showLogin(2);return}
   $('main').innerHTML='<p class="empty">Lädt …</p>';
-  try{const doc=await ensureList();TASKS=parseList(doc);await reloadLog();
+  try{const doc=await ensureList();TASKS=parseList(doc);await Promise.all([reloadLog(),reloadRem()]);
     if(!TASKS.length){$('main').innerHTML='<p class="empty">Die Aufgabenliste ist leer. Über den Namen oben rechts → „Aufgabenliste bei GitHub bearbeiten“ Aufgaben eintragen.</p>';return}
     PLAN=planFor();loaded=true;render()}
   catch(e){if(authFail(e))return;$('main').innerHTML=`<p class="empty">${esc(errText(e))}<br><br><button class="h-btn" id="retry">Nochmal versuchen</button></p>`;$('retry').onclick=load}}
