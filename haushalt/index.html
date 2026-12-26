@@ -139,7 +139,7 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
 (function(){
 'use strict';
 const H=window.HATO,$=i=>document.getElementById(i);
-const APPV='0.4.0';
+const APPV='0.5.0';
 const NAME={H:'Hannah',T:'Tobias'};
 const F={list:'Haushalt/Aufgaben.md',log:'Haushalt/Verlauf.md',rem:'Haushalt/Erinnerungen.md'};
 /* Bausteine wie bei Schrittweise Haushalt */
@@ -154,7 +154,7 @@ const NALT=3; /* weitere Vorschläge je Karte */
 
 /* Startliste – nur wenn Haushalt/Aufgaben.md fehlt. Danach gilt die Datei. Erzeugt aus build.py. */
 const SEED={
-R:[["Katzenklo säubern", "", "UG", 2, 1], ["Streu rund ums Katzenklo saugen", "", "UG", 3, 2], ["Wohnzimmer saugen", "Sofa, Teppich, Kratzbaum-Ecke", "EG", 5, 3], ["Schlafzimmer saugen", "Boden und Bett abfusseln", "OG", 5, 3], ["Wäsche waschen und aufhängen", "eine Ladung", "UG", 10, 2], ["Wäsche zusammenlegen und verräumen", "", "Haus", 10, 2]],
+R:[["Katzenklo säubern", "", "UG", 2, 1], ["Streu rund ums Katzenklo saugen", "", "UG", 3, 2], ["Wohnzimmer saugen", "Sofa, Teppich, Kratzbaum-Ecke", "EG", 5, 3], ["Schlafzimmer saugen", "Boden und Bett abfusseln", "OG", 5, 3], ["Wäsche zusammenlegen und verräumen", "", "Haus", 10, 2]],
 P:[["Bad OG komplett", "Doppelwaschbecken, Spiegel, WC, Dusche, Boden saugen und wischen", "OG", 15, 7], ["Gästebad komplett", "Waschbecken, Spiegel, WC, Badewanne, Boden wischen", "UG", 10, 7], ["Küche gründlich", "Arbeitsflächen, Kochfeld, Spüle, Fronten und Griffe, Geräte außen", "EG", 15, 7], ["EG saugen und wischen", "Küche, Essbereich, Wohnzimmer", "EG", 15, 7], ["OG saugen und wischen", "Schlafzimmer, Flur, Malzimmer, Büro", "OG", 15, 10], ["UG saugen und wischen", "Eingang, Waschküche, Fitnessraum", "UG", 15, 14], ["Treppen saugen", "alle Holztreppen UG bis DG, Handläufe abwischen", "Haus", 10, 14], ["Bettwäsche und Handtücher wechseln", "Bett neu beziehen, Handtücher in beiden Bädern", "OG", 15, 14], ["Katzenklo komplett reinigen", "Streu komplett neu, Klo auswaschen, Futterplatz und Näpfe reinigen", "UG", 10, 14], ["Staub wischen EG und Eingang", "Lowboard, Fernseher, Regale, Deko, Sideboard, Kommoden und Spiegel im Eingang", "EG", 15, 21], ["Staub wischen OG", "Nachttische, Kleiderschrank, Malzimmer, Büro mit Schreibtisch und Bildschirm", "OG", 15, 21], ["DG und Werkstatt", "Zimmer DG saugen und wischen, Schreibtisch und Zwift-Ecke abwischen, Werkstatt saugen", "DG", 15, 30]],
 O:[["Kühlschrank: Abgelaufenes aussortieren", "", "EG", 5, 14], ["Esstisch komplett freiräumen", "", "EG", 5, 14], ["Wohnzimmer: Flächen freiräumen, Decken falten", "", "EG", 5, 14], ["Flur OG: Leergut und Altpapier rausbringen", "Regal mit den Schubfächern leeren", "OG", 10, 14], ["Papierstapel durchsehen", "", "Haus", 10, 14], ["Einem Ding ohne festen Platz einen Platz geben", "", "Haus", 5, 14], ["Eingang: Schuhe und Kommoden-Schubladen aufräumen", "", "UG", 5, 21], ["Getränkeregal auffüllen, Leergut sammeln", "", "UG", 5, 21], ["Fitnessraum: Gewichte und Kettlebells zurückräumen", "", "UG", 5, 21], ["Büro: Schreibtisch freiräumen", "", "OG", 5, 21], ["Schlafzimmer: Nachttische aufräumen", "", "OG", 5, 30], ["Malzimmer: Malsachen und Leinwände sortieren", "", "OG", 10, 30], ["Kleiderschrank: ein Fach ausmisten", "", "OG", 5, 30], ["Werkstatt: Werkbank aufräumen", "", "UG", 10, 30], ["Gästebad: Vorräte und Handtücher auffüllen", "", "UG", 5, 30], ["Zimmer DG: leere Kartons sortieren und entsorgen", "", "DG", 10, 30], ["Kratzpappen prüfen, abgenutzte ersetzen", "", "Haus", 5, 30], ["Lucys Spielzeug einsammeln", "", "Haus", 5, 30], ["Taschen und Rucksack leeren", "", "Haus", 5, 30], ["Küche: einen Schrank oder eine Schublade ausmisten", "", "EG", 5, 60], ["Sideboard ausmisten", "", "EG", 5, 60], ["Wohnzimmer: Regal und Deko sortieren", "", "EG", 5, 60], ["Waschküche: Regale und Schränke sortieren", "", "UG", 10, 60], ["Malzimmer: Bücherregal sortieren", "", "OG", 5, 60], ["Büro: Schrank mit Handtüchern und Decken ordnen", "", "OG", 5, 60], ["Zimmer DG: Regale sortieren", "", "DG", 10, 60], ["Jackenschrank ausmisten", "", "UG", 10, 90], ["Gästebad: Spiegelschrank und Unterschrank ausmisten", "", "UG", 5, 90], ["Bad OG: Spiegelschrank und Unterschrank ausmisten", "", "OG", 5, 90], ["Ladekabel und Technik sortieren", "", "Haus", 5, 90], ["Garage: ein Regal sortieren", "", "Außen", 10, 90]],
 Z:[["Kaffeevollautomat: Brühgruppe ausspülen", "", "EG", 5, 14], ["Kobold: Bürste von Katzenhaaren befreien, Filter prüfen", "", "Haus", 5, 14], ["Terrasse fegen, Pflanzen ausputzen", "", "Außen", 10, 14], ["Hauseingang außen fegen, Briefkasten abwischen", "", "Außen", 5, 14], ["Geschirrspüler: Sieb reinigen", "", "EG", 5, 30], ["Backofen und Dampfgarer auswischen", "", "EG", 10, 30], ["Kühl-Gefrierkombi auswischen", "", "EG", 10, 30], ["Mikrowelle auswischen, Toaster ausklopfen", "", "EG", 5, 30], ["Mülleimer auswischen", "", "EG", 5, 30], ["Waschmaschine: Flusensieb und Dichtung", "", "UG", 5, 30], ["Trockner: Filter und Kondensator reinigen", "", "UG", 5, 30], ["Sofadecken und Kissenbezüge waschen", "", "EG", 5, 30], ["Kratzbaum absaugen, Liegeflächen waschen", "", "EG", 10, 30], ["Bad OG: Duschabfluss reinigen", "", "OG", 5, 30], ["Bad OG: Fugen und Kalk in der Dusche", "", "OG", 10, 30], ["Handtuchheizkörper abwischen", "beide Bäder", "Haus", 5, 30], ["Fitnessraum: Rack, Hantel und Kettlebells abwischen", "", "UG", 10, 30], ["Lichtschalter und Türgriffe abwischen", "", "Haus", 5, 30], ["Ein Fenster putzen (reihum)", "", "Haus", 10, 30], ["Grill reinigen", "", "Außen", 10, 30], ["Geschirrspüler: Pflegeprogramm laufen lassen", "", "EG", 5, 60], ["Dunstabzug: Fettfilter in die Spülmaschine", "", "EG", 5, 60], ["Kaffeevollautomat: entkalken", "", "EG", 10, 60], ["Dampfgarer entkalken", "", "EG", 10, 60], ["Wasserkocher entkalken", "", "EG", 5, 60], ["Gästebad: Badewannenabfluss reinigen", "", "UG", 5, 60], ["Spinnweben in allen Ecken entfernen", "", "Haus", 10, 60], ["Terrassentisch und Stühle abwischen", "", "Außen", 10, 60], ["Lounge-Polster absaugen", "", "Außen", 10, 60], ["Garage fegen, Wallbox abwischen", "", "Außen", 10, 60], ["Fußleisten EG abwischen", "", "EG", 10, 90], ["Fußleisten OG abwischen", "", "OG", 10, 90], ["Matratze absaugen", "", "OG", 10, 90], ["Mülltonnen auswaschen", "", "Außen", 10, 90]]};
@@ -238,13 +238,20 @@ const remWhen=()=>{const v=H.LS.get('hh.remw','7');return ['1','7','30','d'].inc
 
 /* ---------- Fälligkeit ---------- */
 /* Fälligkeit = Tage seit dem letzten Erledigen ÷ Rhythmus. Heutige Einträge zählen nicht, damit der Vorschlag den Tag über stehen bleibt.
-   Liegengebliebenes wird nicht nachgeholt: Es kommt wieder, wenn es am fälligsten ist. Auch „Zusätzlich erledigt“ zählt als erledigt. */
+   Wie bei Schrittweise Haushalt: Was an einem Tag vorgeschlagen und nicht erledigt wurde, gilt beim nächsten Öffnen als „Ausgelassen“
+   (Eintrag im Verlauf). Der Rhythmus startet dann ab diesem Tag neu – die Aufgabe kommt erst beim nächsten regulären Termin wieder.
+   Auch „Zusätzlich erledigt“ zählt als erledigt. */
+const SKIP='Ausgelassen';
 function seed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
-function lastDone(t){const T=H.today();let best=null;for(const e of LOG)if(e.title===t.title&&e.date<T&&(!best||e.date>best))best=e.date;return best}
-const daysSince=t=>{const l=lastDone(t);return l?Math.round((H.today()-l)/864e5):null};
-function score(t){const d=daysSince(t);const r=seed(todayStr()+t.title)*0.08;if(d==null)return 1.05+0.7/t.every+r;return d/t.every+r}
-const doneToday=title=>LOG.some(e=>e.title===title&&+e.date===+H.today());
-function since(t){const d=daysSince(t);if(d==null)return 'noch nie';return d===0?'heute':d===1?'zuletzt gestern':`zuletzt vor ${d} Tagen`}
+function lastOf(t,withSkip){const T=H.today();let best=null;for(const e of LOG)if(e.title===t.title&&e.date<T&&(withSkip||e.kind!==SKIP)&&(!best||e.date>best))best=e.date;return best}
+const lastDone=t=>lastOf(t,false);
+const ago=d=>d?Math.round((H.today()-d)/864e5):null;
+const daysSince=t=>ago(lastDone(t));          /* wirklich erledigt */
+const dueDays=t=>ago(lastOf(t,true));          /* Rhythmus-Start: erledigt oder ausgelassen */
+function score(t){const d=dueDays(t);const r=seed(todayStr()+t.title)*0.08;if(d==null)return 1.05+0.7/t.every+r;return d/t.every+r}
+const doneToday=title=>LOG.some(e=>e.title===title&&e.kind!==SKIP&&+e.date===+H.today());
+function since(t){const d=daysSince(t);const base=d==null?'noch nie':d===0?'heute':d===1?'zuletzt gestern':`zuletzt vor ${d} Tagen`;
+  const sk=lastOf(t,true);return sk&&(!lastDone(t)||sk>lastDone(t))?`${base} · ausgelassen ${H.fmtShort(sk)}`:base}
 
 /* ---------- Vorschlag des Tages ---------- */
 function ranked(kind,cap){const c=TASKS.filter(t=>t.kind===kind);const fit=c.filter(t=>t.min<=cap);const pool=fit.length?fit:c;
@@ -252,10 +259,23 @@ function ranked(kind,cap){const c=TASKS.filter(t=>t.kind===kind);const fit=c.fil
 function makePlan(){const B=budget();const os=TASKS.filter(t=>t.kind==='O').map(t=>t.min);const minO=os.length?Math.min(...os):0;
   const p=ranked('P',B-minO).slice(0,1+NALT);const pm=(byTitle(p[0])||{min:0}).min;
   return{date:todayStr(),budget:B,P:p,O:ranked('O',Math.max(5,B-pm)).slice(0,1+NALT),Z:ranked('Z',10).slice(0,1+NALT)}}
-function planFor(){const st=H.LS.get('hh.plan',null);const fresh=makePlan();
-  if(st&&st.date===todayStr()&&st.budget===budget())for(const k of ['P','O','Z']){const s=(st[k]||[]).filter(x=>byTitle(x));if(s.length)fresh[k]=s}
+function planFor(){const st=H.LS.get('hh.plan',null);const fresh=makePlan();fresh.R=routinesToday().map(t=>t.title);
+  if(st&&st.date===todayStr()){if(st.budget===budget())for(const k of ['P','O','Z']){const s=(st[k]||[]).filter(x=>byTitle(x));if(s.length)fresh[k]=s}
+    fresh.R=[...new Set([...(st.R||[]),...fresh.R])]}
   H.LS.set('hh.plan',fresh);return fresh}
-const routinesToday=()=>TASKS.filter(t=>t.kind==='R'&&(doneToday(t.title)||daysSince(t)==null||daysSince(t)>=t.every));
+const routinesToday=()=>TASKS.filter(t=>t.kind==='R'&&(doneToday(t.title)||dueDays(t)==null||dueDays(t)>=t.every));
+/* Tageswechsel: Vorschläge von gestern (bzw. vom letzten Öffnen), die nicht erledigt wurden, als „Ausgelassen“ vermerken */
+async function rollover(){const st=H.LS.get('hh.plan',null);if(!st||st.date===todayStr())return;const D=parseDate(st.date);
+  if(!D||D>=H.today()){H.LS.set('hh.plan',null);return}
+  const did=x=>LOG.some(e=>e.title===x&&e.kind!==SKIP&&+e.date===+D);const skip=[];
+  for(const k of ['P','O','Z']){const l=(st[k]||[]).filter(byTitle);if(l.length&&!l.some(did))skip.push(l[0])}
+  for(const x of (st.R||[]))if(byTitle(x)&&!did(x))skip.push(x);
+  const rows=[...new Set(skip)].filter(x=>!LOG.some(e=>e.title===x&&e.kind===SKIP&&+e.date===+D));
+  if(rows.length){await retry(()=>H.mutate(F.log,doc=>{if(!doc.lines.length){doc.lines=logHead();doc.eol='\n'}let tb=H.findTable(doc.lines,/^## Einträge/);
+      if(!tb){doc.lines.push('','## Einträge','','| Datum | Art | Aufgabe | Person |','|---|---|---|---|');tb=H.findTable(doc.lines,/^## Einträge/)}
+      doc.lines.splice(tb.end,0,...rows.map(x=>H.makeRow([st.date,SKIP,x,NAME[ME]])))},{create:true,message:`Haushalt: ${rows.length} ausgelassen am ${st.date} (${NAME[ME]})`}));
+    for(const x of rows)LOG.push({date:D,kind:SKIP,title:x,who:NAME[ME]})}
+  H.LS.set('hh.plan',null)}
 
 /* ---------- Anzeige ---------- */
 const CHECK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -275,7 +295,7 @@ function slotHtml(k){const list=PLAN[k.id]||[];if(!list.length)return '';
   </section>`}
 function routinesHtml(){const due=routinesToday();const all=TASKS.filter(t=>t.kind==='R');if(!all.length)return '';
   const left=due.filter(t=>!doneToday(t.title));const mins=left.reduce((s,t)=>s+t.min,0);
-  const next=all.filter(t=>!due.includes(t)).map(t=>({t,in:t.every-daysSince(t)})).sort((a,b)=>a.in-b.in);
+  const next=all.filter(t=>!due.includes(t)).map(t=>({t,in:t.every-dueDays(t)})).sort((a,b)=>a.in-b.in);
   return `<section class="h-card card" aria-label="Routinen"><div class="k"><i aria-hidden="true">🔁</i>Routinen heute<em>${left.length?`noch ${mins} Min`:'alles erledigt'}</em></div>
     ${due.length?`<ul class="rt">${due.map(t=>{const d=doneToday(t.title);return `<li class="${d?'d':''}"><button class="c" data-do="${d?'undo':'done'}" data-t="${esc(t.title)}" aria-label="${esc(t.title)} ${d?'nicht erledigt':'erledigt'}"><i></i></button><span class="t">${esc(t.title)}${t.inc?`<small>${esc(t.inc)}</small>`:''}</span><span class="mn">${t.min} Min</span></li>`}).join('')}</ul>`:'<p class="none">Heute ist keine Routine fällig.</p>'}
     ${next.length?`<p class="later">Als Nächstes: ${next.slice(0,3).map(x=>`${esc(x.t.title)} ${x.in<=1?'morgen':'in '+x.in+' Tagen'}`).join(' · ')}</p>`:''}
@@ -288,7 +308,7 @@ function remHtml(){const T=H.today();const due=REM.filter(r=>r.date<=T);const la
       ${w==='d'?`<div class="row"><input class="h-input" id="remd" type="date" aria-label="Datum" min="${(t=>`${t.getFullYear()}-${H.pad(t.getMonth()+1)}-${H.pad(t.getDate())}`)(H.today())}"></div>`:''}</form>
     ${later.length?`<ul class="ex">${later.map(r=>`<li><span>${esc(r.title)} <small>· ab ${H.WD[r.date.getDay()]} ${H.fmtShort(r.date)}</small></span><button data-do="rdel" data-t="${esc(r.title)}" aria-label="${esc(r.title)} löschen">×</button></li>`).join('')}</ul>`:''}
   </section>`}
-function extraHtml(){const ex=LOG.filter(e=>+e.date===+H.today()&&!isPlanned(e.title));
+function extraHtml(){const ex=LOG.filter(e=>+e.date===+H.today()&&e.kind!==SKIP&&!isPlanned(e.title));
   return `<section class="h-card card extra" aria-label="Zusätzlich erledigt"><div class="k"><i aria-hidden="true">➕</i>Zusätzlich erledigt</div>
     <form id="exf" autocomplete="off"><input class="h-input" id="ext" list="exl" placeholder="Was hast du noch gemacht?" aria-label="Was hast du zusätzlich gemacht?" enterkeyhint="done"><button class="h-btn" type="submit">Eintragen</button></form>
     <datalist id="exl">${TASKS.map(t=>`<option value="${esc(t.title)}">`).join('')}</datalist>
@@ -306,7 +326,7 @@ function render(){const main=$('main');const d=H.today();if(!PLAN){main.innerHTM
   let html=`<div class="day"><b>${DAYS[d.getDay()]}</b><span>${H.fmtShort(d)} · ca. ${total} Min</span></div>`;
   if(planned.length&&doneN===planned.length&&!rtLeft)html+=`<div class="h-card fin"><b>Für heute geschafft 🎉</b><p>Mehr muss nicht. Die Zusatzaufgabe ist freiwillig.</p></div>`;
   html+=routinesHtml()+slotHtml(KIND.P)+slotHtml(KIND.O)+slotHtml(KIND.Z)+remHtml()+extraHtml();
-  html+=`<p class="foot">Liegengebliebenes wird nicht nachgeholt – es kommt wieder, wenn es dran ist.</p>`;
+  html+=`<p class="foot">Was du auslässt, wird nicht nachgeholt – es kommt beim nächsten regulären Termin wieder.</p>`;
   main.innerHTML=html;
   $('sub').textContent=`${doneN}/${planned.length} Aufgaben · ${rt.length-rtLeft}/${rt.length} Routinen`;
   for(const [i,v] of keep)if($(i)&&v)$(i).value=v;if(foc&&$(foc))$(foc).focus()}
@@ -360,7 +380,7 @@ async function feedback(title,v){const prev=H.LS.get(fbKey(title),null);if(prev=
 /* ---------- Laden ---------- */
 async function load(){if(!ME){showLogin(1);return}if(!H.LS.get('gh.token','')){showLogin(2);return}
   $('main').innerHTML='<p class="empty">Lädt …</p>';
-  try{const doc=await ensureList();TASKS=parseList(doc);await Promise.all([reloadLog(),reloadRem()]);
+  try{const doc=await ensureList();TASKS=parseList(doc);await Promise.all([reloadLog(),reloadRem()]);try{await rollover()}catch(e){if(authFail(e))return;console.warn('Ausgelassen nicht gespeichert',e)}
     if(!TASKS.length){$('main').innerHTML='<p class="empty">Die Aufgabenliste ist leer. Über den Namen oben rechts → „Aufgabenliste bei GitHub bearbeiten“ Aufgaben eintragen.</p>';return}
     PLAN=planFor();loaded=true;render()}
   catch(e){if(authFail(e))return;$('main').innerHTML=`<p class="empty">${esc(errText(e))}<br><br><button class="h-btn" id="retry">Nochmal versuchen</button></p>`;$('retry').onclick=load}}
