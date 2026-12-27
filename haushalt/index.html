@@ -148,7 +148,7 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
 (function(){
 'use strict';
 const H=window.HATO,$=i=>document.getElementById(i);
-const APPV='0.6.1';
+const APPV='0.6.2';
 /* Aufgaben, die Hannah nicht macht: werden beim Laden in der Aufgabenliste auf „Aktiv: nein“ gesetzt und nie vorgeschlagen */
 const RETIRED=['Wäsche waschen und aufhängen','Wäsche waschen'];
 /* egal wie genau die Aufgabe heißt: alles mit „Wäsche waschen“ oder „Wäsche aufhängen“ (Zusammenlegen bleibt) */
@@ -294,15 +294,21 @@ function dayInfo(){const ov=H.LS.get('hh.day',null);const o=ov&&ov.date===todayS
   if(o){type=o;why='von dir geändert'}
   return{type,why,auto:!o}}
 const isDry=t=>t.area==='Außen'||/fenster/i.test(t.title);
-async function loadWx(){const st=H.LS.get('hh.wx',null);if(st&&st.date===todayStr()&&Date.now()-st.ts<2*3600e3){WX=st;return}
+async function loadWx(){const st=H.LS.get('hh.wx',null);if(st&&st.v===2&&st.date===todayStr()&&Date.now()-st.ts<3600e3){WX=st;return}
   try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),5000);
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat}&longitude=${LOC.lon}&hourly=precipitation_probability,precipitation,temperature_2m&timezone=Europe%2FBerlin&forecast_days=1`,{signal:ctl.signal});
     clearTimeout(tm);if(!r.ok)throw new Error('Wetter '+r.status);const h=(await r.json()).hourly;const now=new Date().getHours();
-    const idx=h.time.map((_,i)=>i).filter(i=>{const hr=+h.time[i].slice(11,13);return hr>=Math.max(now,8)&&hr<=18});
-    let wet=0,minT=99;for(const i of idx){if((h.precipitation_probability[i]??0)>50||(h.precipitation[i]??0)>=0.3)wet++;if(h.temperature_2m[i]!=null)minT=Math.min(minT,h.temperature_2m[i])}
-    const rain=idx.length>0&&wet>=Math.min(3,Math.max(1,Math.ceil(idx.length/2))),frost=idx.length>0&&minT<2;
-    WX={date:todayStr(),ts:Date.now(),bad:rain||frost,icon:rain?'🌧️':frost?'❄️':'☀️',
-      text:rain?'Regen – heute nichts draußen':frost?`Frost (${Math.round(minT)} °C) – heute nichts draußen`:idx.length?'Trocken – draußen möglich':''};H.LS.set('hh.wx',WX)}
+    /* streng, weil draußen fegen bei Schauern keinen Sinn hat:
+       nass, wenn in den letzten 3 Stunden etwas gefallen ist (ab 0,1 mm),
+       Regen, wenn bis 18 Uhr irgendeine Stunde 40 % oder mehr Regenwahrscheinlichkeit oder ab 0,1 mm Niederschlag hat */
+    const hrOf=i=>+h.time[i].slice(11,13);const all=h.time.map((_,i)=>i);
+    const ahead=all.filter(i=>hrOf(i)>=Math.max(now,8)&&hrOf(i)<=18),past=all.filter(i=>hrOf(i)<now&&hrOf(i)>=now-3);
+    const p=i=>h.precipitation_probability[i]??0,mm=i=>h.precipitation[i]??0;
+    const maxP=ahead.reduce((m,i)=>Math.max(m,p(i)),0);const wetAhead=ahead.some(i=>p(i)>=40||mm(i)>=0.1);const wetPast=past.some(i=>mm(i)>=0.1);
+    let minT=99;for(const i of ahead)if(h.temperature_2m[i]!=null)minT=Math.min(minT,h.temperature_2m[i]);
+    const frost=ahead.length>0&&minT<2,rain=wetAhead||wetPast;
+    WX={v:2,date:todayStr(),ts:Date.now(),bad:rain||frost,icon:rain?'🌧️':frost?'❄️':'☀️',
+      text:wetAhead?`Schauer möglich (bis ${Math.round(maxP)} %) – heute nichts draußen`:wetPast?'Hat gerade geregnet, noch nass – heute nichts draußen':frost?`Frost (${Math.round(minT)} °C) – heute nichts draußen`:ahead.length?`Trocken bis 18 Uhr (höchstens ${Math.round(maxP)} % Regenrisiko)`:''};H.LS.set('hh.wx',WX)}
   catch(e){WX=null}}
 
 /* ---------- Vorschlag des Tages ---------- */
@@ -314,7 +320,7 @@ function makePlan(day){const o={noDry:!!(WX&&WX.bad),big:day.type==='frei'};cons
   const p=ranked('P',B-minO,o).slice(0,1+NALT);const pm=(byTitle(p[0])||{min:0}).min;
   return{...base,budget:B,P:p,O:ranked('O',Math.max(5,B-pm),o).slice(0,1+NALT),Z:ranked('Z',10,o).slice(0,1+NALT)}}
 function planFor(){const st=H.LS.get('hh.plan',null);const fresh=makePlan(dayInfo());fresh.R=shownRoutines(fresh.type).map(t=>t.title);
-  if(st&&st.date===todayStr()){const same=st.type===fresh.type&&st.budget===fresh.budget;
+  if(st&&st.date===todayStr()){const same=st.type===fresh.type&&st.budget===fresh.budget&&(st.wx||!fresh.wx); /* wird es nass, fliegt Draußiges auch aus dem Plan von heute früh */
     for(const k of ['P','O','Z']){const s=(st[k]||[]).filter(x=>byTitle(x));if(s.length&&(same||s.some(doneToday)))fresh[k]=s}
     fresh.R=[...new Set([...(same?(st.R||[]):(st.R||[]).filter(doneToday)),...fresh.R])]}
   H.LS.set('hh.plan',fresh);return fresh}
