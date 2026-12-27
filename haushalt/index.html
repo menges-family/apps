@@ -148,9 +148,11 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
 (function(){
 'use strict';
 const H=window.HATO,$=i=>document.getElementById(i);
-const APPV='0.6.0';
+const APPV='0.6.1';
 /* Aufgaben, die Hannah nicht macht: werden beim Laden in der Aufgabenliste auf „Aktiv: nein“ gesetzt und nie vorgeschlagen */
 const RETIRED=['Wäsche waschen und aufhängen','Wäsche waschen'];
+/* egal wie genau die Aufgabe heißt: alles mit „Wäsche waschen“ oder „Wäsche aufhängen“ (Zusammenlegen bleibt) */
+const isRetired=title=>RETIRED.includes(title)||/w(ä|ae)sche\s+(waschen|aufh(ä|ae)ngen)/i.test(title);
 const NAME={H:'Hannah',T:'Tobias'};
 const F={list:'Haushalt/Aufgaben.md',log:'Haushalt/Verlauf.md',rem:'Haushalt/Erinnerungen.md',cal:'Haushalt/Kalender.md'};
 const LOC={lat:48.71,lon:9.47}; /* Reichenbach a. d. Fils, gerundet – nur fürs Wetter */
@@ -225,10 +227,10 @@ function parseList(doc){const out=[];for(const k of KINDS){const t=H.findTable(d
 const byTitle=s=>TASKS.find(t=>t.title===s);
 
 async function retire(doc){const hit=[];for(const k of KINDS){const tb=H.findTable(doc.lines,k.sec);if(!tb)continue;const c=colMap(doc,tb);if(c.active<0)continue;
-    for(const r of tb.rows)if(RETIRED.includes((r.cells[c.title]||'').trim())&&!/^nein$/i.test((r.cells[c.active]||'').trim()))hit.push(1)}
+    for(const r of tb.rows)if(isRetired((r.cells[c.title]||'').trim())&&!/^nein$/i.test((r.cells[c.active]||'').trim()))hit.push(1)}
   if(!hit.length)return doc;
   try{await retry(()=>H.mutate(F.list,d=>{let n=0;for(const k of KINDS){const tb=H.findTable(d.lines,k.sec);if(!tb)continue;const c=colMap(d,tb);if(c.active<0)continue;
-      for(const r of tb.rows)if(RETIRED.includes((r.cells[c.title]||'').trim())&&!/^nein$/i.test((r.cells[c.active]||'').trim())){const cells=[...r.cells];cells[c.active]='nein';d.lines[r.idx]=H.makeRow(cells);n++}}
+      for(const r of tb.rows)if(isRetired((r.cells[c.title]||'').trim())&&!/^nein$/i.test((r.cells[c.active]||'').trim())){const cells=[...r.cells];cells[c.active]='nein';d.lines[r.idx]=H.makeRow(cells);n++}}
       if(!n)return false},{message:`Haushalt: Wäsche waschen herausgenommen (${NAME[ME]})`}));return await H.readDoc(F.list)}
   catch(e){if(e&&e.status===401)throw e;return doc}}
 
@@ -454,7 +456,7 @@ async function feedback(title,v){const prev=H.LS.get(fbKey(title),null);if(prev=
 /* ---------- Laden ---------- */
 async function load(){if(!ME){showLogin(1);return}if(!H.LS.get('gh.token','')){showLogin(2);return}
   $('main').innerHTML='<p class="empty">Lädt …</p>';
-  try{let doc=await ensureList();doc=await retire(doc);TASKS=parseList(doc).filter(t=>!RETIRED.includes(t.title));await Promise.all([reloadLog(),reloadRem(),reloadCal().catch(()=>{CAL=null}),loadWx()]);try{await rollover()}catch(e){if(authFail(e))return;console.warn('Ausgelassen nicht gespeichert',e)}
+  try{let doc=await ensureList();doc=await retire(doc);TASKS=parseList(doc).filter(t=>!isRetired(t.title));await Promise.all([reloadLog(),reloadRem(),reloadCal().catch(()=>{CAL=null}),loadWx()]);try{await rollover()}catch(e){if(authFail(e))return;console.warn('Ausgelassen nicht gespeichert',e)}
     if(!TASKS.length){$('main').innerHTML='<p class="empty">Die Aufgabenliste ist leer. Über den Namen oben rechts → „Aufgabenliste bei GitHub bearbeiten“ Aufgaben eintragen.</p>';return}
     PLAN=planFor();loaded=true;render()}
   catch(e){if(authFail(e))return;$('main').innerHTML=`<p class="empty">${esc(errText(e))}<br><br><button class="h-btn" id="retry">Nochmal versuchen</button></p>`;$('retry').onclick=load}}
