@@ -63,6 +63,15 @@ details.more[open] summary::after{content:"▴"}
 .rt .mn{font-size:12px;color:var(--c-muted);padding-right:4px}
 .none{color:var(--c-muted);font-size:14px;margin:8px 0 0}
 .later{font-size:12px;color:var(--c-muted);margin:8px 0 0}
+/* iPhone zoomt bei Eingabefeldern unter 16 px heran */
+.h-input,input,select,textarea{font-size:16px!important}
+.never{display:block;margin:10px auto 0;border:0;background:none;color:var(--c-muted);font-size:13px;text-decoration:underline;min-height:var(--tap);padding:0 6px}
+.rt button.x{flex:none;width:40px;height:48px;border:0;background:none;color:var(--c-muted);font-size:18px}
+/* Tageslage */
+.ctx{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 2px 12px}
+.chip{border:1px solid var(--c-line);background:var(--c-surface);border-radius:var(--r-pill);padding:6px 12px;font-size:13px;color:var(--c-ink-2);min-height:36px;text-align:left}
+.chip small{color:var(--c-muted);font-size:12px}
+.daypick{margin:-4px 0 12px}.daypick button{font-size:13px;padding:4px 2px}
 /* Erinnerungen */
 .rem form{margin-top:10px}
 .rem .row{display:flex;gap:8px;margin-top:8px}
@@ -125,7 +134,7 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
 
 <div class="h-overlay" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mn-h">
   <div class="h-dialog"><div class="menu"><h2 id="mn-h">Einstellungen</h2>
-    <p class="lbl" id="l-bud">Zeit pro Tag für Putz- und Ordnungsaufgabe (Routinen extra)</p>
+    <p class="lbl" id="l-bud">Zeit an normalen Tagen für Putz- und Ordnungsaufgabe (Routinen extra; volle und freie Tage plant die App selbst)</p>
     <div class="h-seg" role="group" aria-labelledby="l-bud" id="bud"><button type="button" data-v="15">15 Min</button><button type="button" data-v="20">20 Min</button><button type="button" data-v="30">30 Min</button></div>
     <a class="h-btn h-btn--block h-btn--quiet" id="mn-list" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Aufgabenliste bei GitHub bearbeiten</a>
     <button class="h-btn h-btn--block h-btn--quiet" id="mn-who">Person wechseln</button>
@@ -139,9 +148,12 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
 (function(){
 'use strict';
 const H=window.HATO,$=i=>document.getElementById(i);
-const APPV='0.5.0';
+const APPV='0.6.0';
+/* Aufgaben, die Hannah nicht macht: werden beim Laden in der Aufgabenliste auf „Aktiv: nein“ gesetzt und nie vorgeschlagen */
+const RETIRED=['Wäsche waschen und aufhängen','Wäsche waschen'];
 const NAME={H:'Hannah',T:'Tobias'};
-const F={list:'Haushalt/Aufgaben.md',log:'Haushalt/Verlauf.md',rem:'Haushalt/Erinnerungen.md'};
+const F={list:'Haushalt/Aufgaben.md',log:'Haushalt/Verlauf.md',rem:'Haushalt/Erinnerungen.md',cal:'Haushalt/Kalender.md'};
+const LOC={lat:48.71,lon:9.47}; /* Reichenbach a. d. Fils, gerundet – nur fürs Wetter */
 /* Bausteine wie bei Schrittweise Haushalt */
 const KINDS=[
   {id:'R',name:'Routine',head:'## Routinen',sec:/^## Routinen/,icon:'🔁'},
@@ -212,6 +224,14 @@ function parseList(doc){const out=[];for(const k of KINDS){const t=H.findTable(d
   return out}
 const byTitle=s=>TASKS.find(t=>t.title===s);
 
+async function retire(doc){const hit=[];for(const k of KINDS){const tb=H.findTable(doc.lines,k.sec);if(!tb)continue;const c=colMap(doc,tb);if(c.active<0)continue;
+    for(const r of tb.rows)if(RETIRED.includes((r.cells[c.title]||'').trim())&&!/^nein$/i.test((r.cells[c.active]||'').trim()))hit.push(1)}
+  if(!hit.length)return doc;
+  try{await retry(()=>H.mutate(F.list,d=>{let n=0;for(const k of KINDS){const tb=H.findTable(d.lines,k.sec);if(!tb)continue;const c=colMap(d,tb);if(c.active<0)continue;
+      for(const r of tb.rows)if(RETIRED.includes((r.cells[c.title]||'').trim())&&!/^nein$/i.test((r.cells[c.active]||'').trim())){const cells=[...r.cells];cells[c.active]='nein';d.lines[r.idx]=H.makeRow(cells);n++}}
+      if(!n)return false},{message:`Haushalt: Wäsche waschen herausgenommen (${NAME[ME]})`}));return await H.readDoc(F.list)}
+  catch(e){if(e&&e.status===401)throw e;return doc}}
+
 /* ---------- Verlauf ---------- */
 async function reloadLog(){const doc=await H.readDoc(F.log);const t=doc&&H.findTable(doc.lines,/^## Einträge/);
   LOG=(t?t.rows.map(r=>r.cells):[]).map(c=>{const m=/(\d\d)\.(\d\d)\.(\d{4})/.exec(c[0]||'');return{date:m?new Date(+m[3],+m[2]-1,+m[1]):null,kind:c[1]||'',title:(c[2]||'').trim(),who:c[3]||''}}).filter(x=>x.date&&x.title)}
@@ -253,17 +273,52 @@ const doneToday=title=>LOG.some(e=>e.title===title&&e.kind!==SKIP&&+e.date===+H.
 function since(t){const d=daysSince(t);const base=d==null?'noch nie':d===0?'heute':d===1?'zuletzt gestern':`zuletzt vor ${d} Tagen`;
   const sk=lastOf(t,true);return sk&&(!lastDone(t)||sk>lastDone(t))?`${base} · ausgelassen ${H.fmtShort(sk)}`:base}
 
+/* ---------- Tageslage: Kalender und Wetter (CPT-004) ---------- */
+/* Kalender: Haushalt/Kalender.md schreibt der GitHub-Ablauf „Haushalt Kalender“ (nur freie Stunden 7–21 Uhr, Arbeit Mo–Fr 9–17 eingerechnet).
+   Voll (< 2 Std. frei): eine kurze Putzaufgabe bis 10 Min, nur kurze Routinen, keine Ordnungs- und Zusatzaufgabe.
+   Frei (kein Arbeitstag, ab 8 Std. frei): 30 Min, große Raumblöcke bevorzugt. Sonst normal (Einstellung).
+   Was an vollen Tagen oder wegen Regen nicht gezeigt wird, zählt nicht als ausgelassen. */
+let CAL=null,WX=null,DAYPICK=false;
+const DAYTYPE={voll:{icon:'⏱️',label:'Voller Tag – kurze Variante'},normal:{icon:'🗓️',label:'Normaler Tag'},frei:{icon:'🌿',label:'Freier Tag – große Aufgaben'}};
+const fmtH=n=>String(n).replace('.',',')+' Std.';
+async function reloadCal(){const doc=await H.readDoc(F.cal);CAL={};const t=doc&&H.findTable(doc.lines,/^## Tage/);if(!t)return;
+  for(const r of t.rows){const d=parseDate(r.cells[0]);if(!d)continue;const f=parseFloat((r.cells[1]||'').replace(',','.'));
+    CAL[H.fmt(d)]={free:isNaN(f)?null:f,work:/^ja/i.test((r.cells[2]||'').trim()),allday:/^ja/i.test((r.cells[3]||'').trim())}}}
+function dayInfo(){const ov=H.LS.get('hh.day',null);const o=ov&&ov.date===todayStr()&&DAYTYPE[ov.v]?ov.v:null;const c=CAL&&CAL[todayStr()];
+  let type='normal',why=c?'':'ohne Kalender';
+  if(c&&c.free!=null){if(c.free<2){type='voll';why=c.free>0?`nur ${fmtH(c.free)} frei`:'ganzer Tag verplant'}
+    else if(!c.work&&c.free>=8){type='frei';why=(c.allday?'Urlaub':[0,6].includes(H.today().getDay())?'Wochenende':'Feiertag')+` · ${fmtH(c.free)} frei`}
+    else why=`${fmtH(c.free)} frei`}
+  if(o){type=o;why='von dir geändert'}
+  return{type,why,auto:!o}}
+const isDry=t=>t.area==='Außen'||/fenster/i.test(t.title);
+async function loadWx(){const st=H.LS.get('hh.wx',null);if(st&&st.date===todayStr()&&Date.now()-st.ts<2*3600e3){WX=st;return}
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),5000);
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat}&longitude=${LOC.lon}&hourly=precipitation_probability,precipitation,temperature_2m&timezone=Europe%2FBerlin&forecast_days=1`,{signal:ctl.signal});
+    clearTimeout(tm);if(!r.ok)throw new Error('Wetter '+r.status);const h=(await r.json()).hourly;const now=new Date().getHours();
+    const idx=h.time.map((_,i)=>i).filter(i=>{const hr=+h.time[i].slice(11,13);return hr>=Math.max(now,8)&&hr<=18});
+    let wet=0,minT=99;for(const i of idx){if((h.precipitation_probability[i]??0)>50||(h.precipitation[i]??0)>=0.3)wet++;if(h.temperature_2m[i]!=null)minT=Math.min(minT,h.temperature_2m[i])}
+    const rain=idx.length>0&&wet>=Math.min(3,Math.max(1,Math.ceil(idx.length/2))),frost=idx.length>0&&minT<2;
+    WX={date:todayStr(),ts:Date.now(),bad:rain||frost,icon:rain?'🌧️':frost?'❄️':'☀️',
+      text:rain?'Regen – heute nichts draußen':frost?`Frost (${Math.round(minT)} °C) – heute nichts draußen`:idx.length?'Trocken – draußen möglich':''};H.LS.set('hh.wx',WX)}
+  catch(e){WX=null}}
+
 /* ---------- Vorschlag des Tages ---------- */
-function ranked(kind,cap){const c=TASKS.filter(t=>t.kind===kind);const fit=c.filter(t=>t.min<=cap);const pool=fit.length?fit:c;
-  return pool.map(t=>({t,s:score(t)})).sort((a,b)=>b.s-a.s).map(x=>x.t.title)}
-function makePlan(){const B=budget();const os=TASKS.filter(t=>t.kind==='O').map(t=>t.min);const minO=os.length?Math.min(...os):0;
-  const p=ranked('P',B-minO).slice(0,1+NALT);const pm=(byTitle(p[0])||{min:0}).min;
-  return{date:todayStr(),budget:B,P:p,O:ranked('O',Math.max(5,B-pm)).slice(0,1+NALT),Z:ranked('Z',10).slice(0,1+NALT)}}
-function planFor(){const st=H.LS.get('hh.plan',null);const fresh=makePlan();fresh.R=routinesToday().map(t=>t.title);
-  if(st&&st.date===todayStr()){if(st.budget===budget())for(const k of ['P','O','Z']){const s=(st[k]||[]).filter(x=>byTitle(x));if(s.length)fresh[k]=s}
-    fresh.R=[...new Set([...(st.R||[]),...fresh.R])]}
+function ranked(kind,cap,o={}){const c=TASKS.filter(t=>t.kind===kind&&!(o.noDry&&isDry(t)));const fit=c.filter(t=>t.min<=cap);const pool=fit.length?fit:c;
+  return pool.map(t=>({t,s:score(t)+(o.big&&t.min>=15?0.15:0)})).sort((a,b)=>b.s-a.s).map(x=>x.t.title)}
+function makePlan(day){const o={noDry:!!(WX&&WX.bad),big:day.type==='frei'};const base={date:todayStr(),type:day.type,wx:o.noDry};
+  if(day.type==='voll')return{...base,budget:10,P:ranked('P',10,o).slice(0,1+NALT),O:[],Z:[]};
+  const B=day.type==='frei'?30:budget();const os=TASKS.filter(t=>t.kind==='O').map(t=>t.min);const minO=os.length?Math.min(...os):0;
+  const p=ranked('P',B-minO,o).slice(0,1+NALT);const pm=(byTitle(p[0])||{min:0}).min;
+  return{...base,budget:B,P:p,O:ranked('O',Math.max(5,B-pm),o).slice(0,1+NALT),Z:ranked('Z',10,o).slice(0,1+NALT)}}
+function planFor(){const st=H.LS.get('hh.plan',null);const fresh=makePlan(dayInfo());fresh.R=shownRoutines(fresh.type).map(t=>t.title);
+  if(st&&st.date===todayStr()){const same=st.type===fresh.type&&st.budget===fresh.budget;
+    for(const k of ['P','O','Z']){const s=(st[k]||[]).filter(x=>byTitle(x));if(s.length&&(same||s.some(doneToday)))fresh[k]=s}
+    fresh.R=[...new Set([...(same?(st.R||[]):(st.R||[]).filter(doneToday)),...fresh.R])]}
   H.LS.set('hh.plan',fresh);return fresh}
 const routinesToday=()=>TASKS.filter(t=>t.kind==='R'&&(doneToday(t.title)||dueDays(t)==null||dueDays(t)>=t.every));
+/* an vollen Tagen nur kurze Routinen (Katzenklo, Streu) */
+const shownRoutines=(type=PLAN&&PLAN.type)=>routinesToday().filter(t=>type!=='voll'||t.min<=3||doneToday(t.title));
 /* Tageswechsel: Vorschläge von gestern (bzw. vom letzten Öffnen), die nicht erledigt wurden, als „Ausgelassen“ vermerken */
 async function rollover(){const st=H.LS.get('hh.plan',null);if(!st||st.date===todayStr())return;const D=parseDate(st.date);
   if(!D||D>=H.today()){H.LS.set('hh.plan',null);return}
@@ -289,15 +344,16 @@ function slotHtml(k){const list=PLAN[k.id]||[];if(!list.length)return '';
     <h2>${esc(cur.title)}</h2>${cur.inc?`<p class="inc">${esc(cur.inc)}</p>`:''}
     <div class="m"><span>${esc(cur.area)}</span><span class="${overdue?'due':''}">${since(cur)}</span><span>alle ${cur.every} Tage</span></div>
     <div class="acts"><button class="h-btn" data-do="done" data-t="${esc(cur.title)}">${CHECK}Erledigt</button></div>
-    ${alts.length?`<details class="more"><summary>Passt heute nicht? ${alts.length} andere Vorschläge</summary>${alts.map((a,i)=>`<button class="alt" data-do="swap" data-i="${i+1}"><b>${esc(a.title)}</b> <small>· ${a.min} Min · ${since(a)}</small></button>`).join('')}</details>`:''}
+    ${done?'':`<details class="more"><summary>Passt heute nicht?${alts.length?` ${alts.length} andere Vorschläge`:''}</summary>${alts.map((a,i)=>`<button class="alt" data-do="swap" data-i="${i+1}"><b>${esc(a.title)}</b> <small>· ${a.min} Min · ${since(a)}</small></button>`).join('')}<button class="never" data-do="never" data-t="${esc(cur.title)}">„${esc(cur.title)}“ nie mehr vorschlagen</button></details>`}
     <div class="ok"><div class="line">${CHECK}Erledigt – schön!<button data-do="undo" data-t="${esc(cur.title)}">Doch nicht</button></div>
       <div class="fb"><p>Wie lange hat es gedauert?</p><div class="h-seg" role="group" aria-label="Dauer">${['schneller','passt','länger'].map(v=>`<button type="button" data-do="fb" data-v="${v}" data-t="${esc(cur.title)}" aria-pressed="${fb===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div></div>
   </section>`}
-function routinesHtml(){const due=routinesToday();const all=TASKS.filter(t=>t.kind==='R');if(!all.length)return '';
-  const left=due.filter(t=>!doneToday(t.title));const mins=left.reduce((s,t)=>s+t.min,0);
-  const next=all.filter(t=>!due.includes(t)).map(t=>({t,in:t.every-dueDays(t)})).sort((a,b)=>a.in-b.in);
+function routinesHtml(){const due=shownRoutines();const all=TASKS.filter(t=>t.kind==='R');if(!all.length)return '';
+  const left=due.filter(t=>!doneToday(t.title));const mins=left.reduce((s,t)=>s+t.min,0);const paused=routinesToday().filter(t=>!due.includes(t));
+  const next=all.filter(t=>!routinesToday().includes(t)).map(t=>({t,in:t.every-dueDays(t)})).sort((a,b)=>a.in-b.in);
   return `<section class="h-card card" aria-label="Routinen"><div class="k"><i aria-hidden="true">🔁</i>Routinen heute<em>${left.length?`noch ${mins} Min`:'alles erledigt'}</em></div>
-    ${due.length?`<ul class="rt">${due.map(t=>{const d=doneToday(t.title);return `<li class="${d?'d':''}"><button class="c" data-do="${d?'undo':'done'}" data-t="${esc(t.title)}" aria-label="${esc(t.title)} ${d?'nicht erledigt':'erledigt'}"><i></i></button><span class="t">${esc(t.title)}${t.inc?`<small>${esc(t.inc)}</small>`:''}</span><span class="mn">${t.min} Min</span></li>`}).join('')}</ul>`:'<p class="none">Heute ist keine Routine fällig.</p>'}
+    ${due.length?`<ul class="rt">${due.map(t=>{const d=doneToday(t.title);return `<li class="${d?'d':''}"><button class="c" data-do="${d?'undo':'done'}" data-t="${esc(t.title)}" aria-label="${esc(t.title)} ${d?'nicht erledigt':'erledigt'}"><i></i></button><span class="t">${esc(t.title)}${t.inc?`<small>${esc(t.inc)}</small>`:''}</span><span class="mn">${t.min} Min</span>${d?'':`<button class="x" data-do="never" data-t="${esc(t.title)}" aria-label="${esc(t.title)} nicht mehr vorschlagen">×</button>`}</li>`}).join('')}</ul>`:'<p class="none">Heute ist keine Routine fällig.</p>'}
+    ${paused.length?`<p class="later">Heute ausgesetzt (voller Tag), kommt am nächsten ruhigeren Tag: ${paused.map(t=>esc(t.title)).join(' · ')}</p>`:''}
     ${next.length?`<p class="later">Als Nächstes: ${next.slice(0,3).map(x=>`${esc(x.t.title)} ${x.in<=1?'morgen':'in '+x.in+' Tagen'}`).join(' · ')}</p>`:''}
   </section>`}
 function remHtml(){const T=H.today();const due=REM.filter(r=>r.date<=T);const later=REM.filter(r=>r.date>T).sort((a,b)=>a.date-b.date);const w=remWhen();
@@ -315,30 +371,48 @@ function extraHtml(){const ex=LOG.filter(e=>+e.date===+H.today()&&e.kind!==SKIP&
     ${ex.length?`<ul class="ex">${ex.map(e=>`<li><span>${esc(e.title)} <small>· ${byTitle(e.title)?'aus der Liste – zählt als erledigt':'frei eingetragen'}</small></span><button data-do="undo" data-t="${esc(e.title)}" aria-label="${esc(e.title)} entfernen">×</button></li>`).join('')}</ul>`:''}
   </section>`}
 /* steht schon als Karte oder Routine auf dem Bildschirm? */
-function isPlanned(title){if(routinesToday().some(t=>t.title===title))return true;for(const k of ['P','O','Z'])if((PLAN[k]||[]).includes(title)&&((PLAN[k]||[]).find(doneToday)||PLAN[k][0])===title)return true;return false}
+function isPlanned(title){if(shownRoutines().some(t=>t.title===title))return true;for(const k of ['P','O','Z'])if((PLAN[k]||[]).includes(title)&&((PLAN[k]||[]).find(doneToday)||PLAN[k][0])===title)return true;return false}
 
 function render(){const main=$('main');const d=H.today();if(!PLAN){main.innerHTML='<p class="empty">Lädt …</p>';return}
   const keep=['ext','remt','remd'].map(i=>[i,$(i)?$(i).value:'']);const foc=document.activeElement&&document.activeElement.id;
   const cur=k=>{const l=PLAN[k]||[];return byTitle(l.find(doneToday)||l[0])};
   const planned=['P','O'].map(cur).filter(Boolean);const doneN=planned.filter(t=>doneToday(t.title)).length;
-  const rt=routinesToday();const rtLeft=rt.filter(t=>!doneToday(t.title)).length;
+  const rt=shownRoutines();const rtLeft=rt.filter(t=>!doneToday(t.title)).length;
   const total=planned.reduce((s,t)=>s+t.min,0)+rt.reduce((s,t)=>s+t.min,0);
   let html=`<div class="day"><b>${DAYS[d.getDay()]}</b><span>${H.fmtShort(d)} · ca. ${total} Min</span></div>`;
+  const di=dayInfo(),dt=DAYTYPE[PLAN.type]||DAYTYPE.normal;
+  html+=`<div class="ctx"><button class="chip" data-do="day" aria-expanded="${DAYPICK}">${dt.icon} ${dt.label} <small>· ${esc(di.type===PLAN.type?di.why:'Plan von heute früh')}</small></button>${WX&&WX.text?`<span class="chip">${WX.icon} ${esc(WX.text)}</span>`:''}</div>`;
+  if(DAYPICK)html+=`<div class="h-seg daypick" role="group" aria-label="Heute">${[['voll','Wenig Zeit'],['normal','Normal'],['frei','Viel Zeit'],['auto','Automatisch']].map(([v,l])=>`<button type="button" data-do="setday" data-v="${v}" aria-pressed="${v==='auto'?di.auto:(!di.auto&&di.type===v)}">${l}</button>`).join('')}</div>`;
   if(planned.length&&doneN===planned.length&&!rtLeft)html+=`<div class="h-card fin"><b>Für heute geschafft 🎉</b><p>Mehr muss nicht. Die Zusatzaufgabe ist freiwillig.</p></div>`;
   html+=routinesHtml()+slotHtml(KIND.P)+slotHtml(KIND.O)+slotHtml(KIND.Z)+remHtml()+extraHtml();
+  if(WX)html+=`<p class="foot">Wetterdaten: Open-Meteo.com</p>`;
   html+=`<p class="foot">Was du auslässt, wird nicht nachgeholt – es kommt beim nächsten regulären Termin wieder.</p>`;
-  main.innerHTML=html;
+  const sy=main.scrollTop;main.innerHTML=html;main.scrollTop=sy;
   $('sub').textContent=`${doneN}/${planned.length} Aufgaben · ${rt.length-rtLeft}/${rt.length} Routinen`;
   for(const [i,v] of keep)if($(i)&&v)$(i).value=v;if(foc&&$(foc))$(foc).focus()}
 
 $('main').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||busy)return;const sec=b.closest('.slot');const k=sec&&sec.dataset.k;
   const act=b.dataset.do,title=b.dataset.t;
+  if(act==='day'){DAYPICK=!DAYPICK;render();return}
+  if(act==='setday'){const v=b.dataset.v;H.LS.set('hh.day',v==='auto'?null:{date:todayStr(),v});DAYPICK=false;PLAN=planFor();render();return}
   if(act==='swap'){const l=PLAN[k];const i=+b.dataset.i;[l[0],l[i]]=[l[i],l[0]];H.LS.set('hh.plan',PLAN);render();return}
   if(act==='done'){await markDone(title,b);return}
   if(act==='undo'){await unmark(title);return}
   if(act==='fb'){await feedback(title,b.dataset.v);return}
   if(act==='rdone'){await remDone(title);return}
-  if(act==='rdel'){await remDelete(title)}});
+  if(act==='rdel'){await remDelete(title);return}
+  if(act==='never'){await never(title)}});
+/* Aufgabe dauerhaft ausblenden: setzt „Aktiv“ in der Aufgabenliste auf „nein“ */
+async function never(title){const t=byTitle(title);if(!t)return;
+  if(!confirm(`„${title}“ nicht mehr vorschlagen?\n\nDie Aufgabe bleibt in der Aufgabenliste mit „Aktiv: nein“ und lässt sich dort wieder einschalten.`))return;
+  busy=true;try{const step=await retry(()=>H.mutate(F.list,doc=>{const tb=H.findTable(doc.lines,KIND[t.kind].sec);if(!tb)return false;const c=colMap(doc,tb);
+      const r=tb.rows.find(r=>(r.cells[c.title]||'').trim()===title);if(!r)return false;const cells=[...r.cells];
+      if(c.active>=0)cells[c.active]='nein';else return false;doc.lines[r.idx]=H.makeRow(cells)},{message:`Haushalt: ${title} nicht mehr vorschlagen (${NAME[ME]})`}));
+    TASKS=TASKS.filter(x=>x!==t);for(const k of ['P','O','Z'])if(PLAN[k])PLAN[k]=PLAN[k].filter(x=>x!==title);
+    if(PLAN.R)PLAN.R=PLAN.R.filter(x=>x!==title);H.LS.set('hh.plan',PLAN);
+    for(const k of ['P','O','Z'])if(PLAN[k]&&PLAN[k].length<2){const more=ranked(k,99).filter(x=>!PLAN[k].includes(x));PLAN[k]=PLAN[k].concat(more).slice(0,1+NALT)}
+    render();toast(`„${title}“ kommt nicht mehr`,async()=>{await H.undo(step,`Haushalt: ${title} wieder aktiv (${NAME[ME]})`);TASKS=parseList(await H.readDoc(F.list));H.LS.set('hh.plan',null);PLAN=planFor()})}
+  catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
 $('main').addEventListener('click',e=>{const b=e.target.closest('#remw button');if(!b)return;H.LS.set('hh.remw',b.dataset.v);render();if(b.dataset.v==='d'&&$('remd'))$('remd').focus()});
 async function remDone(title){const r=REM.find(x=>x.title===title);if(!r)return;busy=true;
   try{await addLog('Erinnerung',title);await delRem(title);LOG.push({date:H.today(),kind:'Erinnerung',title,who:NAME[ME]});REM=REM.filter(x=>x!==r);render();
@@ -380,7 +454,7 @@ async function feedback(title,v){const prev=H.LS.get(fbKey(title),null);if(prev=
 /* ---------- Laden ---------- */
 async function load(){if(!ME){showLogin(1);return}if(!H.LS.get('gh.token','')){showLogin(2);return}
   $('main').innerHTML='<p class="empty">Lädt …</p>';
-  try{const doc=await ensureList();TASKS=parseList(doc);await Promise.all([reloadLog(),reloadRem()]);try{await rollover()}catch(e){if(authFail(e))return;console.warn('Ausgelassen nicht gespeichert',e)}
+  try{let doc=await ensureList();doc=await retire(doc);TASKS=parseList(doc).filter(t=>!RETIRED.includes(t.title));await Promise.all([reloadLog(),reloadRem(),reloadCal().catch(()=>{CAL=null}),loadWx()]);try{await rollover()}catch(e){if(authFail(e))return;console.warn('Ausgelassen nicht gespeichert',e)}
     if(!TASKS.length){$('main').innerHTML='<p class="empty">Die Aufgabenliste ist leer. Über den Namen oben rechts → „Aufgabenliste bei GitHub bearbeiten“ Aufgaben eintragen.</p>';return}
     PLAN=planFor();loaded=true;render()}
   catch(e){if(authFail(e))return;$('main').innerHTML=`<p class="empty">${esc(errText(e))}<br><br><button class="h-btn" id="retry">Nochmal versuchen</button></p>`;$('retry').onclick=load}}
