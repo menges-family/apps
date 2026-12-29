@@ -181,7 +181,7 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
 (function(){
 'use strict';
 const H=window.HATO,$=i=>document.getElementById(i);
-const APPV='0.8.0';
+const APPV='0.8.1';
 /* Aufgaben, die Hannah nicht macht: werden beim Laden in der Aufgabenliste auf „Aktiv: nein“ gesetzt und nie vorgeschlagen */
 const RETIRED=['Wäsche waschen und aufhängen','Wäsche waschen'];
 /* egal wie genau die Aufgabe heißt: alles mit „Wäsche waschen“ oder „Wäsche aufhängen“ (Zusammenlegen bleibt) */
@@ -189,6 +189,9 @@ const isRetired=title=>RETIRED.includes(title)||/w(ä|ae)sche\s+(waschen|aufh(ä
 /* Wäsche zusammenlegen kommt nicht im Takt, sondern nur, wenn Hannah „Wäsche liegt bereit“ getippt hat */
 const READY='Wäsche bereit',READY_T='Wäsche liegt zum Zusammenlegen bereit';
 const isLaundry=t=>/w(ä|ae)sche\s+zusammenlegen/i.test(t.title);
+/* Den Knopf „Wäsche liegt bereit“ gibt es immer: fehlt die Aufgabe in der Liste (oder ist sie ausgeschaltet), ergänzt die App sie selbst */
+const LAUNDRY={kind:'R',title:'Wäsche zusammenlegen und verräumen',inc:'',area:'Haus',min:10,every:2};
+const withLaundry=list=>list.some(isLaundry)?list:list.concat([{...LAUNDRY}]);
 const NAME={H:'Hannah',T:'Tobias'};
 const F={list:'Haushalt/Aufgaben.md',log:'Haushalt/Verlauf.md',rem:'Haushalt/Erinnerungen.md',cal:'Haushalt/Kalender.md'};
 const LOC={lat:48.71,lon:9.47}; /* Reichenbach a. d. Fils, gerundet – nur fürs Wetter */
@@ -421,7 +424,7 @@ function routinesHtml(){const due=shownRoutines();const all=TASKS.filter(t=>t.ki
   const left=due.filter(t=>!doneToday(t.title));const mins=left.reduce((s,t)=>s+t.min,0);const paused=routinesToday().filter(t=>!due.includes(t));
   const next=all.filter(t=>!routinesToday().includes(t)).map(t=>({t,in:t.every-dueDays(t)})).sort((a,b)=>a.in-b.in);
   return `<section class="h-card card" aria-label="Routinen"><div class="k"><i aria-hidden="true">🔁</i>Routinen heute<em>${left.length?`noch ${mins} Min`:'alles erledigt'}</em></div>
-    ${due.length?`<ul class="rt">${due.map(t=>{const d=doneToday(t.title);return `<li class="${d?'d':''}"><button class="c" data-do="${d?'undo':'done'}" data-t="${esc(t.title)}" aria-label="${esc(t.title)} ${d?'nicht erledigt':'erledigt'}"><i></i></button><span class="t">${esc(t.title)}${t.inc?`<small>${esc(t.inc)}</small>`:''}</span><span class="mn">${t.min} Min</span>${d?'':`<button class="x" data-do="never" data-t="${esc(t.title)}" aria-label="${esc(t.title)} nicht mehr vorschlagen">×</button>`}</li>`}).join('')}</ul>`:'<p class="none">Heute ist keine Routine fällig.</p>'}
+    ${due.length?`<ul class="rt">${due.map(t=>{const d=doneToday(t.title);return `<li class="${d?'d':''}"><button class="c" data-do="${d?'undo':'done'}" data-t="${esc(t.title)}" aria-label="${esc(t.title)} ${d?'nicht erledigt':'erledigt'}"><i></i></button><span class="t">${esc(t.title)}${t.inc?`<small>${esc(t.inc)}</small>`:''}</span><span class="mn">${t.min} Min</span>${d||isLaundry(t)?'':`<button class="x" data-do="never" data-t="${esc(t.title)}" aria-label="${esc(t.title)} nicht mehr vorschlagen">×</button>`}</li>`}).join('')}</ul>`:'<p class="none">Heute ist keine Routine fällig.</p>'}
     ${TASKS.some(isLaundry)?(readySince()?`<p class="later">🧺 Wäsche wartet seit ${+readySince()===+H.today()?'heute':H.fmtShort(readySince())} aufs Zusammenlegen.</p>`:`<button class="h-btn h-btn--quiet h-btn--block" data-do="laundry" style="margin-top:10px">🧺 Wäsche liegt zum Zusammenlegen bereit</button>`):''}
     ${paused.length?`<p class="later">Heute ausgesetzt (voller Tag), kommt am nächsten ruhigeren Tag: ${paused.map(t=>esc(t.title)).join(' · ')}</p>`:''}
     ${next.length?`<p class="later">Als Nächstes: ${next.slice(0,3).map(x=>`${esc(x.t.title)} ${x.in<=1?'morgen':'in '+x.in+' Tagen'}`).join(' · ')}</p>`:''}
@@ -541,7 +544,7 @@ async function feedback(title,v){if(offlineBlock())return;const prev=H.LS.get(fb
 /* ---------- Laden ---------- */
 async function load(){if(!ME){showLogin(1);return}if(!H.LS.get('gh.token','')){showLogin(2);return}
   $('main').innerHTML='<p class="empty">Lädt …</p>';
-  try{let doc=await ensureList();doc=await retire(doc);TASKS=parseList(doc).filter(t=>!isRetired(t.title));OFFLINE=false;
+  try{let doc=await ensureList();doc=await retire(doc);TASKS=withLaundry(parseList(doc).filter(t=>!isRetired(t.title)));OFFLINE=false;
     if(queue().length){try{await flushQueue()}catch(e){if(authFail(e))return;console.warn('Warteschlange nicht gespeichert',e)}}
     await Promise.all([reloadLog(),reloadRem(),reloadCal().catch(()=>{CAL=null}),loadWx()]);try{await rollover()}catch(e){if(authFail(e))return;console.warn('Ausgelassen nicht gespeichert',e)}
     saveCache();
@@ -595,8 +598,8 @@ $('ed-save').addEventListener('click',async()=>{if(!EDIT||busy)return;const ch=E
         const c=colMap(doc,tb);const w=H.splitRow(doc.lines[tb.head]).length;const cells=Array(w).fill('');const put=(i,v)=>{if(i>=0)cells[i]=String(v)};
         put(c.title,nu.title);put(c.area,nu.area);put(c.min,nu.min);put(c.every,nu.every);put(c.active,'ja');doc.lines.splice(tb.end,0,H.makeRow(cells));n++}
       if(!n)return false},{message:`Haushalt: Aufgabenliste in der App bearbeitet (${NAME[ME]})`}));
-    TASKS=parseList(await H.readDoc(F.list)).filter(t=>!isRetired(t.title));PLAN=planFor();saveCache();$('edit').hidden=true;EDIT=null;render();
-    toast(`Gespeichert${nu?': „'+nu.title+'“ ist neu':''}`,step?async()=>{await H.undo(step,`Haushalt: Bearbeitung rückgängig (${NAME[ME]})`);TASKS=parseList(await H.readDoc(F.list)).filter(t=>!isRetired(t.title));PLAN=planFor()}:null)}
+    TASKS=withLaundry(parseList(await H.readDoc(F.list)).filter(t=>!isRetired(t.title)));PLAN=planFor();saveCache();$('edit').hidden=true;EDIT=null;render();
+    toast(`Gespeichert${nu?': „'+nu.title+'“ ist neu':''}`,step?async()=>{await H.undo(step,`Haushalt: Bearbeitung rückgängig (${NAME[ME]})`);TASKS=withLaundry(parseList(await H.readDoc(F.list)).filter(t=>!isRetired(t.title)));PLAN=planFor()}:null)}
   catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false;$('ed-save').textContent='Speichern'}});
 
 labelWho();
