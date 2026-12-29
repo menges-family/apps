@@ -72,6 +72,30 @@ details.more[open] summary::after{content:"▴"}
 .chip{border:1px solid var(--c-line);background:var(--c-surface);border-radius:var(--r-pill);padding:6px 12px;font-size:13px;color:var(--c-ink-2);min-height:36px;text-align:left}
 .chip small{color:var(--c-muted);font-size:12px}
 .daypick{margin:-4px 0 12px}.daypick button{font-size:13px;padding:4px 2px}
+/* Wochenrückblick */
+.wk{display:flex;justify-content:space-between;margin:12px 0 6px}
+.wk span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--c-muted);flex:1}
+.wk i{width:22px;height:22px;border-radius:50%;border:2px solid var(--c-line);display:block}
+.wk .ok i{background:var(--c-accent);border-color:var(--c-accent)}
+.wk .part i{background:linear-gradient(90deg,var(--c-accent) 50%,transparent 50%);border-color:var(--c-accent)}
+.wk .miss i{border-color:var(--c-warn)}
+.wk .fut i{border-style:dashed;opacity:.5}
+.wk .today{font-weight:700;color:var(--c-ink-2)}
+.wkt{font-size:14px;color:var(--c-ink-2);margin:6px 0 0}.wkt small{color:var(--c-muted)}
+/* Ohne Netz */
+.offline{background:var(--c-soft);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--c-ink-2);margin:-4px 2px 12px}
+/* Aufgaben bearbeiten */
+#edit .h-dialog{max-height:calc(100vh - 40px);overflow-y:auto;max-width:560px;width:calc(100% - 24px)}
+#edit h3{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--c-muted);margin:18px 0 6px}
+.er{display:grid;grid-template-columns:1fr 64px 64px 44px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--c-line)}
+.er b{font-size:14px;font-weight:600;line-height:1.25}.er small{display:block;font-size:12px;color:var(--c-muted);font-weight:400}
+.er input[type=number]{width:100%;min-height:40px;border:1.5px solid var(--c-line);border-radius:10px;padding:4px 6px;background:var(--c-card);color:var(--c-ink);text-align:center}
+.er input[type=checkbox]{width:24px;height:24px;justify-self:center;accent-color:var(--c-accent)}
+.er.off b{color:var(--c-muted);text-decoration:line-through}
+.er.chg{background:var(--c-soft)}
+.eh{display:grid;grid-template-columns:1fr 64px 64px 44px;gap:6px;font-size:11px;color:var(--c-muted);text-align:center}.eh span:first-child{text-align:left}
+.en{display:grid;gap:8px;margin-top:8px}.en .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ebar{position:sticky;bottom:-1px;background:var(--c-card);padding:10px 0 2px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 /* Erinnerungen */
 .rem form{margin-top:10px}
 .rem .row{display:flex;gap:8px;margin-top:8px}
@@ -137,10 +161,19 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
     <p class="lbl" id="l-bud">Zeit an normalen Tagen für Putz- und Ordnungsaufgabe (Routinen extra; volle und freie Tage plant die App selbst)</p>
     <div class="h-seg" role="group" aria-labelledby="l-bud" id="bud"><button type="button" data-v="15">15 Min</button><button type="button" data-v="20">20 Min</button><button type="button" data-v="30">30 Min</button></div>
     <a class="h-btn h-btn--block h-btn--quiet" id="mn-list" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Aufgabenliste bei GitHub bearbeiten</a>
+    <button class="h-btn h-btn--block h-btn--quiet" id="mn-edit">Aufgaben bearbeiten</button>
     <button class="h-btn h-btn--block h-btn--quiet" id="mn-who">Person wechseln</button>
     <button class="h-btn h-btn--block h-btn--quiet" id="mn-out">Abmelden (Schlüssel vom Gerät löschen)</button>
     <button class="h-btn h-btn--block" id="mn-x">Schließen</button>
     <p class="ver" id="mn-v"></p></div></div>
+</div>
+
+<div class="h-overlay" id="edit" hidden role="dialog" aria-modal="true" aria-labelledby="ed-h">
+  <div class="h-dialog"><h2 id="ed-h">Aufgaben bearbeiten</h2>
+    <p class="lbl">Minuten, Rhythmus und ob eine Aufgabe vorkommt. Ausgeschaltete Aufgaben schlägt die App nicht mehr vor.</p>
+    <div id="ed-body"><p class="empty">Lädt …</p></div>
+    <div class="ebar"><button class="h-btn h-btn--quiet" id="ed-x" type="button">Schließen</button><button class="h-btn" id="ed-save" type="button" disabled>Speichern</button></div>
+  </div>
 </div>
 
 <script src="../shared/hato.js"></script>
@@ -148,7 +181,7 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
 (function(){
 'use strict';
 const H=window.HATO,$=i=>document.getElementById(i);
-const APPV='0.7.0';
+const APPV='0.8.0';
 /* Aufgaben, die Hannah nicht macht: werden beim Laden in der Aufgabenliste auf „Aktiv: nein“ gesetzt und nie vorgeschlagen */
 const RETIRED=['Wäsche waschen und aufhängen','Wäsche waschen'];
 /* egal wie genau die Aufgabe heißt: alles mit „Wäsche waschen“ oder „Wäsche aufhängen“ (Zusammenlegen bleibt) */
@@ -241,11 +274,34 @@ async function retire(doc){const hit=[];for(const k of KINDS){const tb=H.findTab
 async function reloadLog(){const doc=await H.readDoc(F.log);const t=doc&&H.findTable(doc.lines,/^## Einträge/);
   LOG=(t?t.rows.map(r=>r.cells):[]).map(c=>{const m=/(\d\d)\.(\d\d)\.(\d{4})/.exec(c[0]||'');return{date:m?new Date(+m[3],+m[2]-1,+m[1]):null,kind:c[1]||'',title:(c[2]||'').trim(),who:c[3]||''}}).filter(x=>x.date&&x.title)}
 function logHead(){return['# Haushalt – Verlauf','','Erledigte Aufgaben aus der App HaTo Haushalt (neueste unten). Art „Zusätzlich“ = frei eingetragen.','','## Einträge','','| Datum | Art | Aufgabe | Person |','|---|---|---|---|']}
-async function addLog(kindName,title){const row=H.makeRow([todayStr(),kindName,title,NAME[ME]]);
+/* ---------- Ohne Netz ---------- */
+/* Letzter Stand liegt auf dem Gerät. Abhaken ohne Netz kommt in eine Warteschlange und wird beim nächsten Laden in den Verlauf nachgetragen. */
+let OFFLINE=false;
+const isNet=e=>!e||(!e.status&&!e.stale);
+function saveCache(){try{H.LS.set('hh.cache',{ts:Date.now(),tasks:TASKS,log:LOG.map(e=>({...e,date:H.fmt(e.date)})),rem:REM.map(r=>({...r,date:H.fmt(r.date)})),cal:CAL})}catch(e){}}
+function restoreCache(){const c=H.LS.get('hh.cache',null);if(!c||!c.tasks)return false;TASKS=c.tasks;LOG=(c.log||[]).map(e=>({...e,date:parseDate(e.date)})).filter(e=>e.date);
+  REM=(c.rem||[]).map(r=>({...r,date:parseDate(r.date)})).filter(r=>r.date);CAL=c.cal||null;
+  for(const q of queue())LOG.push({date:parseDate(q.d),kind:q.kind,title:q.title,who:q.who});OFFLINE=c.ts;return true}
+const queue=()=>H.LS.get('hh.queue',[])||[];
+function enqueue(kindName,title){const q=queue();q.push({d:todayStr(),kind:kindName,title,who:NAME[ME]});H.LS.set('hh.queue',q)}
+async function flushQueue(){const q=queue();if(!q.length)return;
+  await retry(()=>H.mutate(F.log,doc=>{if(!doc.lines.length){doc.lines=logHead();doc.eol='\n'}let tb=H.findTable(doc.lines,/^## Einträge/);
+    if(!tb){doc.lines.push('','## Einträge','','| Datum | Art | Aufgabe | Person |','|---|---|---|---|');tb=H.findTable(doc.lines,/^## Einträge/)}
+    const have=new Set(tb.rows.map(r=>r.cells[0]+'|'+(r.cells[2]||'').trim()));const rows=q.filter(x=>!have.has(x.d+'|'+x.title)).map(x=>H.makeRow([x.d,x.kind,x.title,x.who]));
+    if(!rows.length)return false;doc.lines.splice(tb.end,0,...rows)},{create:true,message:`Haushalt: ${q.length} ohne Netz erledigt nachgetragen (${NAME[ME]})`}));
+  H.LS.set('hh.queue',[])}
+function offlineBlock(){if(!OFFLINE)return false;toast('Ohne Netz geht das gerade nicht.');return true}
+
+async function addLog(kindName,title){if(OFFLINE){enqueue(kindName,title);return null}
+  try{return await addLogNet(kindName,title)}catch(e){if(isNet(e)){enqueue(kindName,title);OFFLINE=OFFLINE||Date.now();return null}throw e}}
+async function addLogNet(kindName,title){const row=H.makeRow([todayStr(),kindName,title,NAME[ME]]);
   return retry(()=>H.mutate(F.log,doc=>{if(!doc.lines.length){doc.lines=logHead();doc.eol='\n'}let tb=H.findTable(doc.lines,/^## Einträge/);
     if(!tb){doc.lines.push('','## Einträge','','| Datum | Art | Aufgabe | Person |','|---|---|---|---|');tb=H.findTable(doc.lines,/^## Einträge/)}
     doc.lines.splice(tb.end,0,row)},{create:true,message:`Haushalt: ${title} erledigt (${NAME[ME]})`}))}
-async function removeLog(title){return retry(()=>H.mutate(F.log,doc=>{const tb=H.findTable(doc.lines,/^## Einträge/);if(!tb)return false;
+async function removeLog(title){const q=queue();const i=q.map(x=>x.d+'|'+x.title).lastIndexOf(todayStr()+'|'+title);
+  if(i>=0){q.splice(i,1);H.LS.set('hh.queue',q);LOG=LOG.filter((e,j)=>!(e.title===title&&+e.date===+H.today()&&j===LOG.map(x=>x.title).lastIndexOf(title)));return}
+  if(OFFLINE){toast('Ohne Netz geht das gerade nicht.');throw {offline:true}}
+  return retry(()=>H.mutate(F.log,doc=>{const tb=H.findTable(doc.lines,/^## Einträge/);if(!tb)return false;
   const r=[...tb.rows].reverse().find(r=>r.cells[0]===todayStr()&&(r.cells[2]||'').trim()===title);if(!r)return false;doc.lines.splice(r.idx,1)},{message:`Haushalt: ${title} doch nicht erledigt (${NAME[ME]})`}))}
 
 /* ---------- Erinnerungen (einmalig, ab einem Tag) ---------- */
@@ -378,6 +434,19 @@ function remHtml(){const T=H.today();const due=REM.filter(r=>r.date<=T);const la
       ${w==='d'?`<div class="row"><input class="h-input" id="remd" type="date" aria-label="Datum" min="${(t=>`${t.getFullYear()}-${H.pad(t.getMonth()+1)}-${H.pad(t.getDate())}`)(H.today())}"></div>`:''}</form>
     ${later.length?`<ul class="ex">${later.map(r=>`<li><span>${esc(r.title)} <small>· ab ${H.WD[r.date.getDay()]} ${H.fmtShort(r.date)}</small></span><button data-do="rdel" data-t="${esc(r.title)}" aria-label="${esc(r.title)} löschen">×</button></li>`).join('')}</ul>`:''}
   </section>`}
+function weekHtml(){const T=H.today();const mon=H.addDays(T,-((T.getDay()+6)%7));const PO=t=>t&&(t.kind==='P'||t.kind==='O');
+  let ok=0,seen=0;const done=new Set();const dots=[];
+  for(let i=0;i<7;i++){const d=H.addDays(mon,i);const es=LOG.filter(e=>+e.date===+d);
+    const did=es.filter(e=>e.kind!==SKIP&&e.kind!==READY&&PO(byTitle(e.title)));const sk=es.filter(e=>e.kind===SKIP&&PO(byTitle(e.title)));
+    did.filter(e=>byTitle(e.title).kind==='P').forEach(e=>done.add(e.title));
+    let c='';if(d>T)c='fut';else if(+d===+T){const pl=['P','O'].map(k=>(PLAN[k]||[]).find(doneToday)||(PLAN[k]||[])[0]).filter(Boolean);c=pl.length&&pl.every(doneToday)?'ok':did.length?'part':''}
+    else c=did.length&&!sk.length?'ok':did.length?'part':sk.length?'miss':'';
+    if(d<T&&c||+d===+T&&c==='ok'){seen++;if(c==='ok')ok++} /* heute zählt erst, wenn geschafft */
+    dots.push(`<span class="${c}${+d===+T?' today':''}"><i></i>${['Mo','Di','Mi','Do','Fr','Sa','So'][i]}</span>`)}
+  return `<section class="h-card card" aria-label="Diese Woche"><div class="k"><i aria-hidden="true">📅</i>Diese Woche<em>${ok} von ${seen} Tagen geschafft</em></div>
+    <div class="wk">${dots.join('')}</div>
+    ${done.size?`<p class="wkt">Geputzt: ${[...done].map(esc).join(' · ')}</p>`:'<p class="wkt"><small>Noch kein Putzblock in dieser Woche.</small></p>'}
+  </section>`}
 function extraHtml(){const ex=LOG.filter(e=>+e.date===+H.today()&&e.kind!==SKIP&&e.kind!==READY&&!isPlanned(e.title));
   return `<section class="h-card card extra" aria-label="Zusätzlich erledigt"><div class="k"><i aria-hidden="true">➕</i>Zusätzlich erledigt</div>
     <form id="exf" autocomplete="off"><input class="h-input" id="ext" list="exl" placeholder="Was hast du noch gemacht?" aria-label="Was hast du zusätzlich gemacht?" enterkeyhint="done"><button class="h-btn" type="submit">Eintragen</button></form>
@@ -396,9 +465,10 @@ function render(){const main=$('main');const d=H.today();if(!PLAN){main.innerHTM
   let html=`<div class="day"><b>${DAYS[d.getDay()]}</b><span>${H.fmtShort(d)} · ca. ${total} Min</span></div>`;
   const di=dayInfo(),dt=DAYTYPE[PLAN.type]||DAYTYPE.normal;
   html+=`<div class="ctx"><button class="chip" data-do="day" aria-expanded="${DAYPICK}">${dt.icon} ${dt.label} <small>· ${esc(di.type===PLAN.type?di.why:'Plan von heute früh')}</small></button>${WX&&WX.text?`<span class="chip">${WX.icon} ${esc(WX.text)}</span>`:''}</div>`;
+  if(OFFLINE)html+=`<div class="offline">📴 Ohne Netz – letzter Stand von ${new Date(OFFLINE).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})}. Abgehaktes wird nachgetragen, sobald wieder Netz da ist.</div>`;
   if(DAYPICK)html+=`<div class="h-seg daypick" role="group" aria-label="Heute">${[['voll','Wenig Zeit'],['normal','Normal'],['frei','Viel Zeit'],['auto','Automatisch']].map(([v,l])=>`<button type="button" data-do="setday" data-v="${v}" aria-pressed="${v==='auto'?di.auto:(!di.auto&&di.type===v)}">${l}</button>`).join('')}</div>`;
   if(planned.length&&doneN===planned.length&&!rtLeft)html+=`<div class="h-card fin"><b>Für heute geschafft 🎉</b><p>Mehr muss nicht. Die Zusatzaufgabe ist freiwillig.</p></div>`;
-  html+=routinesHtml()+slotHtml(KIND.P)+slotHtml(KIND.O)+slotHtml(KIND.Z)+remHtml()+extraHtml();
+  html+=routinesHtml()+slotHtml(KIND.P)+slotHtml(KIND.O)+slotHtml(KIND.Z)+remHtml()+extraHtml()+weekHtml();
   if(WX)html+=`<p class="foot">Wetterdaten: Open-Meteo.com</p>`;
   html+=`<p class="foot">Was du auslässt, wird nicht nachgeholt – es kommt beim nächsten regulären Termin wieder.</p>`;
   const sy=main.scrollTop;main.innerHTML=html;main.scrollTop=sy;
@@ -420,7 +490,7 @@ $('main').addEventListener('click',async e=>{const b=e.target.closest('[data-do]
   if(act==='rdel'){await remDelete(title);return}
   if(act==='never'){await never(title)}});
 /* Aufgabe dauerhaft ausblenden: setzt „Aktiv“ in der Aufgabenliste auf „nein“ */
-async function never(title){const t=byTitle(title);if(!t)return;
+async function never(title){const t=byTitle(title);if(!t)return;if(offlineBlock())return;
   if(!confirm(`„${title}“ nicht mehr vorschlagen?\n\nDie Aufgabe bleibt in der Aufgabenliste mit „Aktiv: nein“ und lässt sich dort wieder einschalten.`))return;
   busy=true;try{const step=await retry(()=>H.mutate(F.list,doc=>{const tb=H.findTable(doc.lines,KIND[t.kind].sec);if(!tb)return false;const c=colMap(doc,tb);
       const r=tb.rows.find(r=>(r.cells[c.title]||'').trim()===title);if(!r)return false;const cells=[...r.cells];
@@ -431,14 +501,14 @@ async function never(title){const t=byTitle(title);if(!t)return;
     render();toast(`„${title}“ kommt nicht mehr`,async()=>{await H.undo(step,`Haushalt: ${title} wieder aktiv (${NAME[ME]})`);TASKS=parseList(await H.readDoc(F.list));H.LS.set('hh.plan',null);PLAN=planFor()})}
   catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
 $('main').addEventListener('click',e=>{const b=e.target.closest('#remw button');if(!b)return;H.LS.set('hh.remw',b.dataset.v);render();if(b.dataset.v==='d'&&$('remd'))$('remd').focus()});
-async function remDone(title){const r=REM.find(x=>x.title===title);if(!r)return;busy=true;
+async function remDone(title){const r=REM.find(x=>x.title===title);if(!r)return;if(offlineBlock())return;busy=true;
   try{await addLog('Erinnerung',title);await delRem(title);LOG.push({date:H.today(),kind:'Erinnerung',title,who:NAME[ME]});REM=REM.filter(x=>x!==r);render();
     toast(`${title} ✓`,async()=>{await removeLog(title);await addRem(title,r.date)})}
   catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
-async function remDelete(title){const r=REM.find(x=>x.title===title);if(!r)return;busy=true;
+async function remDelete(title){const r=REM.find(x=>x.title===title);if(!r)return;if(offlineBlock())return;busy=true;
   try{await delRem(title);REM=REM.filter(x=>x!==r);render();toast('Erinnerung gelöscht',async()=>{await addRem(title,r.date)})}
   catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
-$('main').addEventListener('submit',async e=>{if(e.target.id!=='remf')return;e.preventDefault();if(busy)return;
+$('main').addEventListener('submit',async e=>{if(e.target.id!=='remf')return;e.preventDefault();if(busy||offlineBlock())return;
   const v=$('remt').value.replace(/\s+/g,' ').trim().slice(0,120);if(!v){$('remt').focus();return}
   if(REM.some(r=>r.title.toLowerCase()===v.toLowerCase())){toast('Diese Erinnerung gibt es schon.');return}
   const w=remWhen();let d;if(w==='d'){const x=$('remd')&&$('remd').value;if(!x){toast('Bitte ein Datum wählen.');$('remd')&&$('remd').focus();return}const [y,m,dd]=x.split('-').map(Number);d=new Date(y,m-1,dd)}else d=H.addDays(H.today(),+w);
@@ -453,10 +523,10 @@ $('main').addEventListener('submit',async e=>{if(e.target.id!=='exf')return;e.pr
 async function markDone(title,btn){const t=byTitle(title);if(!t)return;busy=true;if(btn&&btn.classList.contains('h-btn')){btn.disabled=true;btn.lastChild.textContent='Speichert …'}
   try{const step=await addLog(KIND[t.kind].name,title);LOG.push({date:H.today(),kind:KIND[t.kind].name,title,who:NAME[ME]});render();toast(`${title} ✓`,step)}
   catch(err){if(!authFail(err))toast(errText(err));render()}finally{busy=false}}
-async function unmark(title){busy=true;try{await removeLog(title);await reloadLog();render()}catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
+async function unmark(title){busy=true;try{await removeLog(title);if(!OFFLINE)await reloadLog();render()}catch(err){if(err&&err.offline)return;if(!authFail(err))toast(errText(err))}finally{busy=false}}
 
 /* Zeit-Rückmeldung: passt die Minuten in der Aufgabenliste an (je etwa 20 %) */
-async function feedback(title,v){const prev=H.LS.get(fbKey(title),null);if(prev===v)return;H.LS.set(fbKey(title),v);
+async function feedback(title,v){if(offlineBlock())return;const prev=H.LS.get(fbKey(title),null);if(prev===v)return;H.LS.set(fbKey(title),v);
   const t=byTitle(title);if(!t){render();return}
   /* eine frühere Wahl von heute erst zurücknehmen */
   const f={schneller:0.8,passt:1,länger:1.25};const base=prev?Math.round(t.min/f[prev]):t.min;let m=Math.round(base*f[v]);
@@ -471,11 +541,63 @@ async function feedback(title,v){const prev=H.LS.get(fbKey(title),null);if(prev=
 /* ---------- Laden ---------- */
 async function load(){if(!ME){showLogin(1);return}if(!H.LS.get('gh.token','')){showLogin(2);return}
   $('main').innerHTML='<p class="empty">Lädt …</p>';
-  try{let doc=await ensureList();doc=await retire(doc);TASKS=parseList(doc).filter(t=>!isRetired(t.title));await Promise.all([reloadLog(),reloadRem(),reloadCal().catch(()=>{CAL=null}),loadWx()]);try{await rollover()}catch(e){if(authFail(e))return;console.warn('Ausgelassen nicht gespeichert',e)}
+  try{let doc=await ensureList();doc=await retire(doc);TASKS=parseList(doc).filter(t=>!isRetired(t.title));OFFLINE=false;
+    if(queue().length){try{await flushQueue()}catch(e){if(authFail(e))return;console.warn('Warteschlange nicht gespeichert',e)}}
+    await Promise.all([reloadLog(),reloadRem(),reloadCal().catch(()=>{CAL=null}),loadWx()]);try{await rollover()}catch(e){if(authFail(e))return;console.warn('Ausgelassen nicht gespeichert',e)}
+    saveCache();
     if(!TASKS.length){$('main').innerHTML='<p class="empty">Die Aufgabenliste ist leer. Über den Namen oben rechts → „Aufgabenliste bei GitHub bearbeiten“ Aufgaben eintragen.</p>';return}
     PLAN=planFor();loaded=true;render()}
-  catch(e){if(authFail(e))return;$('main').innerHTML=`<p class="empty">${esc(errText(e))}<br><br><button class="h-btn" id="retry">Nochmal versuchen</button></p>`;$('retry').onclick=load}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&PLAN&&PLAN.date!==todayStr())load()});
+  catch(e){if(authFail(e))return;
+    if(isNet(e)&&restoreCache()){WX=H.LS.get('hh.wx',null);if(WX&&WX.date!==todayStr())WX=null;PLAN=planFor();loaded=true;render();return}
+    $('main').innerHTML=`<p class="empty">${esc(errText(e))}<br><br><button class="h-btn" id="retry">Nochmal versuchen</button></p>`;$('retry').onclick=load}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&PLAN&&(PLAN.date!==todayStr()||OFFLINE))load()});
+window.addEventListener('online',()=>{if(OFFLINE)load()});
+/* App auch ohne Netz starten können (holt online immer zuerst die neueste Fassung) */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- Aufgaben bearbeiten ---------- */
+let EDIT=null;
+function listAll(doc){const out=[];for(const k of KINDS){const t=H.findTable(doc.lines,k.sec);if(!t)continue;const c=colMap(doc,t);
+  for(const r of t.rows){const v=i=>i>=0?(r.cells[i]||'').trim():'';const title=v(c.title);if(!title||isRetired(title))continue;
+    out.push({kind:k.id,title,inc:v(c.inc),area:v(c.area),min:parseInt(v(c.min),10)||10,every:parseInt(v(c.every),10)||7,active:!/^nein$/i.test(v(c.active))})}}
+  return out}
+async function openEdit(){if(offlineBlock())return;$('menu').hidden=true;$('edit').hidden=false;$('ed-save').disabled=true;$('ed-body').innerHTML='<p class="empty">Lädt …</p>';
+  try{const doc=await H.readDoc(F.list);EDIT={rows:listAll(doc)};renderEdit()}catch(e){if(!authFail(e))$('ed-body').innerHTML=`<p class="empty">${esc(errText(e))}</p>`}}
+function renderEdit(){const areas=[...new Set(EDIT.rows.map(r=>r.area).filter(Boolean))];let h='';
+  for(const k of KINDS){const rows=EDIT.rows.filter(r=>r.kind===k.id);if(!rows.length)continue;
+    h+=`<h3>${k.icon} ${k.name==='Routine'?'Routinen':k.name.replace('aufgabe','aufgaben')}</h3><div class="eh"><span>Aufgabe</span><span>Min</span><span>Alle … Tage</span><span>Aktiv</span></div>`;
+    h+=rows.map(r=>{const i=EDIT.rows.indexOf(r);return `<div class="er${r.active?'':' off'}" data-i="${i}"><b>${esc(r.title)}<small>${esc(r.area)}${r.inc?' · '+esc(r.inc):''}</small></b>
+      <input type="number" inputmode="numeric" min="1" max="60" value="${r.min}" data-f="min" aria-label="Minuten ${esc(r.title)}">
+      <input type="number" inputmode="numeric" min="1" max="365" value="${r.every}" data-f="every" aria-label="Rhythmus ${esc(r.title)}">
+      <input type="checkbox" ${r.active?'checked':''} data-f="active" aria-label="${esc(r.title)} aktiv"></div>`}).join('')}
+  h+=`<h3>➕ Neue Aufgabe</h3><div class="en"><select class="h-input" id="en-k">${KINDS.map(k=>`<option value="${k.id}">${k.name}</option>`).join('')}</select>
+    <input class="h-input" id="en-t" placeholder="Name, z. B. Gardinen waschen" maxlength="100">
+    <input class="h-input" id="en-a" list="en-al" placeholder="Bereich, z. B. OG"><datalist id="en-al">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+    <div class="two"><input class="h-input" id="en-m" type="number" inputmode="numeric" min="1" max="60" placeholder="Minuten"><input class="h-input" id="en-e" type="number" inputmode="numeric" min="1" max="365" placeholder="alle … Tage"></div></div>`;
+  $('ed-body').innerHTML=h}
+$('mn-edit').addEventListener('click',openEdit);
+$('ed-x').addEventListener('click',()=>{$('edit').hidden=true;EDIT=null});
+$('ed-body').addEventListener('input',e=>{const el=e.target;const row=el.closest('.er');
+  if(row){const r=EDIT.rows[+row.dataset.i];const f=el.dataset.f;const v=f==='active'?el.checked:Math.max(1,Math.min(f==='min'?60:365,parseInt(el.value,10)||0));
+    if(f==='active'||el.value!==''){r['new_'+f]=v}row.classList.toggle('chg',['min','every','active'].some(k=>r['new_'+k]!==undefined&&r['new_'+k]!==r[k]));row.classList.toggle('off',!(r.new_active??r.active))}
+  $('ed-save').disabled=!(EDIT.rows.some(r=>['min','every','active'].some(k=>r['new_'+k]!==undefined&&r['new_'+k]!==r[k]))||$('en-t')&&$('en-t').value.trim())});
+$('ed-save').addEventListener('click',async()=>{if(!EDIT||busy)return;const ch=EDIT.rows.filter(r=>['min','every','active'].some(k=>r['new_'+k]!==undefined&&r['new_'+k]!==r[k]));
+  const nt=$('en-t').value.replace(/\s+/g,' ').trim();let nu=null;
+  if(nt){if(EDIT.rows.some(r=>r.title.toLowerCase()===nt.toLowerCase())||TASKS.some(t=>t.title.toLowerCase()===nt.toLowerCase())){toast('Diese Aufgabe gibt es schon.');return}
+    nu={kind:$('en-k').value,title:nt,area:$('en-a').value.trim(),min:Math.max(1,Math.min(60,parseInt($('en-m').value,10)||10)),every:Math.max(1,Math.min(365,parseInt($('en-e').value,10)||14))}}
+  if(!ch.length&&!nu)return;busy=true;$('ed-save').disabled=true;$('ed-save').textContent='Speichert …';
+  try{const step=await retry(()=>H.mutate(F.list,doc=>{let n=0;
+      for(const r of ch){const tb=H.findTable(doc.lines,KIND[r.kind].sec);if(!tb)continue;const c=colMap(doc,tb);const row=tb.rows.find(x=>(x.cells[c.title]||'').trim()===r.title);if(!row)continue;
+        const cells=[...row.cells];if(r.new_min!==undefined&&c.min>=0)cells[c.min]=String(r.new_min);if(r.new_every!==undefined&&c.every>=0)cells[c.every]=String(r.new_every);
+        if(r.new_active!==undefined&&c.active>=0)cells[c.active]=r.new_active?'ja':'nein';doc.lines[row.idx]=H.makeRow(cells);n++}
+      if(nu){let tb=H.findTable(doc.lines,KIND[nu.kind].sec);
+        if(!tb){doc.lines.push('',KIND[nu.kind].head,'','| Aufgabe | Was dazugehört | Bereich | Minuten | Alle … Tage | Aktiv |','|---|---|---|---|---|---|');tb=H.findTable(doc.lines,KIND[nu.kind].sec)}
+        const c=colMap(doc,tb);const w=H.splitRow(doc.lines[tb.head]).length;const cells=Array(w).fill('');const put=(i,v)=>{if(i>=0)cells[i]=String(v)};
+        put(c.title,nu.title);put(c.area,nu.area);put(c.min,nu.min);put(c.every,nu.every);put(c.active,'ja');doc.lines.splice(tb.end,0,H.makeRow(cells));n++}
+      if(!n)return false},{message:`Haushalt: Aufgabenliste in der App bearbeitet (${NAME[ME]})`}));
+    TASKS=parseList(await H.readDoc(F.list)).filter(t=>!isRetired(t.title));PLAN=planFor();saveCache();$('edit').hidden=true;EDIT=null;render();
+    toast(`Gespeichert${nu?': „'+nu.title+'“ ist neu':''}`,step?async()=>{await H.undo(step,`Haushalt: Bearbeitung rückgängig (${NAME[ME]})`);TASKS=parseList(await H.readDoc(F.list)).filter(t=>!isRetired(t.title));PLAN=planFor()}:null)}
+  catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false;$('ed-save').textContent='Speichern'}});
 
 labelWho();
 if(!ME)showLogin(1);else load();
