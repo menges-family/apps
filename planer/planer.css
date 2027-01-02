@@ -1,7 +1,10 @@
 /* HaTo Planer – nur Besonderheiten dieser App, Grundaussehen aus shared/hato.css */
-:root{--h:#185FA5;--t:#0f6e78;--both:#5a5299;--none:#5c6b7c}
+::placeholder{color:var(--c-muted);opacity:1}
+:root{--h:light-dark(#185FA5,#2a73bd);--t:#0f6e78;--both:#5a5299;--none:#5c6b7c}
 /* Hintergrund folgt dem Schalter für Hell und Dunkel */
-:root{--page:linear-gradient(180deg,light-dark(#c9def4,#0d2440) 0%,light-dark(#dceaf8,#0f1c30) 45%,light-dark(#eef5fc,#0f1520) 100%)}
+:root{--page:linear-gradient(180deg,light-dark(#c9def4,#2b4a6e) 0%,light-dark(#dceaf8,#253b57) 45%,light-dark(#eef5fc,#223349) 100%);
+/* Dunkle Ansicht heller als in den anderen Apps (Wunsch vom 02.01.2027) */
+--c-primary:light-dark(#185FA5,#2a73bd);--c-bg:light-dark(#ffffff,#2b3b51);--c-surface:light-dark(#f3f7fb,#233247);--c-surface-2:light-dark(#e9f1f9,#34465f);--c-line:light-dark(#d2dce7,#4a5d77);--c-muted:light-dark(#566577,#b9c6d5);--c-accent:light-dark(#185FA5,#9cc8f2);--c-err:light-dark(#a32d2d,#f7a8a8);--c-warn:light-dark(#8a5300,#f0b766)}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .app{position:fixed;inset:0;z-index:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "main" "dock" "nav";padding-top:env(safe-area-inset-top)}
 .app>header{grid-area:head}.app>nav{grid-area:nav}.dock{grid-area:dock}#main{grid-area:main;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
