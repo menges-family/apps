@@ -7,6 +7,7 @@ Sie laufen über GitHub Pages im Browser, am Laptop und am Handy.
 
 | App | Gedacht für | Adresse |
 |---|---|---|
+| Planer | Handy und Laptop | `/planer/` |
 | Kommandozentrale | Laptop | `/kommandozentrale/` (in Arbeit) |
 | Erfassen | Handy | `/erfassen/` (in Arbeit) |
 
@@ -26,3 +27,8 @@ Startseite: https://menges-family.github.io/apps/
 - `kommandozentrale/`, `erfassen/` – je eine App pro Ordner
 
 Eine neue App = ein neuer Ordner und eine neue Kachel auf der Startseite.
+
+## Planer
+
+- Jede Aufgabe ist ein Issue im privaten Repo, mit Etikett `planer`. Schlüssel brauchen „Contents“ und „Issues“, beide „Read and write“.
+- `planer/kern.js`: Regeln ohne Netz, `speicher.js`: GitHub, `app.js`: Oberfläche. Test: `node --test planer/kern.test.js`

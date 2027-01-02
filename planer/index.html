@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#185FA5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../shared/logos/planer-180.png">
+<link rel="icon" href="../shared/logos/planer.svg" type="image/svg+xml">
+<title>HaTo Planer</title>
+<link rel="stylesheet" href="../shared/hato.css">
+<link rel="stylesheet" href="planer.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="app">
+<header class="h-header">
+  <img class="h-logo" src="../shared/logos/planer.svg" alt="">
+  <div class="h-title"><h1>HaTo Planer</h1><p id="sub"></p></div>
+  <button class="h-icon" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
+  <button class="h-icon" data-act="reload" aria-label="Neu laden" title="Neu laden">↻</button>
+  <button class="h-pill" id="me" data-act="settings">Wer?</button>
+</header>
+<nav class="h-tabs" role="tablist" aria-label="Ansichten">
+  <button role="tab" data-act="view" data-v="woche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l3 3 5-6M4 17l3 3 5-6M15 8h5M15 18h5"/></svg>Woche</button>
+  <button role="tab" data-act="view" data-v="planen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Planen</button>
+  <button role="tab" data-act="view" data-v="projekte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 3h9v10H3z"/></svg>Projekte</button>
+  <button role="tab" data-act="view" data-v="meeting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 14.500c4-1.500 8 1 8 5.500"/></svg>Meeting</button>
+</nav>
+<form class="dock" id="cap" autocomplete="off">
+  <div id="cap-more" hidden></div>
+  <div class="caprow"><input id="tx" enterkeyhint="done" maxlength="500" placeholder="Aufgabe oder Erinnerung …" aria-label="Aufgabe oder Erinnerung erfassen">
+  <button type="button" class="go mic" id="mic" aria-label="Sprechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="go" type="submit" aria-label="Erfassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+</form>
+<div id="main" role="main"><div id="banner"></div><div id="view"><p class="empty">Aufgaben werden geladen …</p></div></div>
+</div>
+<dialog id="sheet" aria-label="Aufgabe bearbeiten"></dialog>
+<dialog id="set" aria-label="Einstellungen"></dialog>
+<div class="h-toast" id="toast" popover="manual" role="status"></div>
+<div class="h-overlay" id="login" hidden role="dialog" aria-modal="true" aria-label="Anmelden"><div class="h-dialog">
+  <div id="lg-1"><h2>Wer nutzt dieses Gerät?</h2><p style="text-align:center">Wird auf diesem Gerät gemerkt.</p><div class="two"><button class="h-btn" data-act="who" data-p="H">Hannah</button><button class="h-btn" data-act="who" data-p="T">Tobias</button></div></div>
+  <form id="lg-2" hidden autocomplete="off"><h2>Schlüssel eingeben</h2><p>Einmal pro Gerät: dein persönlicher GitHub-Schlüssel für das Repo hato-projekte. Er bleibt nur auf diesem Gerät.</p>
+    <input class="h-input" id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Persönlicher GitHub-Schlüssel"><p class="err" id="tok-err" role="alert"></p>
+    <button class="h-btn h-btn--block" id="tok-go">Prüfen und speichern</button>
+    <details><summary>Wo bekomme ich den Schlüssel?</summary><ol><li>github.com → Profilbild → Settings → Developer settings → Personal access tokens → Fine-grained tokens</li><li>Resource owner: <b>menges-family</b>; Repository access: nur <b>hato-projekte</b></li><li>Permissions: <b>Contents</b> und <b>Issues</b>, beide „Read and write“</li></ol>Einen vorhandenen Schlüssel kannst du dort bearbeiten und nur „Issues“ ergänzen. Der Schlüssel selbst bleibt dann gleich.</details></form>
+</div></div>
+<script src="../shared/hato.js"></script>
+<script src="kern.js"></script>
+<script src="speicher.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
