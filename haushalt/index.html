@@ -27,13 +27,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .k i{font-style:normal;font-size:16px}
 .k em{font-style:normal;font-weight:500;text-transform:none;letter-spacing:0;margin-left:auto}
 .tag{font-weight:500;text-transform:none;letter-spacing:0;background:var(--c-surface);border-radius:var(--r-pill);padding:1px 8px}
-.slot h2{font-size:19px;line-height:1.3;margin:8px 0 2px}
-.inc{font-size:14px;color:var(--c-ink-2);margin:2px 0 4px}
-.m{font-size:13px;color:var(--c-muted);display:flex;flex-wrap:wrap;gap:4px 10px}
-.m .due{color:var(--c-warn)}
-.acts{margin-top:14px}
-.acts .h-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
-svg.ck{width:20px;height:20px;flex:none}
 details.more{margin-top:10px}
 details.more summary{list-style:none;cursor:pointer;min-height:var(--tap);display:flex;align-items:center;gap:8px;font-size:14px;color:var(--c-accent);font-weight:600;padding:0 2px}
 details.more summary::-webkit-details-marker{display:none}
@@ -41,15 +34,6 @@ details.more summary::after{content:"▾";margin-left:2px}
 details.more[open] summary::after{content:"▴"}
 .alt{width:100%;margin-top:8px;min-height:var(--tap);border:1px dashed var(--c-line);background:var(--c-surface);border-radius:12px;padding:8px 12px;text-align:left;font-size:14px;color:var(--c-ink-2);display:block}
 .alt b{font-weight:600}.alt small{color:var(--c-muted)}
-.slot.done{background:var(--c-soft)}
-.slot.done h2{text-decoration:line-through;color:var(--c-muted)}
-.slot.done .acts,.slot.done details.more{display:none}
-.ok{display:none;margin-top:12px}
-.slot.done .ok{display:block}
-.ok .line{display:flex;align-items:center;gap:8px;color:var(--c-accent);font-weight:600;font-size:15px}
-.ok .line button{margin-left:auto;border:0;background:none;color:var(--c-muted);text-decoration:underline;font-size:13px;min-height:var(--tap);padding:0 4px;font-weight:400}
-.fb{margin-top:6px}.fb p{margin:0 0 6px;font-size:13px;color:var(--c-muted)}
-.fb .h-seg button{font-size:14px}
 /* Routinen */
 .rt{list-style:none;margin:10px 0 0;padding:0}
 .rt li{display:flex;align-items:center;gap:4px;border-top:1px solid var(--c-line)}
@@ -67,6 +51,16 @@ details.more[open] summary::after{content:"▴"}
 .h-input,input,select,textarea{font-size:16px!important}
 .never{display:block;margin:10px auto 0;border:0;background:none;color:var(--c-muted);font-size:13px;text-decoration:underline;min-height:var(--tap);padding:0 6px}
 .rt button.x{flex:none;width:40px;height:48px;border:0;background:none;color:var(--c-muted);font-size:18px}
+.rt li{flex-wrap:wrap}.rt .sub{flex-basis:100%;padding:0 4px 12px 52px}.rt .sub p{margin:0 0 6px;font-size:13px;color:var(--c-muted)}
+.rt .t small.due{color:var(--c-warn)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.chips button{min-height:var(--tap);border:1px solid var(--c-line);background:var(--c-surface);border-radius:12px;font-size:14px;line-height:1.15;padding:4px}
+.chips button[aria-pressed=true]{background:var(--c-primary);border-color:var(--c-primary);color:var(--c-on-primary);font-weight:600}
+#sheet .h-dialog{max-height:calc(100vh - 40px);overflow-y:auto;max-width:480px}
+#sheet h3{font-size:15px;margin:18px 0 8px}#sheet .row{display:flex;align-items:center;gap:8px;margin-top:8px}#sheet .row .h-input{width:84px;flex:none;text-align:center}#sheet .row .h-btn{min-height:48px;margin-left:auto}
+.er b button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--c-line);text-underline-offset:3px}
+.er b button:focus-visible{outline:3px solid var(--c-accent)}
+.plan{flex:none;min-height:var(--tap);border:1px solid var(--c-line);background:var(--c-surface);border-radius:12px;padding:0 12px;font-size:14px}
 /* Tageslage */
 .ctx{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 2px 12px}
 .chip{border:1px solid var(--c-line);background:var(--c-surface);border-radius:var(--r-pill);padding:6px 12px;font-size:13px;color:var(--c-ink-2);min-height:36px;text-align:left}
@@ -170,18 +164,20 @@ details.help{font-size:13px;color:var(--c-muted)}details.help ol{padding-left:18
 
 <div class="h-overlay" id="edit" hidden role="dialog" aria-modal="true" aria-labelledby="ed-h">
   <div class="h-dialog"><h2 id="ed-h">Aufgaben bearbeiten</h2>
-    <p class="lbl">Minuten, Rhythmus und ob eine Aufgabe vorkommt. Ausgeschaltete Aufgaben schlägt die App nicht mehr vor.</p>
+    <p class="lbl">Minuten, Rhythmus und ob eine Aufgabe vorkommt. Ausgeschaltete Aufgaben schlägt die App nicht mehr vor. Tippe auf einen Namen für „nur bei Bedarf“, Wochenende oder Jahreszeit.</p>
     <div id="ed-body"><p class="empty">Lädt …</p></div>
     <div class="ebar"><button class="h-btn h-btn--quiet" id="ed-x" type="button">Schließen</button><button class="h-btn" id="ed-save" type="button" disabled>Speichern</button></div>
   </div>
 </div>
+
+<div class="h-overlay" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-h"><div class="h-dialog"><h2 id="sh-h"></h2><div id="sh-body"></div><button class="h-btn h-btn--block" id="sh-x" type="button" style="margin-top:16px">Schließen</button></div></div>
 
 <script src="../shared/hato.js"></script>
 <script>
 (function(){
 'use strict';
 const H=window.HATO,$=i=>document.getElementById(i);
-const APPV='0.8.1';
+const APPV='0.9';
 /* Aufgaben, die Hannah nicht macht: werden beim Laden in der Aufgabenliste auf „Aktiv: nein“ gesetzt und nie vorgeschlagen */
 const RETIRED=['Wäsche waschen und aufhängen','Wäsche waschen'];
 /* egal wie genau die Aufgabe heißt: alles mit „Wäsche waschen“ oder „Wäsche aufhängen“ (Zusammenlegen bleibt) */
@@ -208,7 +204,7 @@ const NALT=3; /* weitere Vorschläge je Karte */
 /* Startliste – nur wenn Haushalt/Aufgaben.md fehlt. Danach gilt die Datei. Erzeugt aus build.py. */
 const SEED={
 R:[["Katzenklo säubern", "", "UG", 2, 1], ["Streu rund ums Katzenklo saugen", "", "UG", 3, 2], ["Wohnzimmer saugen", "Sofa, Teppich, Kratzbaum-Ecke", "EG", 5, 3], ["Schlafzimmer saugen", "Boden und Bett abfusseln", "OG", 5, 3], ["Wäsche zusammenlegen und verräumen", "", "Haus", 10, 2]],
-P:[["Bad OG komplett", "Doppelwaschbecken, Spiegel, WC, Dusche, Boden saugen und wischen", "OG", 15, 7], ["Gästebad komplett", "Waschbecken, Spiegel, WC, Badewanne, Boden wischen", "UG", 10, 7], ["Küche gründlich", "Arbeitsflächen, Kochfeld, Spüle, Fronten und Griffe, Geräte außen", "EG", 15, 7], ["EG saugen und wischen", "Küche, Essbereich, Wohnzimmer", "EG", 15, 7], ["OG saugen und wischen", "Schlafzimmer, Flur, Malzimmer, Büro", "OG", 15, 10], ["UG saugen und wischen", "Eingang, Waschküche, Fitnessraum", "UG", 15, 14], ["Treppen saugen", "alle Holztreppen UG bis DG, Handläufe abwischen", "Haus", 10, 14], ["Bettwäsche und Handtücher wechseln", "Bett neu beziehen, Handtücher in beiden Bädern", "OG", 15, 14], ["Katzenklo komplett reinigen", "Streu komplett neu, Klo auswaschen, Futterplatz und Näpfe reinigen", "UG", 10, 14], ["Staub wischen EG und Eingang", "Lowboard, Fernseher, Regale, Deko, Sideboard, Kommoden und Spiegel im Eingang", "EG", 15, 21], ["Staub wischen OG", "Nachttische, Kleiderschrank, Malzimmer, Büro mit Schreibtisch und Bildschirm", "OG", 15, 21], ["DG und Werkstatt", "Zimmer DG saugen und wischen, Schreibtisch und Zwift-Ecke abwischen, Werkstatt saugen", "DG", 15, 30]],
+P:[["Bad OG: Waschbecken und Spiegel", "", "OG",5,7],["Bad OG: WC", "", "OG",3,7],["Bad OG: Dusche", "", "OG",7,14],["Gästebad: WC", "", "UG",3,7],["Gästebad: Waschbecken und Spiegel", "", "UG",4,14],["Gästebad: Badewanne", "", "UG",5,30],["Küche: Arbeitsflächen und Kochfeld", "", "EG",5,7],["Küche: Spüle und Armatur", "", "EG",3,7],["Küche: Fronten und Griffe", "", "EG",5,30],["Küche: Geräte außen abwischen", "", "EG",4,30],["Küche und Essbereich saugen", "", "EG",5,7],["EG wischen", "Küche, Essbereich, Wohnzimmer", "EG",10,14],["OG saugen", "Flur, Bad, Malzimmer, Büro", "OG",7,14],["OG wischen", "Schlafzimmer, Flur, Bad, Malzimmer, Büro", "OG",10,21],["UG saugen", "Eingang, Gästebad, Waschküche, Fitnessraum", "UG",8,14],["UG wischen", "Eingang, Gästebad, Waschküche, Fitnessraum", "UG",9,30],["Treppen saugen", "", "Haus",8,14],["Handläufe abwischen", "", "Haus",3,30],["Bettwäsche wechseln", "", "OG",10,14],["Handtücher wechseln", "Beide Bäder", "Haus",4,7],["Katzenklo auswaschen, Streu komplett neu", "", "UG",8,14],["Lucys Näpfe und Futterplatz reinigen", "", "EG",4,7],["Staub wischen: Wohnzimmer", "Lowboard, Fernseher, Regale, Deko", "EG",7,14],["Staub wischen: Eingang", "Kommoden und Spiegel", "UG",4,21],["Staub wischen: Schlafzimmer", "Nachttische, Kleiderschrank", "OG",5,21],["Staub wischen: Malzimmer und Büro", "Regal, Schreibtisch, Bildschirm", "OG",7,21],["DG saugen", "", "DG",6,30],["DG: Schreibtisch und Zwift-Ecke abwischen", "", "DG",6,30],["Werkstatt saugen", "", "UG",5,60]],
 O:[["Kühlschrank: Abgelaufenes aussortieren", "", "EG", 5, 14], ["Esstisch komplett freiräumen", "", "EG", 5, 14], ["Wohnzimmer: Flächen freiräumen, Decken falten", "", "EG", 5, 14], ["Flur OG: Leergut und Altpapier rausbringen", "Regal mit den Schubfächern leeren", "OG", 10, 14], ["Papierstapel durchsehen", "", "Haus", 10, 14], ["Einem Ding ohne festen Platz einen Platz geben", "", "Haus", 5, 14], ["Eingang: Schuhe und Kommoden-Schubladen aufräumen", "", "UG", 5, 21], ["Getränkeregal auffüllen, Leergut sammeln", "", "UG", 5, 21], ["Fitnessraum: Gewichte und Kettlebells zurückräumen", "", "UG", 5, 21], ["Büro: Schreibtisch freiräumen", "", "OG", 5, 21], ["Schlafzimmer: Nachttische aufräumen", "", "OG", 5, 30], ["Malzimmer: Malsachen und Leinwände sortieren", "", "OG", 10, 30], ["Kleiderschrank: ein Fach ausmisten", "", "OG", 5, 30], ["Werkstatt: Werkbank aufräumen", "", "UG", 10, 30], ["Gästebad: Vorräte und Handtücher auffüllen", "", "UG", 5, 30], ["Zimmer DG: leere Kartons sortieren und entsorgen", "", "DG", 10, 30], ["Kratzpappen prüfen, abgenutzte ersetzen", "", "Haus", 5, 30], ["Lucys Spielzeug einsammeln", "", "Haus", 5, 30], ["Taschen und Rucksack leeren", "", "Haus", 5, 30], ["Küche: einen Schrank oder eine Schublade ausmisten", "", "EG", 5, 60], ["Sideboard ausmisten", "", "EG", 5, 60], ["Wohnzimmer: Regal und Deko sortieren", "", "EG", 5, 60], ["Waschküche: Regale und Schränke sortieren", "", "UG", 10, 60], ["Malzimmer: Bücherregal sortieren", "", "OG", 5, 60], ["Büro: Schrank mit Handtüchern und Decken ordnen", "", "OG", 5, 60], ["Zimmer DG: Regale sortieren", "", "DG", 10, 60], ["Jackenschrank ausmisten", "", "UG", 10, 90], ["Gästebad: Spiegelschrank und Unterschrank ausmisten", "", "UG", 5, 90], ["Bad OG: Spiegelschrank und Unterschrank ausmisten", "", "OG", 5, 90], ["Ladekabel und Technik sortieren", "", "Haus", 5, 90], ["Garage: ein Regal sortieren", "", "Außen", 10, 90]],
 Z:[["Kaffeevollautomat: Brühgruppe ausspülen", "", "EG", 5, 14], ["Kobold: Bürste von Katzenhaaren befreien, Filter prüfen", "", "Haus", 5, 14], ["Terrasse fegen, Pflanzen ausputzen", "", "Außen", 10, 14], ["Hauseingang außen fegen, Briefkasten abwischen", "", "Außen", 5, 14], ["Geschirrspüler: Sieb reinigen", "", "EG", 5, 30], ["Backofen und Dampfgarer auswischen", "", "EG", 10, 30], ["Kühl-Gefrierkombi auswischen", "", "EG", 10, 30], ["Mikrowelle auswischen, Toaster ausklopfen", "", "EG", 5, 30], ["Mülleimer auswischen", "", "EG", 5, 30], ["Sofadecken und Kissenbezüge waschen", "", "EG", 5, 30], ["Kratzbaum absaugen, Liegeflächen waschen", "", "EG", 10, 30], ["Bad OG: Duschabfluss reinigen", "", "OG", 5, 30], ["Bad OG: Fugen und Kalk in der Dusche", "", "OG", 10, 30], ["Handtuchheizkörper abwischen", "beide Bäder", "Haus", 5, 30], ["Fitnessraum: Rack, Hantel und Kettlebells abwischen", "", "UG", 10, 30], ["Lichtschalter und Türgriffe abwischen", "", "Haus", 5, 30], ["Ein Fenster putzen (reihum)", "", "Haus", 10, 30], ["Grill reinigen", "", "Außen", 10, 30], ["Geschirrspüler: Pflegeprogramm laufen lassen", "", "EG", 5, 60], ["Dunstabzug: Fettfilter in die Spülmaschine", "", "EG", 5, 60], ["Kaffeevollautomat: entkalken", "", "EG", 10, 60], ["Dampfgarer entkalken", "", "EG", 10, 60], ["Wasserkocher entkalken", "", "EG", 5, 60], ["Gästebad: Badewannenabfluss reinigen", "", "UG", 5, 60], ["Spinnweben in allen Ecken entfernen", "", "Haus", 10, 60], ["Terrassentisch und Stühle abwischen", "", "Außen", 10, 60], ["Lounge-Polster absaugen", "", "Außen", 10, 60], ["Garage fegen, Wallbox abwischen", "", "Außen", 10, 60], ["Fußleisten EG abwischen", "", "EG", 10, 90], ["Fußleisten OG abwischen", "", "OG", 10, 90], ["Matratze absaugen", "", "OG", 10, 90], ["Mülltonnen auswaschen", "", "Außen", 10, 90]]};
 
@@ -248,20 +244,27 @@ function authFail(e){if(e&&e.status===401){H.LS.set('gh.token',null);showLogin(2
 async function retry(fn){try{return await fn()}catch(e){if(e&&e.stale)return fn();throw e}}
 
 /* ---------- Aufgabenliste ---------- */
-const COLS={title:/^aufgabe/i,inc:/dazu|enthält/i,area:/^bereich/i,min:/^minuten/i,every:/^alle/i,active:/^aktiv/i};
+const COLS={title:/^aufgabe/i,inc:/dazu|enthält/i,area:/^bereich/i,min:/^minuten/i,every:/^alle/i,when:/^wann/i,active:/^aktiv/i};
 function colMap(doc,t){const head=H.splitRow(doc.lines[t.head]);const m={};for(const [k,re] of Object.entries(COLS)){const i=head.findIndex(h=>re.test(h));m[k]=i}
   if(m.title<0)m.title=0;return m}
 function listText(){const L=['# Haushalt – Aufgabenliste','',`**Stand:** ${todayStr()}`,'',
-  'Grundlage der App HaTo Haushalt nach dem System von Schrittweise Haushalt: Routinen laufen nebenher im festen Takt; dazu schlägt die App jeden Tag je eine Putz-, Ordnungs- und Zusatzaufgabe vor. Verpasste Aufgaben werden nicht nachgeholt.','',
-  'Spalten: **Minuten** = Dauer (passt die App über „schneller/passt/länger“ selbst an), **Alle … Tage** = Rhythmus, **Aktiv** = ja/nein. Der Aufgabentext muss eindeutig sein.',''];
-  for(const k of KINDS){L.push(k.head,'','| Aufgabe | Was dazugehört | Bereich | Minuten | Alle … Tage | Aktiv |','|---|---|---|---|---|---|');for(const s of SEED[k.id])L.push(H.makeRow([s[0],s[1],s[2],s[3],s[4],'ja']));L.push('')}
+  'Grundlage der App HaTo Haushalt nach dem System von Schrittweise Haushalt: Routinen laufen nebenher im festen Takt; dazu schlägt die App jeden Tag kleine Putzaufgaben bis zum Zeitlimit und je eine Ordnungs- und Zusatzaufgabe vor. Verpasste Aufgaben werden nicht nachgeholt.','',
+  'Spalten: **Minuten** = Dauer (passt die App über „schneller/passt/länger“ selbst an), **Alle … Tage** = Rhythmus („?“ = die App fragt beim ersten Mal), **Wann** = leer, „bei Bedarf“, „Wochenende“ oder „April–Oktober“, **Aktiv** = ja/nein. Der Aufgabentext muss eindeutig sein.',''];
+  for(const k of KINDS){L.push(k.head,'','| Aufgabe | Was dazugehört | Bereich | Minuten | Alle … Tage | Wann | Aktiv |','|---|---|---|---|---|---|---|');for(const s of SEED[k.id])L.push(H.makeRow([s[0],s[1],s[2],s[3],s[4],'','ja']));L.push('')}
   return L}
 async function ensureList(){let doc=await H.readDoc(F.list);if(doc)return doc;
   await H.mutate(F.list,d=>{d.lines=listText();d.eol='\n'},{create:true,message:`Haushalt: Aufgabenliste angelegt (${NAME[ME]}, Haushalt)`});
   return H.readDoc(F.list)}
+/* Rhythmus „?“ = beim ersten Mal festlegen. Spalte „Wann“: leer, „bei Bedarf“, „Wochenende“, „April–Oktober“ (auch zusammen). */
+const ASK_EVERY=14;
+const rhythm=s=>{const n=parseInt(s,10);return n>0?{every:n,ask:false}:{every:ASK_EVERY,ask:s==='?'}};
+const parseWhen=s=>({need:/bedarf/i.test(s),we:/wochenende/i.test(s),warm:/april/i.test(s)});
+const whenText=t=>[t.need&&'bei Bedarf',t.we&&'Wochenende',t.warm&&'April–Oktober'].filter(Boolean).join(', ');
+const FREQ=[[1,'Täglich'],[2,'Alle 2 Tage'],[3,'Alle 3 Tage'],[7,'Jede Woche'],[14,'Alle 2 Wochen'],[21,'Alle 3 Wochen'],[30,'Jeden Monat'],[60,'Alle 2 Monate'],[90,'Alle 3 Monate']];
+const freqText=t=>t.need?'nur bei Bedarf':t.ask?'Häufigkeit noch offen':((FREQ.find(f=>f[0]===t.every)||[0,`alle ${t.every} Tage`])[1].replace(/^./,c=>c.toLowerCase())+(t.we?', nur am Wochenende':'')+(t.warm?', April bis Oktober':''));
 function parseList(doc){const out=[];for(const k of KINDS){const t=H.findTable(doc.lines,k.sec);if(!t)continue;const c=colMap(doc,t);
   for(const r of t.rows){const v=i=>i>=0?(r.cells[i]||'').trim():'';const title=v(c.title);if(!title)continue;if(/^nein$/i.test(v(c.active)))continue;
-    out.push({kind:k.id,title,inc:v(c.inc),area:v(c.area),min:Math.max(1,Math.min(60,parseInt(v(c.min),10)||10)),every:Math.max(1,parseInt(v(c.every),10)||7)})}}
+    out.push({kind:k.id,title,inc:v(c.inc),area:v(c.area),min:Math.max(1,Math.min(60,parseInt(v(c.min),10)||10)),...rhythm(v(c.every)),...parseWhen(v(c.when))})}}
   return out}
 const byTitle=s=>TASKS.find(t=>t.title===s);
 
@@ -274,23 +277,26 @@ async function retire(doc){const hit=[];for(const k of KINDS){const tb=H.findTab
   catch(e){if(e&&e.status===401)throw e;return doc}}
 
 /* ---------- Verlauf ---------- */
+let SNZ={}; /* „Verschoben auf …“ aus dem Verlauf: Aufgabe → {on,until} */
+const MOVED=/^Verschoben auf (\d\d\.\d\d\.\d{4})/;
 async function reloadLog(){const doc=await H.readDoc(F.log);const t=doc&&H.findTable(doc.lines,/^## Einträge/);
-  LOG=(t?t.rows.map(r=>r.cells):[]).map(c=>{const m=/(\d\d)\.(\d\d)\.(\d{4})/.exec(c[0]||'');return{date:m?new Date(+m[3],+m[2]-1,+m[1]):null,kind:c[1]||'',title:(c[2]||'').trim(),who:c[3]||''}}).filter(x=>x.date&&x.title)}
+  LOG=(t?t.rows.map(r=>r.cells):[]).map(c=>{const m=/(\d\d)\.(\d\d)\.(\d{4})/.exec(c[0]||'');return{date:m?new Date(+m[3],+m[2]-1,+m[1]):null,kind:c[1]||'',title:(c[2]||'').trim(),who:c[3]||''}}).filter(x=>x.date&&x.title);
+  SNZ={};LOG=LOG.filter(e=>{const m=MOVED.exec(e.kind);if(!m)return true;SNZ[e.title]={on:H.fmt(e.date),until:m[1]};return false})}
 function logHead(){return['# Haushalt – Verlauf','','Erledigte Aufgaben aus der App HaTo Haushalt (neueste unten). Art „Zusätzlich“ = frei eingetragen.','','## Einträge','','| Datum | Art | Aufgabe | Person |','|---|---|---|---|']}
 /* ---------- Ohne Netz ---------- */
 /* Letzter Stand liegt auf dem Gerät. Abhaken ohne Netz kommt in eine Warteschlange und wird beim nächsten Laden in den Verlauf nachgetragen. */
 let OFFLINE=false;
 const isNet=e=>!e||(!e.status&&!e.stale);
-function saveCache(){try{H.LS.set('hh.cache',{ts:Date.now(),tasks:TASKS,log:LOG.map(e=>({...e,date:H.fmt(e.date)})),rem:REM.map(r=>({...r,date:H.fmt(r.date)})),cal:CAL})}catch(e){}}
+function saveCache(){try{H.LS.set('hh.cache',{ts:Date.now(),tasks:TASKS,log:LOG.map(e=>({...e,date:H.fmt(e.date)})),snz:SNZ,rem:REM.map(r=>({...r,date:H.fmt(r.date)})),cal:CAL})}catch(e){}}
 function restoreCache(){const c=H.LS.get('hh.cache',null);if(!c||!c.tasks)return false;TASKS=c.tasks;LOG=(c.log||[]).map(e=>({...e,date:parseDate(e.date)})).filter(e=>e.date);
-  REM=(c.rem||[]).map(r=>({...r,date:parseDate(r.date)})).filter(r=>r.date);CAL=c.cal||null;
+  REM=(c.rem||[]).map(r=>({...r,date:parseDate(r.date)})).filter(r=>r.date);CAL=c.cal||null;SNZ=c.snz||{};
   for(const q of queue())LOG.push({date:parseDate(q.d),kind:q.kind,title:q.title,who:q.who});OFFLINE=c.ts;return true}
 const queue=()=>H.LS.get('hh.queue',[])||[];
 function enqueue(kindName,title){const q=queue();q.push({d:todayStr(),kind:kindName,title,who:NAME[ME]});H.LS.set('hh.queue',q)}
 async function flushQueue(){const q=queue();if(!q.length)return;
   await retry(()=>H.mutate(F.log,doc=>{if(!doc.lines.length){doc.lines=logHead();doc.eol='\n'}let tb=H.findTable(doc.lines,/^## Einträge/);
     if(!tb){doc.lines.push('','## Einträge','','| Datum | Art | Aufgabe | Person |','|---|---|---|---|');tb=H.findTable(doc.lines,/^## Einträge/)}
-    const have=new Set(tb.rows.map(r=>r.cells[0]+'|'+(r.cells[2]||'').trim()));const rows=q.filter(x=>!have.has(x.d+'|'+x.title)).map(x=>H.makeRow([x.d,x.kind,x.title,x.who]));
+    const have=new Set(tb.rows.filter(r=>!MOVED.test(r.cells[1]||'')).map(r=>r.cells[0]+'|'+(r.cells[2]||'').trim()));const rows=q.filter(x=>!have.has(x.d+'|'+x.title)).map(x=>H.makeRow([x.d,x.kind,x.title,x.who]));
     if(!rows.length)return false;doc.lines.splice(tb.end,0,...rows)},{create:true,message:`Haushalt: ${q.length} ohne Netz erledigt nachgetragen (${NAME[ME]})`}));
   H.LS.set('hh.queue',[])}
 function offlineBlock(){if(!OFFLINE)return false;toast('Ohne Netz geht das gerade nicht.');return true}
@@ -300,7 +306,7 @@ async function addLog(kindName,title){if(OFFLINE){enqueue(kindName,title);return
 async function addLogNet(kindName,title){const row=H.makeRow([todayStr(),kindName,title,NAME[ME]]);
   return retry(()=>H.mutate(F.log,doc=>{if(!doc.lines.length){doc.lines=logHead();doc.eol='\n'}let tb=H.findTable(doc.lines,/^## Einträge/);
     if(!tb){doc.lines.push('','## Einträge','','| Datum | Art | Aufgabe | Person |','|---|---|---|---|');tb=H.findTable(doc.lines,/^## Einträge/)}
-    doc.lines.splice(tb.end,0,row)},{create:true,message:`Haushalt: ${title} erledigt (${NAME[ME]})`}))}
+    doc.lines.splice(tb.end,0,row)},{create:true,message:`Haushalt: ${title} ${MOVED.test(kindName)?kindName[0].toLowerCase()+kindName.slice(1):'erledigt'} (${NAME[ME]})`}))}
 async function removeLog(title){const q=queue();const i=q.map(x=>x.d+'|'+x.title).lastIndexOf(todayStr()+'|'+title);
   if(i>=0){q.splice(i,1);H.LS.set('hh.queue',q);LOG=LOG.filter((e,j)=>!(e.title===title&&+e.date===+H.today()&&j===LOG.map(x=>x.title).lastIndexOf(title)));return}
   if(OFFLINE){toast('Ohne Netz geht das gerade nicht.');throw {offline:true}}
@@ -332,15 +338,23 @@ const lastDone=t=>lastOf(t,false);
 const ago=d=>d?Math.round((H.today()-d)/864e5):null;
 const daysSince=t=>ago(lastDone(t));          /* wirklich erledigt */
 const dueDays=t=>ago(lastOf(t,true));          /* Rhythmus-Start: erledigt oder ausgelassen */
-function score(t){const d=dueDays(t);const r=seed(todayStr()+t.title)*0.08;if(d==null)return 1.05+0.7/t.every+r;return d/t.every+r}
+/* Verschoben: bis zum gewählten Tag weg, ab dann vorrangig, bis sie erledigt oder ausgelassen ist */
+function moved(t){const s=SNZ[t.title];if(!s)return null;const on=parseDate(s.on),until=parseDate(s.until);if(!on||!until||LOG.some(e=>e.title===t.title&&(e.date>on||+e.date===+on&&e.kind!==SKIP)&&e.date<H.today()))return null;return until}
+const waiting=t=>{const u=moved(t);return !!u&&u>H.today()};
+const WARM=()=>{const m=H.today().getMonth();return m>=3&&m<=9};
+/* Darf die Aufgabe heute von selbst vorgeschlagen werden? */
+const inTime=t=>(!t.we||[0,6].includes(H.today().getDay()))&&(!t.warm||WARM());
+const usable=t=>!t.need&&inTime(t)&&!waiting(t);
+const isDue=t=>{const d=dueDays(t);return !!moved(t)||d==null||d>=t.every};
+function score(t){if(moved(t))return 99;const d=dueDays(t);const r=seed(todayStr()+t.title)*0.08;if(d==null)return 1.05+0.7/t.every+r;return d/t.every+r}
 const doneToday=title=>LOG.some(e=>e.title===title&&e.kind!==SKIP&&+e.date===+H.today());
 function since(t){const d=daysSince(t);const base=d==null?'noch nie':d===0?'heute':d===1?'zuletzt gestern':`zuletzt vor ${d} Tagen`;
   const sk=lastOf(t,true);return sk&&(!lastDone(t)||sk>lastDone(t))?`${base} · ausgelassen ${H.fmtShort(sk)}`:base}
 
 /* ---------- Tageslage: Kalender und Wetter (CPT-004) ---------- */
 /* Kalender: Haushalt/Kalender.md schreibt der GitHub-Ablauf „Haushalt Kalender“ (nur freie Stunden 7–21 Uhr, Arbeit Mo–Fr 9–17 eingerechnet).
-   Voll (< 2 Std. frei): eine kurze Putzaufgabe bis 10 Min, nur kurze Routinen, keine Ordnungs- und Zusatzaufgabe.
-   Frei (kein Arbeitstag, ab 8 Std. frei): 30 Min, große Raumblöcke bevorzugt. Sonst normal (Einstellung).
+   Voll (< 2 Std. frei): kurze Putzaufgaben, zusammen bis 10 Min, nur kurze Routinen, keine Ordnungs- und Zusatzaufgabe.
+   Frei (kein Arbeitstag, ab 8 Std. frei): 30 Min, längere Aufgaben bevorzugt. Sonst normal (Einstellung).
    Was an vollen Tagen oder wegen Regen nicht gezeigt wird, zählt nicht als ausgelassen. */
 let CAL=null,WX=null,DAYPICK=false;
 const DAYTYPE={voll:{icon:'⏱️',label:'Voller Tag – kurze Variante'},normal:{icon:'🗓️',label:'Normaler Tag'},frei:{icon:'🌿',label:'Freier Tag – große Aufgaben'}};
@@ -374,28 +388,39 @@ async function loadWx(){const st=H.LS.get('hh.wx',null);if(st&&st.v===2&&st.date
   catch(e){WX=null}}
 
 /* ---------- Vorschlag des Tages ---------- */
-function ranked(kind,cap,o={}){const c=TASKS.filter(t=>t.kind===kind&&!(o.noDry&&isDry(t)));const fit=c.filter(t=>t.min<=cap);const pool=fit.length?fit:c;
-  return pool.map(t=>({t,s:score(t)+(o.big&&t.min>=15?0.15:0)})).sort((a,b)=>b.s-a.s).map(x=>x.t.title)}
-function makePlan(day){const o={noDry:!!(WX&&WX.bad),big:day.type==='frei'};const base={date:todayStr(),type:day.type,wx:o.noDry};
-  if(day.type==='voll')return{...base,budget:10,P:ranked('P',10,o).slice(0,1+NALT),O:[],Z:[]};
-  const B=day.type==='frei'?30:budget();const os=TASKS.filter(t=>t.kind==='O').map(t=>t.min);const minO=os.length?Math.min(...os):0;
-  const p=ranked('P',B-minO,o).slice(0,1+NALT);const pm=(byTitle(p[0])||{min:0}).min;
-  return{...base,budget:B,P:p,O:ranked('O',Math.max(5,B-pm),o).slice(0,1+NALT),Z:ranked('Z',10,o).slice(0,1+NALT)}}
-function planFor(){const st=H.LS.get('hh.plan',null);const fresh=makePlan(dayInfo());fresh.R=shownRoutines(fresh.type).map(t=>t.title);
+/* PLAN[P|O|Z] = heutige Aufgaben. Putzaufgaben sind klein und einzeln: so viele fällige, wie ins Zeitlimit passen (höchstens 4). */
+const KS=['P','O','Z'],MAXP=4;
+const opts=()=>({noDry:!!(WX&&WX.bad),big:PLAN&&PLAN.type==='frei'});
+function ranked(kind,cap,o={}){return TASKS.filter(t=>t.kind===kind&&!isLaundry(t)&&usable(t)&&!(o.noDry&&isDry(t))&&t.min<=cap).map(t=>({t,s:score(t)+(o.big&&t.min>=8?0.15:0)})).sort((a,b)=>b.s-a.s).map(x=>x.t)}
+function fill(kind,cap,max,o){const out=[];let sum=0;const due=ranked(kind,99,o).filter(isDue);
+  for(const t of due)if(out.length<max&&sum+t.min<=cap){out.push(t.title);sum+=t.min}
+  if(!out.length&&due.length)out.push(due.reduce((a,b)=>b.min<a.min?b:a).title); /* alles länger als das Zeitlimit: die kürzeste */
+  return out}
+const mins=l=>l.reduce((s,x)=>s+(byTitle(x)||{min:0}).min,0);
+function makePlan(day){const o={noDry:!!(WX&&WX.bad),big:day.type==='frei'};const base={v:2,date:todayStr(),type:day.type,wx:o.noDry};
+  if(day.type==='voll')return{...base,budget:10,P:fill('P',10,2,o),O:[],Z:[]};
+  const B=day.type==='frei'?30:budget();const os=ranked('O',99,o).filter(isDue).map(t=>t.min);const minO=os.length?Math.min(...os):0;
+  const P=fill('P',Math.max(5,B-minO),MAXP,o);
+  return{...base,budget:B,P,O:fill('O',Math.max(5,B-mins(P)),1,o),Z:fill('Z',10,1,o)}}
+/* Plan aus einer Version vor 0.9: dort stand vorn die Aufgabe, dahinter die Alternativen */
+const upgrade=st=>{if(st&&st.v!==2){st.v=2;for(const k of KS){const l=st[k]||[];st[k]=l.length?[l.find(doneToday)||l[0]]:[]}}return st};
+function planFor(){const st=upgrade(H.LS.get('hh.plan',null));const fresh=makePlan(dayInfo());fresh.R=shownRoutines(fresh.type).map(t=>t.title);
   if(st&&st.date===todayStr()){const same=st.type===fresh.type&&st.budget===fresh.budget&&(st.wx||!fresh.wx); /* wird es nass, fliegt Draußiges auch aus dem Plan von heute früh */
-    for(const k of ['P','O','Z']){const s=(st[k]||[]).filter(x=>byTitle(x));if(s.length&&(same||s.some(doneToday)))fresh[k]=s}
-    fresh.R=[...new Set([...(same?(st.R||[]):(st.R||[]).filter(doneToday)),...fresh.R])]}
+    for(const k of KS){const s=(st[k]||[]).filter(x=>byTitle(x)&&(doneToday(x)||usable(byTitle(x))));if(same||s.some(doneToday))fresh[k]=s}
+    fresh.R=[...new Set([...(same?(st.R||[]):(st.R||[]).filter(doneToday)),...fresh.R])].filter(x=>byTitle(x)&&(doneToday(x)||isLaundry(byTitle(x))||usable(byTitle(x))))}
   H.LS.set('hh.plan',fresh);return fresh}
+/* andere Vorschläge für einen Platz: fällige zuerst */
+const altsFor=(kind,title)=>ranked(kind,Math.max(10,(byTitle(title)||{min:0}).min),opts()).filter(t=>!(PLAN[kind]||[]).includes(t.title)&&!doneToday(t.title)).slice(0,NALT);
 const lastIdx=(f)=>{for(let i=LOG.length-1;i>=0;i--)if(f(LOG[i]))return i;return -1};
 const readySince=()=>{const r=lastIdx(e=>e.kind===READY);return r>=0&&r>lastIdx(e=>e.kind!==SKIP&&e.kind!==READY&&isLaundry(e))?LOG[r].date:null};
-const routinesToday=()=>TASKS.filter(t=>t.kind==='R'&&(isLaundry(t)?(!!readySince()||doneToday(t.title)):(doneToday(t.title)||dueDays(t)==null||dueDays(t)>=t.every)));
+const routinesToday=()=>TASKS.filter(t=>t.kind==='R'&&(isLaundry(t)?(!!readySince()||doneToday(t.title)):(doneToday(t.title)||usable(t)&&isDue(t))));
 /* an vollen Tagen nur kurze Routinen (Katzenklo, Streu) */
 const shownRoutines=(type=PLAN&&PLAN.type)=>routinesToday().filter(t=>type!=='voll'||t.min<=3||isLaundry(t)||doneToday(t.title));
 /* Tageswechsel: Vorschläge von gestern (bzw. vom letzten Öffnen), die nicht erledigt wurden, als „Ausgelassen“ vermerken */
-async function rollover(){const st=H.LS.get('hh.plan',null);if(!st||st.date===todayStr())return;const D=parseDate(st.date);
+async function rollover(){const st=H.LS.get('hh.plan',null);if(!st||st.date===todayStr())return;const D=parseDate(st.date);const old=st.v!==2;
   if(!D||D>=H.today()){H.LS.set('hh.plan',null);return}
   const did=x=>LOG.some(e=>e.title===x&&e.kind!==SKIP&&+e.date===+D);const skip=[];
-  for(const k of ['P','O','Z']){const l=(st[k]||[]).filter(byTitle);if(l.length&&!l.some(did))skip.push(l[0])}
+  for(const k of KS){const l=(st[k]||[]).filter(byTitle);if(old){if(l.length&&!l.some(did))skip.push(l[0])}else skip.push(...l.filter(x=>!did(x)))}
   for(const x of (st.R||[]))if(byTitle(x)&&!isLaundry(byTitle(x))&&!did(x))skip.push(x); /* Wäsche bleibt liegen, bis sie zusammengelegt ist */
   const rows=[...new Set(skip)].filter(x=>!LOG.some(e=>e.title===x&&e.kind===SKIP&&+e.date===+D));
   if(rows.length){await retry(()=>H.mutate(F.log,doc=>{if(!doc.lines.length){doc.lines=logHead();doc.eol='\n'}let tb=H.findTable(doc.lines,/^## Einträge/);
@@ -405,26 +430,27 @@ async function rollover(){const st=H.LS.get('hh.plan',null);if(!st||st.date===to
   H.LS.set('hh.plan',null)}
 
 /* ---------- Anzeige ---------- */
-const CHECK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const fbKey=t=>'hh.fb.'+todayStr()+'.'+t;
-function slotHtml(k){const list=PLAN[k.id]||[];if(!list.length)return '';
-  const done=list.find(doneToday);const cur=byTitle(done||list[0]);if(!cur)return '';
-  const alts=done?[]:list.slice(1).map(byTitle).filter(Boolean);const d=daysSince(cur);const overdue=d!=null&&d>cur.every*1.5;
-  const fb=H.LS.get(fbKey(cur.title),null);
-  return `<section class="h-card card slot${done?' done':''}" data-k="${k.id}" aria-label="${k.name}">
-    <div class="k"><i aria-hidden="true">${k.icon}</i>${k.name}${k.opt?'<span class="tag">wenn Zeit ist</span>':''}<em>${cur.min} Min</em></div>
-    <h2>${esc(cur.title)}</h2>${cur.inc?`<p class="inc">${esc(cur.inc)}</p>`:''}
-    <div class="m"><span>${esc(cur.area)}</span><span class="${overdue?'due':''}">${since(cur)}</span><span>alle ${cur.every} Tage</span></div>
-    <div class="acts"><button class="h-btn" data-do="done" data-t="${esc(cur.title)}">${CHECK}Erledigt</button></div>
-    ${done?'':`<details class="more"><summary>Passt heute nicht?${alts.length?` ${alts.length} andere Vorschläge`:''}</summary>${alts.map((a,i)=>`<button class="alt" data-do="swap" data-i="${i+1}"><b>${esc(a.title)}</b> <small>· ${a.min} Min · ${since(a)}</small></button>`).join('')}<button class="never" data-do="never" data-t="${esc(cur.title)}">„${esc(cur.title)}“ nie mehr vorschlagen</button></details>`}
-    <div class="ok"><div class="line">${CHECK}Erledigt – schön!<button data-do="undo" data-t="${esc(cur.title)}">Doch nicht</button></div>
-      <div class="fb"><p>Wie lange hat es gedauert?</p><div class="h-seg" role="group" aria-label="Dauer">${['schneller','passt','länger'].map(v=>`<button type="button" data-do="fb" data-v="${v}" data-t="${esc(cur.title)}" aria-pressed="${fb===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div></div>
-  </section>`}
+const fbHtml=t=>{const fb=H.LS.get(fbKey(t.title),null);return `<p>Wie lange hat es gedauert?</p><div class="h-seg" role="group" aria-label="Dauer">${['schneller','passt','länger'].map(v=>`<button type="button" data-do="fb" data-v="${v}" data-t="${esc(t.title)}" aria-pressed="${fb===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div>`};
+/* Häufigkeit wählen – beim ersten Mal direkt an der Aufgabe, sonst im Aufgaben-Dialog */
+const freqHtml=t=>`<div class="chips" role="group" aria-label="Wie oft?">${FREQ.map(([n,l])=>`<button type="button" data-do="freq" data-v="${n}" data-t="${esc(t.title)}" aria-pressed="${!t.need&&!t.ask&&t.every===n}">${l}</button>`).join('')}<button type="button" data-do="freq" data-v="need" data-t="${esc(t.title)}" aria-pressed="${t.need}">Nur bei Bedarf</button>${t.ask?`<button type="button" data-do="sheet" data-t="${esc(t.title)}">Anders …</button>`:''}</div>`;
+const askHtml=t=>t.ask?`<div class="sub"><p>Das ist zum ersten Mal dran. Wie oft soll es kommen?</p>${freqHtml(t)}</div>`:'';
+const moreBtn=t=>`<button class="x" data-do="sheet" data-t="${esc(t.title)}" aria-label="${esc(t.title)}: verschieben oder ändern">⋯</button>`;
+function rowHtml(t){const d=doneToday(t.title);const n=daysSince(t);const P=t.kind!=='R';
+  return `<li class="${d?'d':''}"><button class="c" data-do="${d?'undo':'done'}" data-t="${esc(t.title)}" aria-label="${esc(t.title)} ${d?'nicht erledigt':'erledigt'}"><i></i></button><span class="t">${esc(t.title)}${t.inc?`<small>${esc(t.inc)}</small>`:''}${P?`<small class="${n!=null&&n>t.every*1.5?'due':''}">${since(t)} · ${freqText(t)}</small>`:''}</span><span class="mn">${t.min} Min</span>${d||isLaundry(t)?'':moreBtn(t)}${d?(P?`<div class="sub">${fbHtml(t)}</div>`:''):askHtml(t)}</li>`}
+function slotHtml(k){const list=(PLAN[k.id]||[]).map(byTitle).filter(Boolean);
+  if(!list.length)return k.id==='P'&&PLAN.type!=='voll'?`<section class="h-card card" aria-label="${k.name}"><div class="k"><i aria-hidden="true">${k.icon}</i>Putzen heute</div><p class="none">Heute steht keine Putzaufgabe mehr an.</p></section>`:'';
+  const left=list.filter(t=>!doneToday(t.title)).reduce((s,t)=>s+t.min,0);
+  return `<section class="h-card card" data-k="${k.id}" aria-label="${k.name}"><div class="k"><i aria-hidden="true">${k.icon}</i>${k.id==='P'?'Putzen heute':k.name}${k.opt?'<span class="tag">wenn Zeit ist</span>':''}<em>${left?`noch ${left} Min`:'erledigt'}</em></div><ul class="rt">${list.map(rowHtml).join('')}</ul></section>`}
+function needHtml(){const l=TASKS.filter(t=>t.need&&inTime(t)&&!doneToday(t.title)&&!isLaundry(t));if(!l.length)return '';
+  return `<section class="h-card card" aria-label="Bei Bedarf"><details class="more need" style="margin:0"${NEEDOPEN?' open':''}><summary>Bei Bedarf: ${l.length} ${l.length===1?'Aufgabe':'Aufgaben'}</summary><ul class="rt">${l.map(t=>`<li><span class="t">${esc(t.title)}<small>${since(t)}</small></span>${REM.some(r=>r.title===t.title)?'<span class="mn">eingeplant</span>':`<button class="plan" data-do="need" data-t="${esc(t.title)}">Einplanen</button>`}${moreBtn(t)}</li>`).join('')}</ul></details></section>`}
+let NEEDOPEN=false;
+$('main').addEventListener('toggle',e=>{if(e.target.classList.contains('need'))NEEDOPEN=e.target.open},true);
 function routinesHtml(){const due=shownRoutines();const all=TASKS.filter(t=>t.kind==='R');if(!all.length)return '';
   const left=due.filter(t=>!doneToday(t.title));const mins=left.reduce((s,t)=>s+t.min,0);const paused=routinesToday().filter(t=>!due.includes(t));
-  const next=all.filter(t=>!routinesToday().includes(t)).map(t=>({t,in:t.every-dueDays(t)})).sort((a,b)=>a.in-b.in);
+  const next=all.filter(t=>!routinesToday().includes(t)).filter(t=>!t.need&&(!t.warm||WARM())&&!isLaundry(t)).map(t=>({t,in:waiting(t)?-ago(moved(t)):t.we?Math.max(t.every-dueDays(t),(6-H.today().getDay()+7)%7):t.every-dueDays(t)})).sort((a,b)=>a.in-b.in);
   return `<section class="h-card card" aria-label="Routinen"><div class="k"><i aria-hidden="true">🔁</i>Routinen heute<em>${left.length?`noch ${mins} Min`:'alles erledigt'}</em></div>
-    ${due.length?`<ul class="rt">${due.map(t=>{const d=doneToday(t.title);return `<li class="${d?'d':''}"><button class="c" data-do="${d?'undo':'done'}" data-t="${esc(t.title)}" aria-label="${esc(t.title)} ${d?'nicht erledigt':'erledigt'}"><i></i></button><span class="t">${esc(t.title)}${t.inc?`<small>${esc(t.inc)}</small>`:''}</span><span class="mn">${t.min} Min</span>${d||isLaundry(t)?'':`<button class="x" data-do="never" data-t="${esc(t.title)}" aria-label="${esc(t.title)} nicht mehr vorschlagen">×</button>`}</li>`}).join('')}</ul>`:'<p class="none">Heute ist keine Routine fällig.</p>'}
+    ${due.length?`<ul class="rt">${due.map(rowHtml).join('')}</ul>`:'<p class="none">Heute ist keine Routine fällig.</p>'}
     ${TASKS.some(isLaundry)?(readySince()?`<p class="later">🧺 Wäsche wartet seit ${+readySince()===+H.today()?'heute':H.fmtShort(readySince())} aufs Zusammenlegen.</p>`:`<button class="h-btn h-btn--quiet h-btn--block" data-do="laundry" style="margin-top:10px">🧺 Wäsche liegt zum Zusammenlegen bereit</button>`):''}
     ${paused.length?`<p class="later">Heute ausgesetzt (voller Tag), kommt am nächsten ruhigeren Tag: ${paused.map(t=>esc(t.title)).join(' · ')}</p>`:''}
     ${next.length?`<p class="later">Als Nächstes: ${next.slice(0,3).map(x=>`${esc(x.t.title)} ${x.in<=1?'morgen':'in '+x.in+' Tagen'}`).join(' · ')}</p>`:''}
@@ -442,7 +468,7 @@ function weekHtml(){const T=H.today();const mon=H.addDays(T,-((T.getDay()+6)%7))
   for(let i=0;i<7;i++){const d=H.addDays(mon,i);const es=LOG.filter(e=>+e.date===+d);
     const did=es.filter(e=>e.kind!==SKIP&&e.kind!==READY&&PO(byTitle(e.title)));const sk=es.filter(e=>e.kind===SKIP&&PO(byTitle(e.title)));
     did.filter(e=>byTitle(e.title).kind==='P').forEach(e=>done.add(e.title));
-    let c='';if(d>T)c='fut';else if(+d===+T){const pl=['P','O'].map(k=>(PLAN[k]||[]).find(doneToday)||(PLAN[k]||[])[0]).filter(Boolean);c=pl.length&&pl.every(doneToday)?'ok':did.length?'part':''}
+    let c='';if(d>T)c='fut';else if(+d===+T){const pl=[...PLAN.P,...PLAN.O];c=pl.length&&pl.every(doneToday)?'ok':did.length?'part':''}
     else c=did.length&&!sk.length?'ok':did.length?'part':sk.length?'miss':'';
     if(d<T&&c||+d===+T&&c==='ok'){seen++;if(c==='ok')ok++} /* heute zählt erst, wenn geschafft */
     dots.push(`<span class="${c}${+d===+T?' today':''}"><i></i>${['Mo','Di','Mi','Do','Fr','Sa','So'][i]}</span>`)}
@@ -457,12 +483,11 @@ function extraHtml(){const ex=LOG.filter(e=>+e.date===+H.today()&&e.kind!==SKIP&
     ${ex.length?`<ul class="ex">${ex.map(e=>`<li><span>${esc(e.title)} <small>· ${byTitle(e.title)?'aus der Liste – zählt als erledigt':'frei eingetragen'}</small></span><button data-do="undo" data-t="${esc(e.title)}" aria-label="${esc(e.title)} entfernen">×</button></li>`).join('')}</ul>`:''}
   </section>`}
 /* steht schon als Karte oder Routine auf dem Bildschirm? */
-function isPlanned(title){if(shownRoutines().some(t=>t.title===title))return true;for(const k of ['P','O','Z'])if((PLAN[k]||[]).includes(title)&&((PLAN[k]||[]).find(doneToday)||PLAN[k][0])===title)return true;return false}
+function isPlanned(title){if(shownRoutines().some(t=>t.title===title))return true;return KS.some(k=>(PLAN[k]||[]).includes(title))}
 
 function render(){const main=$('main');const d=H.today();if(!PLAN){main.innerHTML='<p class="empty">Lädt …</p>';return}
   const keep=['ext','remt','remd'].map(i=>[i,$(i)?$(i).value:'']);const foc=document.activeElement&&document.activeElement.id;
-  const cur=k=>{const l=PLAN[k]||[];return byTitle(l.find(doneToday)||l[0])};
-  const planned=['P','O'].map(cur).filter(Boolean);const doneN=planned.filter(t=>doneToday(t.title)).length;
+  const planned=[...PLAN.P,...PLAN.O].map(byTitle).filter(Boolean);const doneN=planned.filter(t=>doneToday(t.title)).length;
   const rt=shownRoutines();const rtLeft=rt.filter(t=>!doneToday(t.title)).length;
   const total=planned.reduce((s,t)=>s+t.min,0)+rt.reduce((s,t)=>s+t.min,0);
   let html=`<div class="day"><b>${DAYS[d.getDay()]}</b><span>${H.fmtShort(d)} · ca. ${total} Min</span></div>`;
@@ -470,38 +495,81 @@ function render(){const main=$('main');const d=H.today();if(!PLAN){main.innerHTM
   html+=`<div class="ctx"><button class="chip" data-do="day" aria-expanded="${DAYPICK}">${dt.icon} ${dt.label} <small>· ${esc(di.type===PLAN.type?di.why:'Plan von heute früh')}</small></button>${WX&&WX.text?`<span class="chip">${WX.icon} ${esc(WX.text)}</span>`:''}</div>`;
   if(OFFLINE)html+=`<div class="offline">📴 Ohne Netz – letzter Stand von ${new Date(OFFLINE).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})}. Abgehaktes wird nachgetragen, sobald wieder Netz da ist.</div>`;
   if(DAYPICK)html+=`<div class="h-seg daypick" role="group" aria-label="Heute">${[['voll','Wenig Zeit'],['normal','Normal'],['frei','Viel Zeit'],['auto','Automatisch']].map(([v,l])=>`<button type="button" data-do="setday" data-v="${v}" aria-pressed="${v==='auto'?di.auto:(!di.auto&&di.type===v)}">${l}</button>`).join('')}</div>`;
-  if(planned.length&&doneN===planned.length&&!rtLeft)html+=`<div class="h-card fin"><b>Für heute geschafft 🎉</b><p>Mehr muss nicht. Die Zusatzaufgabe ist freiwillig.</p></div>`;
-  html+=routinesHtml()+slotHtml(KIND.P)+slotHtml(KIND.O)+slotHtml(KIND.Z)+remHtml()+extraHtml()+weekHtml();
+  if(planned.length+rt.length&&doneN===planned.length&&!rtLeft)html+=`<div class="h-card fin"><b>Für heute geschafft 🎉</b><p>Mehr muss nicht. Die Zusatzaufgabe ist freiwillig.</p></div>`;
+  html+=routinesHtml()+slotHtml(KIND.P)+slotHtml(KIND.O)+slotHtml(KIND.Z)+remHtml()+needHtml()+extraHtml()+weekHtml();
   if(WX)html+=`<p class="foot">Wetterdaten: Open-Meteo.com</p>`;
   html+=`<p class="foot">Was du auslässt, wird nicht nachgeholt – es kommt beim nächsten regulären Termin wieder.</p>`;
   const sy=main.scrollTop;main.innerHTML=html;main.scrollTop=sy;
   $('sub').textContent=`${doneN}/${planned.length} Aufgaben · ${rt.length-rtLeft}/${rt.length} Routinen`;
   for(const [i,v] of keep)if($(i)&&v)$(i).value=v;if(foc&&$(foc))$(foc).focus()}
 
-$('main').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||busy)return;const sec=b.closest('.slot');const k=sec&&sec.dataset.k;
+$('main').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||busy)return;
   const act=b.dataset.do,title=b.dataset.t;
   if(act==='laundry'){busy=true;try{const step=await addLog(READY,READY_T);LOG.push({date:H.today(),kind:READY,title:READY_T,who:NAME[ME]});
       const l=TASKS.find(isLaundry);if(l&&PLAN.R&&!PLAN.R.includes(l.title)){PLAN.R.push(l.title);H.LS.set('hh.plan',PLAN)}render();toast('Zusammenlegen ist eingeplant',step)}
     catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}return}
   if(act==='day'){DAYPICK=!DAYPICK;render();return}
   if(act==='setday'){const v=b.dataset.v;H.LS.set('hh.day',v==='auto'?null:{date:todayStr(),v});DAYPICK=false;PLAN=planFor();render();return}
-  if(act==='swap'){const l=PLAN[k];const i=+b.dataset.i;[l[0],l[i]]=[l[i],l[0]];H.LS.set('hh.plan',PLAN);render();return}
+  if(act==='sheet'){openSheet(title);return}
+  if(act==='freq'){await setFreq(title,b.dataset.v);return}
+  if(act==='need'){if(offlineBlock())return;busy=true;try{const step=await addRem(title,H.today());REM.push({date:H.today(),title,who:NAME[ME]});render();toast(`${title} steht jetzt oben bei den Erinnerungen`,step)}catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}return}
   if(act==='done'){await markDone(title,b);return}
   if(act==='undo'){await unmark(title);return}
   if(act==='fb'){await feedback(title,b.dataset.v);return}
   if(act==='rdone'){await remDone(title);return}
   if(act==='rdel'){await remDelete(title);return}
   if(act==='never'){await never(title)}});
+/* ---------- Aufgaben-Dialog: verschieben, tauschen, Häufigkeit und Zeitraum ---------- */
+const reloadList=async()=>{TASKS=withLaundry(parseList(await H.readDoc(F.list)).filter(t=>!isRetired(t.title)))};
+/* Plan merken, damit „Rückgängig“ genau den Stand von vorher zeigt */
+function snapPlan(){const was=JSON.stringify(PLAN);return()=>{PLAN=JSON.parse(was);H.LS.set('hh.plan',PLAN);PLAN=planFor()}}
+function dropPlan(title){for(const k of [...KS,'R'])if(PLAN[k])PLAN[k]=PLAN[k].filter(x=>x!==title);H.LS.set('hh.plan',PLAN)}
+/* Zeile der Aufgabenliste ändern; fehlt die Spalte „Wann“, wird sie ergänzt */
+async function editRow(t,vals,message){return retry(()=>H.mutate(F.list,doc=>{let tb=H.findTable(doc.lines,KIND[t.kind].sec);if(!tb)return false;let c=colMap(doc,tb);
+  if(vals.when!==undefined&&c.when<0){if(!vals.when)delete vals.when;else{const at=c.active>=0?c.active:H.splitRow(doc.lines[tb.head]).length;const add=(i,v)=>{const x=H.splitRow(doc.lines[i]);x.splice(at,0,v);doc.lines[i]=i===tb.sep?'|'+x.map(()=>'---').join('|')+'|':H.makeRow(x)};
+      add(tb.head,'Wann');add(tb.sep,'---');for(const r of tb.rows)add(r.idx,'');tb=H.findTable(doc.lines,KIND[t.kind].sec);c=colMap(doc,tb)}}
+  const r=tb.rows.find(r=>(r.cells[c.title]||'').trim()===t.title);if(!r)return false;const cells=[...r.cells];
+  for(const [k,v] of Object.entries(vals))if(c[k]>=0)cells[c[k]]=String(v);doc.lines[r.idx]=H.makeRow(cells)},{message}))}
+async function change(t,vals,patch,msg){if(busy||offlineBlock())return;busy=true;const back=snapPlan();
+  try{const step=await editRow(t,vals,`Haushalt: ${t.title} ${msg} (${NAME[ME]})`);Object.assign(t,patch);
+    if(!usable(t)&&!doneToday(t.title))dropPlan(t.title);
+    const er=EDIT&&EDIT.rows.find(r=>r.title===t.title);if(er){Object.assign(er,{every:t.every,ask:t.ask,when:whenText(t)});delete er.new_every;renderEdit()}
+    saveCache();render();if(!$('sheet').hidden)openSheet(t.title);
+    toast(`${t.title}: ${freqText(t)}`,step?async()=>{await H.undo(step,`Haushalt: ${t.title} Änderung rückgängig (${NAME[ME]})`);await reloadList();back();$('sheet').hidden=true;if(EDIT)openEdit()}:null)}
+  catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
+async function setFreq(title,v){const t=byTitle(title);if(!t)return;const need=v==='need';const every=need?t.every:Math.max(1,Math.min(365,parseInt(v,10)||0));
+  const patch={need,every,ask:false};await change(t,{every,when:whenText({...t,need})},patch,need?'nur bei Bedarf':`alle ${every} Tage`)}
+async function setWhen(title,v){const t=byTitle(title);if(!t)return;const patch={we:v==='we',warm:v==='warm'};await change(t,{when:whenText({...t,...patch})},patch,v==='we'?'nur am Wochenende':v==='warm'?'nur April bis Oktober':'das ganze Jahr')}
+async function postpone(title,n){const t=byTitle(title);if(!t||busy||offlineBlock())return;busy=true;const until=H.addDays(H.today(),n);const back=snapPlan();
+  try{const step=await addLogNet('Verschoben auf '+H.fmt(until),title);SNZ[title]={on:todayStr(),until:H.fmt(until)};dropPlan(title);saveCache();$('sheet').hidden=true;render();
+    toast(`${title} kommt am ${H.WD[until.getDay()]} ${H.fmtShort(until)} wieder`,async()=>{await H.undo(step,`Haushalt: ${title} doch nicht verschoben (${NAME[ME]})`);await reloadLog();back()})}
+  catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
+function openSheet(title){const t=byTitle(title);if(!t)return;const k=KS.find(k=>(PLAN[k]||[]).includes(title));const today=!!k||(PLAN.R||[]).includes(title);const alts=k?altsFor(k,title):[];const T='data-t="'+esc(title)+'"';
+  $('sh-h').textContent=title;
+  $('sh-body').innerHTML=`<p style="text-align:center">${t.min} Min · ${freqText(t)}</p>
+    ${today?`<h3>Heute passt es nicht</h3><div class="chips">${[[1,'Morgen'],[3,'In 3 Tagen'],[7,'In 1 Woche']].map(([n,l])=>`<button type="button" data-do="later" data-v="${n}" ${T}>${l}</button>`).join('')}</div>`:''}
+    ${alts.length?`<h3>Stattdessen heute</h3>${alts.map(a=>`<button type="button" class="alt" data-do="swap" data-k="${k}" data-n="${esc(a.title)}" ${T}><b>${esc(a.title)}</b> <small>· ${a.min} Min · ${since(a)}</small></button>`).join('')}`:''}
+    <h3>Wie oft?</h3>${freqHtml({...t,ask:false,every:t.ask?0:t.every})}
+    <div class="row"><label for="sh-n">Alle</label><input class="h-input" id="sh-n" type="number" inputmode="numeric" min="1" max="365" value="${t.need||t.ask?'':t.every}"><span>Tage</span><button type="button" class="h-btn h-btn--quiet" data-do="own" ${T}>Übernehmen</button></div>
+    <h3>Wann?</h3><div class="chips">${[['','Egal'],['we','Nur am Wochenende'],['warm','Nur April bis Oktober']].map(([v,l])=>`<button type="button" data-do="when" data-v="${v}" ${T} aria-pressed="${v==='we'?t.we&&!t.warm:v==='warm'?t.warm:!t.we&&!t.warm}">${l}</button>`).join('')}</div>
+    <button type="button" class="never" data-do="never" ${T}>Nie mehr vorschlagen</button>`;
+  $('sheet').hidden=false}
+$('sh-x').addEventListener('click',()=>$('sheet').hidden=true);
+$('sheet').addEventListener('click',async e=>{if(e.target===$('sheet')){$('sheet').hidden=true;return}const b=e.target.closest('[data-do]');if(!b||busy)return;const {do:act,t:title,v}=b.dataset;
+  if(act==='later')return postpone(title,+v);
+  if(act==='swap'){const l=PLAN[b.dataset.k];const i=l.indexOf(title);if(i>=0)l[i]=b.dataset.n;H.LS.set('hh.plan',PLAN);$('sheet').hidden=true;render();return}
+  if(act==='freq')return setFreq(title,v);
+  if(act==='own'){const n=parseInt($('sh-n').value,10);if(!(n>0)){$('sh-n').focus();return}return setFreq(title,n)}
+  if(act==='when')return setWhen(title,v);
+  if(act==='never'){await never(title);if(!byTitle(title)){$('sheet').hidden=true;if(EDIT)openEdit()}}});
 /* Aufgabe dauerhaft ausblenden: setzt „Aktiv“ in der Aufgabenliste auf „nein“ */
 async function never(title){const t=byTitle(title);if(!t)return;if(offlineBlock())return;
   if(!confirm(`„${title}“ nicht mehr vorschlagen?\n\nDie Aufgabe bleibt in der Aufgabenliste mit „Aktiv: nein“ und lässt sich dort wieder einschalten.`))return;
-  busy=true;try{const step=await retry(()=>H.mutate(F.list,doc=>{const tb=H.findTable(doc.lines,KIND[t.kind].sec);if(!tb)return false;const c=colMap(doc,tb);
+  busy=true;const back=snapPlan();try{const step=await retry(()=>H.mutate(F.list,doc=>{const tb=H.findTable(doc.lines,KIND[t.kind].sec);if(!tb)return false;const c=colMap(doc,tb);
       const r=tb.rows.find(r=>(r.cells[c.title]||'').trim()===title);if(!r)return false;const cells=[...r.cells];
       if(c.active>=0)cells[c.active]='nein';else return false;doc.lines[r.idx]=H.makeRow(cells)},{message:`Haushalt: ${title} nicht mehr vorschlagen (${NAME[ME]})`}));
-    TASKS=TASKS.filter(x=>x!==t);for(const k of ['P','O','Z'])if(PLAN[k])PLAN[k]=PLAN[k].filter(x=>x!==title);
-    if(PLAN.R)PLAN.R=PLAN.R.filter(x=>x!==title);H.LS.set('hh.plan',PLAN);
-    for(const k of ['P','O','Z'])if(PLAN[k]&&PLAN[k].length<2){const more=ranked(k,99).filter(x=>!PLAN[k].includes(x));PLAN[k]=PLAN[k].concat(more).slice(0,1+NALT)}
-    render();toast(`„${title}“ kommt nicht mehr`,async()=>{await H.undo(step,`Haushalt: ${title} wieder aktiv (${NAME[ME]})`);TASKS=parseList(await H.readDoc(F.list));H.LS.set('hh.plan',null);PLAN=planFor()})}
+    TASKS=TASKS.filter(x=>x!==t);dropPlan(title);
+    render();toast(`„${title}“ kommt nicht mehr`,async()=>{await H.undo(step,`Haushalt: ${title} wieder aktiv (${NAME[ME]})`);await reloadList();back()})}
   catch(err){if(!authFail(err))toast(errText(err))}finally{busy=false}}
 $('main').addEventListener('click',e=>{const b=e.target.closest('#remw button');if(!b)return;H.LS.set('hh.remw',b.dataset.v);render();if(b.dataset.v==='d'&&$('remd'))$('remd').focus()});
 async function remDone(title){const r=REM.find(x=>x.title===title);if(!r)return;if(offlineBlock())return;busy=true;
@@ -562,24 +630,25 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 let EDIT=null;
 function listAll(doc){const out=[];for(const k of KINDS){const t=H.findTable(doc.lines,k.sec);if(!t)continue;const c=colMap(doc,t);
   for(const r of t.rows){const v=i=>i>=0?(r.cells[i]||'').trim():'';const title=v(c.title);if(!title||isRetired(title))continue;
-    out.push({kind:k.id,title,inc:v(c.inc),area:v(c.area),min:parseInt(v(c.min),10)||10,every:parseInt(v(c.every),10)||7,active:!/^nein$/i.test(v(c.active))})}}
+    out.push({kind:k.id,title,inc:v(c.inc),area:v(c.area),min:parseInt(v(c.min),10)||10,...rhythm(v(c.every)),when:v(c.when),active:!/^nein$/i.test(v(c.active))})}}
   return out}
 async function openEdit(){if(offlineBlock())return;$('menu').hidden=true;$('edit').hidden=false;$('ed-save').disabled=true;$('ed-body').innerHTML='<p class="empty">Lädt …</p>';
   try{const doc=await H.readDoc(F.list);EDIT={rows:listAll(doc)};renderEdit()}catch(e){if(!authFail(e))$('ed-body').innerHTML=`<p class="empty">${esc(errText(e))}</p>`}}
 function renderEdit(){const areas=[...new Set(EDIT.rows.map(r=>r.area).filter(Boolean))];let h='';
   for(const k of KINDS){const rows=EDIT.rows.filter(r=>r.kind===k.id);if(!rows.length)continue;
     h+=`<h3>${k.icon} ${k.name==='Routine'?'Routinen':k.name.replace('aufgabe','aufgaben')}</h3><div class="eh"><span>Aufgabe</span><span>Min</span><span>Alle … Tage</span><span>Aktiv</span></div>`;
-    h+=rows.map(r=>{const i=EDIT.rows.indexOf(r);return `<div class="er${r.active?'':' off'}" data-i="${i}"><b>${esc(r.title)}<small>${esc(r.area)}${r.inc?' · '+esc(r.inc):''}</small></b>
+    h+=rows.map(r=>{const i=EDIT.rows.indexOf(r);return `<div class="er${r.active?'':' off'}" data-i="${i}"><b>${r.active&&byTitle(r.title)?`<button type="button" data-open="${esc(r.title)}">${esc(r.title)}</button>`:esc(r.title)}<small>${esc(r.area)}${r.when?' · '+esc(r.when):''}${r.inc?' · '+esc(r.inc):''}</small></b>
       <input type="number" inputmode="numeric" min="1" max="60" value="${r.min}" data-f="min" aria-label="Minuten ${esc(r.title)}">
-      <input type="number" inputmode="numeric" min="1" max="365" value="${r.every}" data-f="every" aria-label="Rhythmus ${esc(r.title)}">
+      <input type="number" inputmode="numeric" min="1" max="365" value="${r.ask?'':r.every}" placeholder="?" data-f="every" aria-label="Rhythmus ${esc(r.title)}">
       <input type="checkbox" ${r.active?'checked':''} data-f="active" aria-label="${esc(r.title)} aktiv"></div>`}).join('')}
   h+=`<h3>➕ Neue Aufgabe</h3><div class="en"><select class="h-input" id="en-k">${KINDS.map(k=>`<option value="${k.id}">${k.name}</option>`).join('')}</select>
     <input class="h-input" id="en-t" placeholder="Name, z. B. Gardinen waschen" maxlength="100">
     <input class="h-input" id="en-a" list="en-al" placeholder="Bereich, z. B. OG"><datalist id="en-al">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
-    <div class="two"><input class="h-input" id="en-m" type="number" inputmode="numeric" min="1" max="60" placeholder="Minuten"><input class="h-input" id="en-e" type="number" inputmode="numeric" min="1" max="365" placeholder="alle … Tage"></div></div>`;
+    <div class="two"><input class="h-input" id="en-m" type="number" inputmode="numeric" min="1" max="60" placeholder="Minuten"><input class="h-input" id="en-e" type="number" inputmode="numeric" min="1" max="365" placeholder="alle … Tage"></div><p class="lbl">Ohne Angabe bei „alle … Tage“ fragt die App, wenn die Aufgabe zum ersten Mal dran ist.</p></div>`;
   $('ed-body').innerHTML=h}
 $('mn-edit').addEventListener('click',openEdit);
 $('ed-x').addEventListener('click',()=>{$('edit').hidden=true;EDIT=null});
+$('ed-body').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openSheet(b.dataset.open)});
 $('ed-body').addEventListener('input',e=>{const el=e.target;const row=el.closest('.er');
   if(row){const r=EDIT.rows[+row.dataset.i];const f=el.dataset.f;const v=f==='active'?el.checked:Math.max(1,Math.min(f==='min'?60:365,parseInt(el.value,10)||0));
     if(f==='active'||el.value!==''){r['new_'+f]=v}row.classList.toggle('chg',['min','every','active'].some(k=>r['new_'+k]!==undefined&&r['new_'+k]!==r[k]));row.classList.toggle('off',!(r.new_active??r.active))}
@@ -587,7 +656,7 @@ $('ed-body').addEventListener('input',e=>{const el=e.target;const row=el.closest
 $('ed-save').addEventListener('click',async()=>{if(!EDIT||busy)return;const ch=EDIT.rows.filter(r=>['min','every','active'].some(k=>r['new_'+k]!==undefined&&r['new_'+k]!==r[k]));
   const nt=$('en-t').value.replace(/\s+/g,' ').trim();let nu=null;
   if(nt){if(EDIT.rows.some(r=>r.title.toLowerCase()===nt.toLowerCase())||TASKS.some(t=>t.title.toLowerCase()===nt.toLowerCase())){toast('Diese Aufgabe gibt es schon.');return}
-    nu={kind:$('en-k').value,title:nt,area:$('en-a').value.trim(),min:Math.max(1,Math.min(60,parseInt($('en-m').value,10)||10)),every:Math.max(1,Math.min(365,parseInt($('en-e').value,10)||14))}}
+    nu={kind:$('en-k').value,title:nt,area:$('en-a').value.trim(),min:Math.max(1,Math.min(60,parseInt($('en-m').value,10)||10)),every:parseInt($('en-e').value,10)>0?Math.min(365,parseInt($('en-e').value,10)):'?'}}
   if(!ch.length&&!nu)return;busy=true;$('ed-save').disabled=true;$('ed-save').textContent='Speichert …';
   try{const step=await retry(()=>H.mutate(F.list,doc=>{let n=0;
       for(const r of ch){const tb=H.findTable(doc.lines,KIND[r.kind].sec);if(!tb)continue;const c=colMap(doc,tb);const row=tb.rows.find(x=>(x.cells[c.title]||'').trim()===r.title);if(!row)continue;
