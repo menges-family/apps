@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="../shared/logos/planer-180.png">
 <link rel="icon" href="../shared/logos/planer.svg" type="image/svg+xml">
 <title>HaTo Planer</title>
+<script>try{const m=JSON.parse(localStorage.getItem("hato.mode"));if(m)document.documentElement.style.colorScheme=m}catch(e){}</script>
 <link rel="stylesheet" href="../shared/hato.css">
 <link rel="stylesheet" href="planer.css">
 </head>
@@ -23,7 +24,8 @@
   <img class="h-logo" src="../shared/logos/planer.svg" alt="">
   <div class="h-title"><h1>HaTo Planer</h1><p id="sub"></p></div>
   <button class="h-icon" id="btn-snow" aria-label="Schnee" aria-pressed="true">❄</button>
-  <button class="h-icon" data-act="reload" aria-label="Neu laden" title="Neu laden">↻</button>
+  <button class="h-icon" id="btn-mode" data-act="mode"></button>
+  <button class="h-icon only-l" data-act="reload" aria-label="Neu laden" title="Neu laden">↻</button>
   <button class="h-pill" id="me" data-act="settings">Wer?</button>
 </header>
 <nav class="h-tabs" role="tablist" aria-label="Ansichten">

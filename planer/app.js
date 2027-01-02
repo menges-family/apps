@@ -121,23 +121,34 @@ $('mic').addEventListener('click',()=>{if(rec)return rec.stop();const no=()=>{$(
 
 /* ---------- Aufgabe bearbeiten ---------- */
 function sheet(id){const t=T(id);if(!t)return $('sheet').close();U.open=id;const m=mon(today()),w=weekOf(t),ws=[...Array(14)].map((_,i)=>plus(m,i*7));if(w&&!ws.includes(w))ws.unshift(w);
-  const urls=(t.notes.match(/https:\/\/[^\s<>"']+/g)||[]),seg=(k,l)=>`<div class="segs" role="group">${l.map(([v,n,c])=>`<button type="button" class="${c||''}" data-act="fs" data-k="${k}" data-v="${v}" aria-pressed="${String(t[k])===String(v)}">${n}</button>`).join('')}</div>`;
+  const urls=(t.notes.match(/https:\/\/[^\s<>"']+/g)||[]),seg=(k,l)=>`<div class="segs ${l.length===4?'q4':''}" role="group">${l.map(([v,n,c])=>`<button type="button" class="${c||''}" data-act="fs" data-k="${k}" data-v="${v}" aria-pressed="${String(t[k])===String(v)}">${n}</button>`).join('')}</div>`;
   const pick=open().filter(x=>x.id!==id&&!x.meeting).sort((a,b)=>(b.project===t.project)-(a.project===t.project)||a.title.localeCompare(b.title,'de'));
-  swap($('sheet'),`<div class="sh"><div class="hx"><button class="btn" data-act="done2">${isDone(t)?'Wieder öffnen':'Abhaken'}</button><button class="btn p" data-act="close">Fertig</button></div>
-  <input class="f" id="f-title" aria-label="Titel" data-f="title" maxlength="250" value="${esc(t.title)}">
-  <div><span class="lb">Wer</span>${seg('who',WHO.map(x=>[x,wn(x),wc(x)]))}</div>
-  <div><span class="lb">Wann</span><div class="segs" style="margin-bottom:10px">${[['Heute',today()],['Morgen',plus(today(),1)]].map(([n,d])=>`<button type="button" data-act="fd" data-v="${d}" aria-pressed="${t.due===d}">${n}</button>`).join('')}<button type="button" data-act="fw" data-v="${plus(m,7)}" aria-pressed="${!t.due&&w===plus(m,7)}">Nächste Woche</button><button type="button" data-act="fw" data-v="" aria-pressed="${!w}">Sammlung</button></div>
-  <div class="fs"><label><span class="lb">Woche</span><select class="f" id="f-week"><option value="">Noch offen</option>${ws.map(x=>`<option value="${x}" ${x===w?'selected':''}>${wname(x)}, ${span(x)}</option>`).join('')}</select></label><label><span class="lb">Wiederholen</span><select class="f" id="f-rec"><option value="">Einmalig</option>${Object.entries(K.RECS).map(([k,n])=>`<option value="${k}" ${k===t.rec?'selected':''}>${n}</option>`).join('')}</select></label>
-  <label><span class="lb">Fester Tag</span><input class="f" id="f-due" type="date" value="${t.due}"></label><label><span class="lb">Uhrzeit</span><input class="f" id="f-time" type="time" value="${t.time}" ${t.due?'':'disabled'}></label></div></div>
-  <div class="fs"><label><span class="lb">Projekt</span><select class="f" id="f-project"><option value="">Keins</option>${projects().map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select></label><div><span class="lb">Priorität</span>${seg('prio',[[1,'Wichtig'],[2,'Normal'],[3,'Niedrig']])}</div></div>
-  <div><span class="lb">Checkliste</span>${t.subs.map((s,i)=>`<div class="st"><button class="ck" role="checkbox" aria-checked="${!!s.d}" aria-label="Schritt erledigt" data-act="sck" data-n="${i}"><i></i></button><input class="f" id="s-${i}" data-sub="${i}" aria-label="Schritt" maxlength="300" value="${esc(s.t)}"><button class="x" data-act="sout" data-n="${i}" aria-label="Als eigene Aufgabe" title="Als eigene Aufgabe">↗</button><button class="x" data-act="sdel" data-n="${i}" aria-label="Schritt entfernen">×</button></div>`).join('')}${addf('s','Nächster Schritt')}</div>
-  <div><label><span class="lb">Notizen und Links</span><textarea class="f" id="f-notes" data-f="notes" maxlength="20000">${esc(t.notes)}</textarea></label>${urls.map(u=>`<p class="muted" style="overflow-wrap:anywhere"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`).join('')}</div>
-  <div><span class="lb">Dateien</span>${t.files.map((f,i)=>`<div class="li"><button class="btn q0" data-act="fopen" data-n="${i}">${esc(f.n)}</button><button class="x" data-act="fdel" data-n="${i}" aria-label="Datei entfernen">×</button></div>`).join('')}<label class="btn">Foto oder Datei hinzufügen<input id="file" type="file" hidden></label></div>
-  ${t.due?`<div><span class="lb">Outlook</span><div class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(K.outlook(t))}">In Outlook eintragen</a><button class="btn" data-act="ics">Kalenderdatei</button></div><p class="muted" style="margin-top:6px">Änderst du den Termin später, passe ihn bitte auch in Outlook an.</p></div>`:''}
-  ${isDone(t)?'':`<label><span class="lb">Gehört zu einer anderen Aufgabe?</span><select class="f" id="f-merge"><option value="">Als Schritt unterordnen …</option>${pick.map(x=>`<option value="${esc(x.id)}">${esc((x.project?x.project+': ':'')+x.title)}</option>`).join('')}</select></label>`}
-  <div class="row" style="justify-content:space-between"><button class="btn q0 d" data-act="del">Aufgabe löschen</button>${t.num?`<a class="btn q0" target="_blank" rel="noopener" href="https://github.com/${H.CFG.owner}/${H.CFG.repo}/issues/${t.num}">Bei GitHub ansehen</a>`:''}</div></div>`);
-  if(!$('sheet').open)$('sheet').showModal()}
-$('sheet').addEventListener('close',()=>{U.open='';DB.send();draw()});$('set').addEventListener('close',draw);
+  const sy=$('sheet').querySelector('.sb')?.scrollTop||0;
+  swap($('sheet'),`<div class="hx"><button class="btn big" data-act="done2">${isDone(t)?'Wieder öffnen':'✓ Abhaken'}</button><button class="btn p big" data-act="close">Fertig</button></div>
+  <div class="sb" tabindex="-1"><textarea class="f" id="f-title" aria-label="Titel" data-f="title" maxlength="250" rows="1">${esc(t.title)}</textarea>
+  <div class="sg"><div class="sc side">
+  <section><span class="lb">Wer</span>${seg('who',WHO.map(x=>[x,wn(x),wc(x)]))}</section>
+  <section><span class="lb">Wann</span><div class="segs q4">${[['Heute',today()],['Morgen',plus(today(),1)]].map(([n,d])=>`<button type="button" data-act="fd" data-v="${d}" aria-pressed="${t.due===d}">${n}</button>`).join('')}<button type="button" data-act="fw" data-v="${plus(m,7)}" aria-pressed="${!t.due&&w===plus(m,7)}">Nächste Woche</button><button type="button" data-act="fw" data-v="" aria-pressed="${!w}">Sammlung</button></div>
+  <label class="ln"><span>Woche</span><select class="f" id="f-week"><option value="">Noch offen</option>${ws.map(x=>`<option value="${x}" ${x===w?'selected':''}>${wname(x)}, ab ${fmt(x,{day:'numeric',month:'numeric'})}</option>`).join('')}</select></label>
+  <label class="ln"><span>Fester Tag</span><input class="f" id="f-due" type="date" value="${t.due}"></label>
+  ${t.due?`<label class="ln"><span>Uhrzeit</span><input class="f" id="f-time" type="time" value="${t.time}"></label>`:''}
+  <label class="ln"><span>Wiederholen</span><select class="f" id="f-rec"><option value="">Einmalig</option>${Object.entries(K.RECS).map(([k,n])=>`<option value="${k}" ${k===t.rec?'selected':''}>${n}</option>`).join('')}</select></label>
+  ${t.due?`<div class="row" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="${esc(K.outlook(t))}">In Outlook eintragen</a><button class="btn" data-act="ics">Kalenderdatei</button></div><p class="muted" style="margin-top:6px">Spätere Änderungen bitte auch in Outlook anpassen.</p>`:''}</section>
+  <section><label><span class="lb">Projekt</span><select class="f" id="f-project"><option value="">Keins</option>${projects().map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select></label></section>
+  <section><span class="lb">Priorität</span>${seg('prio',[[1,'Wichtig'],[2,'Normal'],[3,'Niedrig']])}</section></div>
+  <div class="sc">
+  <section><span class="lb">Checkliste${t.subs.length?` <small>${t.subs.filter(s=>s.d).length} von ${t.subs.length} erledigt</small>`:''}</span>${t.subs.length?`<div class="cl">${t.subs.map((s,i)=>`<div class="st ${s.d?'d':''}"><button class="ck" role="checkbox" aria-checked="${!!s.d}" aria-label="${esc(s.t)} erledigt" data-act="sck" data-n="${i}"><i></i></button><textarea rows="1" id="s-${i}" data-sub="${i}" aria-label="Schritt" maxlength="300">${esc(s.t)}</textarea><button class="x" data-act="sdel" data-n="${i}" aria-label="Schritt entfernen" title="Schritt entfernen">×</button></div>`).join('')}</div>`:''}${addf('s','Nächster Schritt')}</section>
+  <section><label><span class="lb">Notizen und Links</span><textarea class="f" id="f-notes" data-f="notes" maxlength="20000">${esc(t.notes)}</textarea></label>${urls.map(u=>`<p class="muted" style="overflow-wrap:anywhere;margin-top:6px"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`).join('')}</section>
+  <section><span class="lb">Dateien</span>${t.files.map((f,i)=>`<div class="li"><button class="btn q0" data-act="fopen" data-n="${i}">${esc(f.n)}</button><button class="x" data-act="fdel" data-n="${i}" aria-label="Datei entfernen">×</button></div>`).join('')}<label class="btn">Foto oder Datei hinzufügen<input id="file" type="file" hidden></label></section></div></div>
+  <details class="more" ${U.more?'open':''}><summary>Weitere Aktionen</summary><div class="sg">${isDone(t)?'':`<label><span class="lb">Einer anderen Aufgabe unterordnen</span><select class="f" id="f-merge"><option value="">Aufgabe wählen …</option>${pick.map(x=>`<option value="${esc(x.id)}">${esc((x.project?x.project+': ':'')+x.title)}</option>`).join('')}</select></label>`}${t.subs.length?`<label><span class="lb">Schritt zur eigenen Aufgabe machen</span><select class="f" id="f-out"><option value="">Schritt wählen …</option>${t.subs.map((s,i)=>`<option value="${i}">${esc(s.t)}</option>`).join('')}</select></label>`:''}</div>
+  <div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn d" data-act="del">Aufgabe löschen</button>${t.num?`<a class="btn q0" target="_blank" rel="noopener" href="https://github.com/${H.CFG.owner}/${H.CFG.repo}/issues/${t.num}">Bei GitHub ansehen</a>`:''}</div></details></div>`);
+  if(!$('sheet').open){$('sheet').showModal();$('sheet').querySelector('.sb').focus()}$('sheet').querySelectorAll('textarea').forEach(fit);$('sheet').querySelector('.sb').scrollTop=sy}
+/* Textfelder wachsen mit dem Inhalt */
+const fit=x=>{x.style.height='auto';x.style.height=x.scrollHeight+2+'px'};
+$('sheet').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target)});
+$('sheet').addEventListener('keydown',e=>{const i=e.target;if(e.key!=='Enter'||e.isComposing||!(i.id==='f-title'||i.dataset.sub))return;e.preventDefault();if(i.dataset.sub)($('s-'+(+i.dataset.sub+1))||$('add-s')).focus();else i.blur()});
+$('sheet').addEventListener('toggle',e=>{if(e.target.className==='more')U.more=e.target.open},true);
+$('sheet').addEventListener('close',()=>{U.open='';U.more=false;$('sheet').innerHTML='';DB.send();draw()});$('set').addEventListener('close',draw);
 for(const d of[$('sheet'),$('set')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
 /* Ordnet eine Aufgabe als Schritt(e) einer anderen unter */
 function merge(id,to){const a=T(id),b=T(to);if(!a||!b)return;const old={subs:b.subs,notes:b.notes,files:b.files};
@@ -167,10 +178,17 @@ async function pushKey(){if(await H.readBytes(PK)&&!confirm('Es gibt schon einen
 async function settings(secret=''){const on=!S.demo&&!!await getSub().catch(()=>null),std=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad/.test(navigator.userAgent);
   swap($('set'),`<div class="sh"><div class="hx"><h2>Einstellungen</h2><button class="btn p" data-act="close">Fertig</button></div>
   <div><span class="lb">Wer nutzt dieses Gerät?</span><div class="segs"><button data-act="iam" data-p="H" aria-pressed="${ME==='H'}">Hannah</button><button data-act="iam" data-p="T" aria-pressed="${ME==='T'}">Tobias</button></div></div>
+  <div><span class="lb">Aussehen</span><div class="segs">${[['','Wie das Gerät'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>`<button data-act="smode" data-v="${v}" aria-pressed="${(mode()||'')===v}">${n}</button>`).join('')}</div></div>
   <div><span class="lb">Morgens eine Übersicht</span><p class="muted" style="margin-bottom:8px">Jeden Morgen eine Mitteilung mit deinen Aufgaben für den Tag.</p>${S.demo?'<p class="muted">In der Vorschau nicht verfügbar.</p>':ios&&!std?'<p>Lege den Planer zuerst auf den Startbildschirm: in Safari auf Teilen, dann „Zum Home-Bildschirm“.</p>':canPush()?`<button class="btn" data-act="${on?'poff':'pon'}">${on?'Auf diesem Gerät ausschalten':'Auf diesem Gerät einschalten'}</button>`:'<p>Dieser Browser kann keine Mitteilungen anzeigen.</p>'}</div>
   ${S.demo?'':`<details ${secret?'open':''}><summary class="sec">Morgenübersicht einmalig einrichten</summary>${secret?`<p>Lege diesen Text bei GitHub als Geheimnis mit dem Namen <b>PLANER_PUSH</b> ab. Er wird nur jetzt angezeigt.</p><p class="code" style="margin:8px 0">${esc(secret)}</p><div class="row"><button class="btn" data-act="pcopy">Kopieren</button><a class="btn" target="_blank" rel="noopener" href="https://github.com/${H.CFG.owner}/${H.CFG.repo}/settings/secrets/actions/new">GitHub öffnen</a></div>`:'<p class="muted" style="margin-bottom:8px">Nur einer von euch muss das tun.</p><button class="btn" data-act="pkey">Schlüssel erzeugen</button>'}</details>
-  <div class="row"><button class="btn" data-act="newkey">GitHub-Schlüssel ändern</button><button class="btn q0 d" data-act="logout">Abmelden</button></div>`}</div>`);if(!$('set').open)$('set').showModal()}
+  <div class="row"><button class="btn" data-act="reload">Neu laden</button><button class="btn" data-act="newkey">GitHub-Schlüssel ändern</button><button class="btn q0 d" data-act="logout">Abmelden</button></div>`}</div>`);if(!$('set').open)$('set').showModal()}
 const tryit=f=>async b=>{b.disabled=true;try{await f()}catch(e){toast('Das hat nicht geklappt. '+(e.message||''))}settings()};
+
+/* ---------- Hell und Dunkel: folgt dem Gerät, bis man umschaltet ---------- */
+const sys=matchMedia('(prefers-color-scheme: dark)'),mode=()=>H.LS.get('mode',null),dark=()=>mode()?mode()==='dark':sys.matches;
+function paint(){document.documentElement.style.colorScheme=mode()||'';const d=dark(),b=$('btn-mode'),n=d?'Helle Ansicht':'Dunkle Ansicht';b.title=n;b.setAttribute('aria-label',n);
+  b.innerHTML=`<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d?'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/>':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>'}</svg>`}
+const setMode=m=>{H.LS.set('mode',m);paint()};sys.addEventListener('change',paint);
 
 /* ---------- Bedienung ---------- */
 function go(v){U.view=V[v]?v:'woche';draw();$('main').scrollTop=0}
@@ -191,12 +209,12 @@ ddel(b){const o=meet(U.plan).dec;mset({dec:o.filter((_,i)=>i!=b.dataset.n)});dra
 cq(b){const was=b.getAttribute('aria-pressed')==='true';C.due=C.week='';if(was)C.skip.push('date');else C[b.dataset.k]=b.dataset.v;cview();$('tx').focus()},
 craw(){C.skip=['who','rec','time','date','prio','project'];cview();$('tx').focus()},
 fs(b){own(b,{[b.dataset.k]:b.dataset.k==='prio'?+b.dataset.v:b.dataset.v})},fd(b){own(b,{due:b.dataset.v,week:mon(b.dataset.v)})},fw(b){own(b,{due:'',time:'',week:b.dataset.v})},
-sck(b){own(b,{subs:T(U.open).subs.map((x,i)=>i==b.dataset.n?{...x,d:x.d?0:1}:x)})},sdel(b){document.activeElement?.blur();own(b,{subs:T(U.open).subs.filter((_,i)=>i!=b.dataset.n)})},
-sout(b){const t=T(U.open),s=t.subs[b.dataset.n];DB.create({title:s.t,who:t.who,project:t.project,week:weekOf(t)});own(b,{subs:t.subs.filter((_,i)=>i!=b.dataset.n)});toast('Eigene Aufgabe: '+s.t)},
+sck(b){own(b,{subs:T(U.open).subs.map((x,i)=>i==b.dataset.n?{...x,d:x.d?0:1}:x)})},sdel(b){const o=T(U.open).subs,id=U.open;document.activeElement?.blur();own(b,{subs:o.filter((_,i)=>i!=b.dataset.n)});toast('Schritt entfernt',()=>{DB.patch(id,{subs:o});if(U.open===id)sheet(id);else draw()})},
 async fopen(b){const f=T(U.open).files[b.dataset.n],w=window.open('','_blank');try{const r=await H.readBytes(f.p);if(!r)throw 0;const m=MIME[f.p.split('.').pop().toLowerCase()];if(!m||!w){w?.close();return save(f.n,r.bytes,m||'application/octet-stream')}w.location=URL.createObjectURL(new Blob([r.bytes],{type:m}))}catch(e){w?.close();toast('Die Datei konnte nicht geöffnet werden.')}},
 fdel(b){const o=T(U.open).files,id=U.open;own(b,{files:o.filter((_,i)=>i!=b.dataset.n)});toast('Datei entfernt',()=>{DB.patch(id,{files:o});if(U.open===id)sheet(id)})},
 del(){const id=U.open,s=T(id).state;$('sheet').close();change(id,{state:'drop'});toast('Gelöscht: '+T(id).title,()=>{DB.patch(id,{state:s});draw()})},
 ics(){const t=T(U.open);save('termin-'+t.due+'.ics',K.ics([t]),'text/calendar')},icsweek(){save('woche-'+U.plan+'.ics',K.ics(dated(U.plan)),'text/calendar')},
+mode(){setMode(dark()?'light':'dark')},smode(b){setMode(b.dataset.v||null);settings()},
 settings(){settings()},iam(b){ME=b.dataset.p;H.LS.set('me',ME);draw();settings()},
 pon:tryit(pushOn),poff:tryit(pushOff),async pkey(b){b.disabled=true;let s='';try{s=await pushKey()}catch(e){toast('Das hat nicht geklappt. '+(e.message||''))}settings(s)},pcopy(){navigator.clipboard.writeText(document.querySelector('.code').textContent).then(()=>toast('Kopiert'),()=>toast('Bitte von Hand markieren und kopieren.'))},
 newkey(){$('set').close();login(2)},logout(){const n=DB.pend();if(!confirm(n?n+' Änderungen sind noch nicht gespeichert und gehen verloren. Trotzdem abmelden?':'Schlüssel und Aufgaben von diesem Gerät löschen?'))return;H.LS.set('gh.token',null);DB.reset();$('set').close();draw();login(2)},
@@ -214,6 +232,7 @@ document.addEventListener('input',e=>{const i=e.target,d=i.dataset;if(i.id==='q'
   else if(d.f&&T(U.open))DB.patch(U.open,{[d.f]:i.value},1200);else if(d.sub&&T(U.open))DB.patch(U.open,{subs:T(U.open).subs.map((s,n)=>n==d.sub?{...s,t:i.value}:s)},1200)});
 document.addEventListener('change',e=>{const i=e.target,id=U.open;if(i.id==='plan'){U.plan=i.value;i.blur();return draw()}if(!T(id))return;
   if(i.id==='file'){if(i.files[0])upload(id,i.files[0])}else if(i.id==='f-merge'){if(i.value)merge(id,i.value)}
+  else if(i.id==='f-out'){const t=T(id),x=t.subs[i.value];if(!x)return;DB.create({title:x.t,who:t.who,project:t.project,week:weekOf(t)});own(0,{subs:t.subs.filter((_,n)=>n!=i.value)});toast('Eigene Aufgabe: '+x.t)}
   else if(i.id==='f-project')own(0,{project:i.value});else if(i.id==='f-week')own(0,toWeek(T(id),i.value));else if(i.id==='f-rec')own(0,{rec:i.value,...(i.value&&!weekOf(T(id))?{week:mon(today())}:{})});
   else if(i.id==='f-due'){if(i.value&&!isD(i.value))return;own(0,i.value?{due:i.value,week:mon(i.value)}:{due:'',time:''})}else if(i.id==='f-time')own(0,{time:i.value})});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.sec;if(k)e.target.open?U.shut.delete(k):U.shut.add(k)},true);
@@ -231,7 +250,7 @@ $('lg-2').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagati
 function begin(){$('login').hidden=true;draw();DB.load(true)}
 let last=Date.now(),dd=today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(dd!==today()){if(U.wk===mon(dd))U.wk=mon(today());dd=today();draw()}if(Date.now()-last>15000){last=Date.now();DB.load()}});
 setInterval(()=>{if(!document.hidden)DB.load()},60000);
-H.snow($('snow'),$('btn-snow'));if(V[location.hash.slice(1)])U.view=location.hash.slice(1);
+paint();H.snow($('snow'),$('btn-snow'));if(V[location.hash.slice(1)])U.view=location.hash.slice(1);
 if('serviceWorker'in navigator&&!S.demo)navigator.serviceWorker.register('sw.js').catch(()=>{});
 draw();if(!ME)login(1);else if(!S.demo&&!H.LS.get('gh.token',''))login(2);else DB.load();
 })();
